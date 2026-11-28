@@ -27,12 +27,24 @@ faz a ponte dos validators bash existentes. O `CLAUDE.md` original foi mantido;
 | Agents | `.opencode/agents/<id>.md` (90: 52 jogo + 38 software, incluindo `web-android-specialist`) | `mode: subagent`, `steps` a partir de `maxTurns`, permissões derivadas de `tools`/`disallowedTools` e nota sobre o tier original. |
 | Hooks | `.opencode/plugins/ccgs-bridge/index.js` | Encaminha `validate-commit.sh`, `validate-push.sh`, `validate-write.sh`, `validate-registry.sh`, `validate-assets.sh` e `validate-skill-change.sh` para os hooks de ferramenta do OpenCode, com fail-open. |
 | Question fallback | `plugins/question-watchdog/index.ts` | Plugin já existente no upstream, agora ativado pela config do projeto. |
-| Ferramentas | `.opencode/scripts/generate-opencode-layer.py`, `.opencode/scripts/verify-port.py` | Regeneração determinística da camada e verificação de arquivos + API + ativação de skill. |
+| Ferramentas | `.opencode/scripts/generate-opencode-layer.py`, `.opencode/scripts/sync-system-layer.py`, `.opencode/scripts/verify-port.py`, `.opencode/scripts/smoke-web-android.py` | Regeneração determinística da camada, sincronização com `/etc/opencode`, verificação de arquivos + API + ativação de skill e smoke web/Android. |
 | Documentação | `README.md`, `CHANGELOG.md`, este relatório | README apresenta o repositório como port para OpenCode V2 (com Claude Code como compatibilidade) e linka os detalhes. |
 
 Os 80 `SKILL.md` upstream não foram alterados: o wrapper apenas delega para
 eles. Assim, correções no template Claude Code continuam valendo para os dois
 runtimes após rodar o gerador.
+
+### Lanes keyless
+
+A instalação usa apenas provedores sem chave, cadastro, cartão ou conta:
+`kilo-free` (10 modelos com ferramentas), `ovh` (3, com ferramentas e limite de
+requisições), `vlm` (2, sem ferramentas) e `pollinations` (1, sem ferramentas e
+prompt curto). `qwen/qwen3.8-27b` foi excluído: exige chave (HTTP 401). Os tiers
+`opus`/`sonnet`/`haiku` dos agents originais são herdados do modelo da sessão e
+registrados como nota, não como contas separadas. O plugin
+`plugins/keyless-no-tools` remove ferramentas das lanes sem suporte, bloqueia
+delegação nelas e trata HTTP 429 do OVH com uma retry curta antes de devolver o
+trabalho para fallback em `kilo-free`.
 
 ## 3. Traduções de runtime
 
@@ -74,14 +86,16 @@ runtimes após rodar o gerador.
 | Port end-to-end | `python3 .opencode/scripts/verify-port.py` | **10/10 PASS** |
 | Descoberta via API | incluído no verificador | 80/80 skills, 80/80 commands, 90/90 agents |
 | Wrapper prevalece sobre o fallback `.claude/skills` | incluído no verificador | `PASS` para `skill-test` |
-| Plugins carregados | `/api/plugin` | `ccgs-bridge` e `question-watchdog` `active` |
+| Plugins carregados | `/api/plugin` | `ccgs-bridge`, `question-watchdog` e `keyless-no-tools` `active` |
 | Ativação de skill em sessão | `/api/experimental/session/{id}/skill` | HTTP `204`, incluindo aliases ocultos (`changelog`, `story-done`) |
 | Linter estático das skills | `bash .claude/scripts/skill-lint.sh all --root .` | 80 skills × 7 checks processados, sem falha dura |
-| Suíte original Python | `python3 -m unittest discover -s tests -p 'test_*.py'` (venv com `tests/requirements.txt`) | **109 testes OK** |
+| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **122 testes OK, 2 skipped** |
 | Sintaxe dos hooks | `find .claude -name '*.sh' -print0 \| xargs -0 -n 1 bash -n` | OK |
 | Smoke dos validators | payloads de exemplo para `validate-commit.sh` e `validate-write.sh` | exit `0` |
 | Verificação de agents | `bash .claude/scripts/agent-check.sh .` | concluído sem erro |
 | Invocação real de `skill-test` | `opencode2 run ...` | Skill carregada; geração final **NOT ASSESSED** — cota do modelo gratuito esgotada |
+| Sync repo → `/etc/opencode` | `python3 .opencode/scripts/sync-system-layer.py` | 80 skills, 80 commands, 90 agents sincronizados e regenerados |
+| Smoke web/Android | `python3 .opencode/scripts/smoke-web-android.py` | **NOT ASSESSED** — Playwright/Chromium não instalados neste dispositivo |
 
 ### Sobre as 17 observações estruturais do linter
 
@@ -134,7 +148,8 @@ software, ele carrega `.claude/skills/brainstorm/references/software-concept.md`
 escreve `design/software-brief.md`, escolhe um dos 38 papéis `sw-*` listados em
 `docs/software-agents.md` e usa skills genéricas de software — sem gates de
 diretor de jogo nem `game-concept.md`. Os 38 papéis foram portados como os
-demais agents, elevando o total para 90. Evidências: 38 specs em
+demais agents, elevando o total de 51 para 89; `web-android-specialist` depois
+elevou para 90. Evidências: 38 specs em
 `studio-tests/agents/software/`, `studio-tests/skills/utility/brainstorm.md` e
 `docs/software-agents.md`/`.json`; `verify-port.py` conta os agents de forma
 dinâmica.
@@ -157,27 +172,44 @@ em `tests/test_spy_agent.py` e nos specs de spy/brainstorm/downstream.
    equivalente neste port.
 2. Blocos `!`…`` são instruções para o modelo, não injeção automática de prompt;
    se uma skill assume config pré-carregada, o modelo precisa executar o comando.
-3. Tiers `opus`/`sonnet`/`haiku` viram herança do modelo da sessão (nesta
-   instalação só o provider `opencode` está disponível). `memory: project`,
-   `isolation: worktree` e `skills:` pré-carregados dos agents são notas, não
-   recursos enforcementados pelo runtime.
-4. Dois testes Python do upstream leem
+3. Tiers `opus`/`sonnet`/`haiku` viram herança do modelo da sessão. Esta
+   instalação usa apenas lanes sem chave: `kilo-free` (ferramentas completas),
+   `ovh` (ferramentas completas, com limite de requisições), `vlm` e
+   `pollinations` (sem ferramentas e com orçamento curto de prompt). Lanes sem
+   ferramentas não chamam `subagent`, `question`, `write` ou `edit`: respondem
+   diretamente e nunca delegam. OVH pode devolver HTTP 429; tente uma vez e
+   faça fallback para outra lane keyless, sem pedir chave ao usuário.
+   `memory: project`, `isolation: worktree` e `skills:` pré-carregados dos
+   agents continuam sendo notas, não recursos enforcementados pelo runtime.
+4. Testes Python que leem config de runtime usam por padrão
    `/root/.oc-opencode2/config/opencode/opencode.jsonc` (config global do app
-   mobile), não o `.opencode/opencode.jsonc` deste projeto; foram tratados
-   separadamente na interpretação dos resultados.
-5. Um build completo de jogo (`/prototype`) ainda depende de uma sessão com
-   cota de modelo disponível; apenas o carregamento da skill foi confirmado.
+   mobile), não o `.opencode/opencode.jsonc` deste projeto; agora aceitam
+   `OPENCODE_RUNTIME_CONFIG` e `OPENCODE_SYSTEM_DIR` para apontar para outras
+   máquinas.
+5. Um build completo de jogo (`/prototype`) ainda depende de navegador/dispositivo
+   e cota de modelo; `smoke-web-android.py` reporta `NOT ASSESSED` quando
+   Playwright/Chromium não estão instalados, em vez de fingir aprovação.
+6. Limites e termos das lanes keyless podem mudar sem aviso. Os IDs e modelos
+   estão registrados em `/etc/opencode/opencode.json` e devem ser revalidados
+   antes de depender de uma lane para trabalho de produção.
 
 ## 7. Como validar novamente
 
 ```bash
-cd /root/projects/Home
+cd /root/projects/Home/Claude-Code-Game-Studios-2
 
-# Regenerar a camada depois de editar .claude/skills ou .claude/agents
+# Regenerar a camada do projeto e espelhar na camada nativa /etc/opencode
 python3 .opencode/scripts/generate-opencode-layer.py
+python3 .opencode/scripts/sync-system-layer.py
 
 # Verificação principal (arquivos + API + ativação)
+OPENCODE_BASE_URL=http://127.0.0.1:4097 \
+OPENCODE_SERVER_USERNAME=opencode \
+OPENCODE_SERVER_PASSWORD="$(cat /root/.oc-builtin/server.password)" \
 python3 .opencode/scripts/verify-port.py
+
+# Smoke web/Android (NOT ASSESSED sem Playwright/Chromium)
+python3 .opencode/scripts/smoke-web-android.py
 
 # Checagens upstream
 bash .claude/scripts/skill-lint.sh all --root .
@@ -185,6 +217,8 @@ bash .claude/scripts/agent-check.sh .
 bash .claude/scripts/compat-inventory.sh .
 
 # Suíte Python (usa o venv criado em /tmp/opencode/venv)
+OPENCODE_RUNTIME_CONFIG=/root/.oc-opencode2/config/opencode/opencode.jsonc \
+OPENCODE_SYSTEM_DIR=/etc/opencode \
 /tmp/opencode/venv/bin/python -m unittest discover -s tests -p 'test_*.py'
 ```
 
@@ -198,8 +232,9 @@ O histórico Git upstream foi preservado a partir de `43e1952`; o remote
 `origin` aponta para `https://github.com/Senhorfeudal/Claude-Code-Game-Studios-2.git`.
 As mudanças deste port foram adicionadas em commits sobre esse histórico,
 mantendo `CLAUDE.md`, `.claude/` e os testes originais intactos. O commit
-`1528ac7` converteu os nove teams para execução no chat do usuário e o
-`96d0252` uniu os 38 agentes de software (89 no total).
+`1528ac7` converteu os nove teams para execução no chat do usuário, o
+`96d0252` uniu os 38 agentes de software (89 no total) e `web-android-specialist`
+elevou o total para 90; `1971be3` aplicou o contrato anti-erro aos 90 agents.
 A descrição e os topics do GitHub também foram atualizados para destacar o port
 (`opencode`, `opencode-v2`), mantendo `claude-code` como compatibilidade.
 
@@ -207,6 +242,24 @@ A camada também foi instalada de forma global em `$OPENCODE_CONFIG_DIR`
 (`/root/.oc-opencode2/config/opencode/`): 80 skills completas (com `references/`),
 80 commands, 90 agents, plugins, instruções e permissões, todos copiados do
 repositório (sem symlink). A verificação em `/tmp/opencode/global-check`
-confirmou 80/80 skills, 80/80 commands, 90/90 agents, 2/2 plugins ativos e
-ativação de `skill-test` com HTTP 204. Dentro deste repositório, a camada local
-`.opencode/` continua tendo precedência sobre a cópia global.
+confirmou 80/80 skills, 80/80 commands, 90/90 agents, 3/3 plugins ativos
+(`ccgs-bridge`, `question-watchdog`, `keyless-no-tools`) e ativação de
+`skill-test` com HTTP 204. Dentro deste repositório, a camada local
+`.opencode/` continua tendo precedência sobre a cópia global; a camada nativa
+`/etc/opencode/` tem precedência maior fora dele e é atualizada por
+`.opencode/scripts/sync-system-layer.py`.
+
+### Credencial exposta e publicação futura
+
+O PAT clássico usado em um push anterior foi colado no chat e revogado por meio
+de `POST https://api.github.com/credentials/revoke` (HTTP `202`); uma consulta
+seguinte a `/user` com essa credencial retornou `401`. Nenhum token é mantido em
+arquivo, config do git ou histórico do shell. Para publicar novamente, use o
+GitHub CLI (`gh auth login`) ou forneça um token novo apenas no ambiente:
+
+```bash
+GITHUB_TOKEN=<token-novo> .opencode/scripts/git-push-with-token.sh main
+```
+
+O helper usa um credential helper temporário do git e não grava a credencial.
+Nunca cole tokens no chat, em issues ou em arquivos do repositório.

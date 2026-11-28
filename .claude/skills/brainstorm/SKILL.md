@@ -25,13 +25,17 @@ The question is the last thing in the reply; wait for the answer. A skipped or
 dismissed question is not an answer.
 
 - **Jogo:** continue with the game flow below. Never read the software reference.
-  Run the mandatory external scan below before any concept question.
+  Run the mandatory external scan below before any concept question. If
+  `project.yaml` names Web or a browser/mobile target, name `web-android-specialist`
+  as the runtime consultant in the brief and in the crew shown to the user; it
+  owns browser/Android capability and packaging, not game rules.
 - **Aplicativo ou ferramenta:** read `.claude/skills/brainstorm/references/software-concept.md`
   and follow it. It writes `design/software-brief.md`, chooses one `sw-*` agent and
   routes to generic software skills. Do **not** load `references/full-concept.md`,
   game director gates or the game brief template in this branch. Say the chosen
-  agent and skills in the reply so the user can override them. Run the mandatory
-  external scan below before the shape question.
+  agent and skills in the reply so the user can override them. For a web/mobile
+  app, include `web-android-specialist` as the runtime consultant alongside the
+  `sw-*` owner. Run the mandatory external scan below before the shape question.
 
 The 38 `sw-*` agents and the routing table live in `docs/software-agents.md`.
 

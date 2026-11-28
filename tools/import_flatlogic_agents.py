@@ -16,6 +16,9 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+ERROR_PREVENTION = (ROOT / ".opencode/templates/error-prevention.md").read_text(
+    encoding="utf-8"
+).rstrip("\n") + "\n"
 APP_ROOT = ROOT.parent / "AgenteMobile"
 SOURCE = "flatlogic/awesome-ai-software-development-agents"
 COMMIT = "51b59e47514001d85e9da4238fdde4fcbce7d2f1"
@@ -264,6 +267,7 @@ memory: project
 ---
 
 {QUESTION_CLAUSE}
+{ERROR_PREVENTION}
 You are the **{tool}-style software engineer** in the studio's app/tool branch. This is an original
 role prompt derived from a public curated list — not code, text or configuration copied from that
 project. Games stay with the existing game roles; you work only when `/brainstorm` chose
@@ -327,6 +331,7 @@ returns findings, drafts and the exact commands it ran.
 - [ ] `tools:` reads Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 - [ ] Model tier is `inherit`; `maxTurns` is set; `skills:` names only existing skills
 - [ ] Canonical `### Question Delivery (all runtimes)` clause is present
+- [ ] Canonical `## Error-Prevention Rules (non-negotiable)` clause is present
 - [ ] Returns every pending question to the orchestrator with 2-4 options and a recommendation; never calls the question tool or asks in its own window
 
 ---
@@ -461,7 +466,7 @@ def main():
             "",
             "## Como escolher",
             "",
-            "- **Jogo:** use os 51 agentes de jogo e as skills de design/protótipo.",
+            "- **Jogo:** use os 52 agentes de jogo e as skills de design/protótipo.",
             "- **App/ferramenta:** `/brainstorm` escolhe este ramo e recomenda um `sw-*` pela tarefa.",
             "- Catálogo legível por máquina: `docs/software-agents.json`.",
             "",

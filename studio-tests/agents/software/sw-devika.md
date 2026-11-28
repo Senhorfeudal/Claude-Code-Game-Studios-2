@@ -16,6 +16,7 @@ returns findings, drafts and the exact commands it ran.
 - [ ] `tools:` reads Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 - [ ] Model tier is `inherit`; `maxTurns` is set; `skills:` names only existing skills
 - [ ] Canonical `### Question Delivery (all runtimes)` clause is present
+- [ ] Canonical `## Error-Prevention Rules (non-negotiable)` clause is present
 - [ ] Returns every pending question to the orchestrator with 2-4 options and a recommendation; never calls the question tool or asks in its own window
 
 ---

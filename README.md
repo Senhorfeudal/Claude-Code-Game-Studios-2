@@ -37,7 +37,8 @@ template files remain in `.claude/` and `CLAUDE.md` for compatibility.
 ## Games and software in one studio
 
 `/brainstorm` now begins by asking whether the project is a **jogo** or an
-**aplicativo/ferramenta**. Games keep the original 51 specialists and the game
+**aplicativo/ferramenta**. Games keep 52 specialists (including
+`web-android-specialist` for browser/Android targets) and the game
 design/prototype skills. The software branch selects one of 38 original `sw-*`
 roles and routes to generic skills such as `create-stories`,
 `create-architecture`, `code-review`, `test-setup`, `security-audit` and

@@ -17,7 +17,10 @@ team skill in the current conversation instead. See `.claude/docs/in-chat-teams.
 - **Engine override:** for Godot, Unity or Unreal, replace `engine-programmer`
   with `godot-specialist`, `unity-specialist` or `unreal-specialist` (or the
   named sub-specialist when the action targets shaders, UI, GAS, replication or
-  addressables). For Web, keep `engine-programmer`.
+  addressables). For Web, keep `engine-programmer` for core systems, but use
+  `web-android-specialist` as owner when the action targets browser/Android
+  runtime, WebGL/WebGPU, WebView/Capacitor bridges, touch input or mobile
+  packaging.
 - `spy` and `question-widget-specialist` are **read-only**. `spy` owns the
   sector scan in `design/external-scan.md` (`.claude/docs/external-scan.md`):
   it researches game and software sectors and returns reapplication proposals;
@@ -39,6 +42,7 @@ team skill in the current conversation instead. See `.claude/docs/in-chat-teams.
 | `dev-story` | `/dev-story` | `gameplay-programmer`, `qa-tester` | Implement the story and cover its acceptance criteria |
 | `story-done` | `/story-done` | `qa-lead`, `qa-tester` | Verify evidence before closing the story |
 | `prototype` | `/prototype` | `prototyper`, `creative-director` | Build the one-shot and keep it tied to the brief |
+| `web-android` | `/prototype`, `/next-step` | `web-android-specialist`, `engine-programmer` | Browser/Android capability, bridge, touch and mobile performance |
 | `art-bible` | `/art-bible` | `art-director`, `technical-artist` | Visual identity plus what the engine can actually render |
 | `map-systems` | `/map-systems` | `game-designer`, `systems-designer` | Decompose the concept and order the systems |
 | `design-system` | `/design-system` | `systems-designer`, `game-designer` | Write one system's GDD against the design pillars |

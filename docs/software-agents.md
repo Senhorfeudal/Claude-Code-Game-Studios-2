@@ -47,6 +47,6 @@ os prompts abaixo foram escritos aqui e não copiam código ou texto daquele pro
 
 ## Como escolher
 
-- **Jogo:** use os 51 agentes de jogo e as skills de design/protótipo.
+- **Jogo:** use os 52 agentes de jogo e as skills de design/protótipo.
 - **App/ferramenta:** `/brainstorm` escolhe este ramo e recomenda um `sw-*` pela tarefa.
 - Catálogo legível por máquina: `docs/software-agents.json`.

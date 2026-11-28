@@ -2,13 +2,17 @@
 
 Run: python3 -m unittest discover -s tests -p test_question_watchdog.py -v
 """
+import os
 import pathlib
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / 'plugins/question-watchdog/index.ts'
 README = ROOT / 'plugins/question-watchdog/README.md'
-RUNTIME_CONFIG = pathlib.Path('/root/.oc-opencode2/config/opencode/opencode.jsonc')
+RUNTIME_CONFIG = pathlib.Path(os.environ.get(
+    'OPENCODE_RUNTIME_CONFIG',
+    '/root/.oc-opencode2/config/opencode/opencode.jsonc',
+))
 
 
 class QuestionWatchdogTests(unittest.TestCase):

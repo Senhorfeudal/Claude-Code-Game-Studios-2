@@ -25,6 +25,11 @@ Two kinds of build, chosen by the project's engine:
 
 Every route ends on PROCEED, PIVOT or KILL, or NOT ASSESSED when nobody has played the build.
 
+For the browser one-shot or any Web/Android target, name `web-android-specialist`
+as the runtime consultant in the build brief. It owns capability detection,
+WebGL/WebGPU fallback, WebView/Capacitor bridges, touch input and packaging; it
+does not change game rules, art or UI direction.
+
 Ask with the question tool. Without one, list the options numbered and end your turn to wait. The
 question is the last thing in the reply: nothing after it. A skipped or dismissed question is
 not an answer: ask again in plain text. Every ask follows

@@ -62,6 +62,18 @@ python3 .opencode/scripts/generate-opencode-layer.py
 - **`@path` imports** in upstream docs are not expanded by OpenCode; read the
   referenced file with `read` when a skill asks for it.
 
+## Keyless lanes
+
+Only providers without key, signup, card or account are configured: `kilo-free`
+(10 full-tool models, preferred for delegates and writes), `ovh` (3 full-tool
+models, rate-limited), `vlm` (2 models, no tools) and `pollinations` (1 model,
+no tools, short prompt budget). Original `opus`/`sonnet`/`haiku` tiers are
+inherited from the session model and kept as notes in each agent; they are not
+separate accounts. The `keyless-no-tools` plugin strips tool schemas on
+`vlm`/`pollinations`, forbids delegation there, and retries an OVH HTTP 429 once
+before handing the task back for a `kilo-free` fallback. See
+`plugins/keyless-no-tools/README.md`.
+
 ## Hooks bridge
 
 `ccgs-bridge` forwards Claude Code hook payloads to the bash scripts:
@@ -88,15 +100,18 @@ effective directory is `$OPENCODE_CONFIG_DIR`
 ├── opencode.jsonc          # permissions, instructions, plugins, watcher
 ├── skills/                 # 80 upstream skills, including references/
 ├── commands/               # 80 slash commands
-├── agents/                 # 51 subagents
-├── plugins/                # ccgs-bridge + question-watchdog
+├── agents/                 # 90 subagents (52 game + 38 software)
+├── plugins/                # ccgs-bridge + question-watchdog + keyless-no-tools
 ├── instructions/           # copies of this note and the full report
 └── .claude/                # validators and helper scripts used by the bridge
 ```
 
 It is a copy, not a symlink: the project layer in `/root/projects/Home` still
-wins inside this repo, while other projects use the global copy. Re-copy after
-changing upstream skills or agents.
+wins inside this repo, while other projects use the global copy. The native
+`/etc/opencode` layer has higher precedence for non-project sessions and is
+regenerated from this repository by
+`python3 .opencode/scripts/sync-system-layer.py` after any change to agents,
+skills or commands.
 
 ## Known gaps (not silently ignored)
 
@@ -106,14 +121,23 @@ changing upstream skills or agents.
 2. `!`…`` expansions are instructions, not automatic prompt injection. If a
    skill assumes the config was preloaded without running the command, the model
    must run it explicitly.
-3. Agent model tiers are flattened to the session model on this installation
-   (only the `opencode` provider is configured here).
-4. Upstream Python tests that hardcode
-   `/root/.oc-opencode2/config/opencode/opencode.jsonc` test the mobile app's
-   global config, not this project's `.opencode/opencode.jsonc`; treat those
-   results separately from the project verification.
-5. The port was verified structurally and through the OpenCode API. A full
-   end-to-end game build (`/prototype`) still needs a real play session.
+3. Model tiers are flattened to the session model. This installation uses only
+   keyless lanes: `kilo-free` (full tools), `ovh` (full tools, rate-limited),
+   `vlm` and `pollinations` (no tools, short prompt budget). Tool-less lanes
+   cannot call `subagent`, `question`, `write` or `edit`: they answer directly
+   and never delegate. OVH's anonymous lane can return HTTP 429; retry once,
+   then fall back to another keyless lane — never ask the user for a key.
+4. Python tests that read a runtime config default to
+   `/root/.oc-opencode2/config/opencode/opencode.jsonc`; point them elsewhere
+   with `OPENCODE_RUNTIME_CONFIG`. That is the mobile app's global config, not
+   this project's `.opencode/opencode.jsonc`, so interpret it separately.
+5. Structural and API checks pass, but a real `/prototype` build still needs a
+   browser or device session. `.opencode/scripts/smoke-web-android.py` reports
+   `NOT ASSESSED` when Playwright/Chromium is unavailable instead of claiming a
+   pass.
+6. Keyless gateway limits and terms can change without notice. Provider IDs and
+   models are recorded in `/etc/opencode/opencode.json`; re-check availability
+   before relying on a lane for production work.
 
 ## Verification
 
@@ -125,13 +149,32 @@ bash .claude/scripts/skill-lint.sh all --root .
 bash .claude/scripts/agent-check.sh .
 bash .claude/scripts/compat-inventory.sh .
 
+# Regenerate the project layer, then mirror it into the native system layer
+python3 .opencode/scripts/generate-opencode-layer.py
+python3 .opencode/scripts/sync-system-layer.py
+
 # OpenCode layer: files, discovery API and a skill-activation smoke test
+OPENCODE_BASE_URL=http://127.0.0.1:4097 \
+OPENCODE_SERVER_USERNAME=opencode \
+OPENCODE_SERVER_PASSWORD="$(cat /root/.oc-builtin/server.password)" \
 python3 .opencode/scripts/verify-port.py
 
+# Web/Android smoke: NOT ASSESSED until Playwright/Chromium is installed
+python3 .opencode/scripts/smoke-web-android.py
+
 # Upstream Python suite (needs PyYAML from tests/requirements.txt)
+OPENCODE_RUNTIME_CONFIG=/root/.oc-opencode2/config/opencode/opencode.jsonc \
+OPENCODE_SYSTEM_DIR=/etc/opencode \
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-`verify-port.py` uses the running OpenCode service credentials from the
-environment. If the service is unavailable it reports `NOT ASSESSED` for API
-checks rather than claiming a pass.
+`verify-port.py` accepts `OPENCODE_BASE_URL`, `OPENCODE_SERVER_USERNAME` and
+`OPENCODE_SERVER_PASSWORD`. If the service is unavailable it reports
+`NOT ASSESSED` for API checks rather than claiming a pass. The Python suite
+accepts `OPENCODE_RUNTIME_CONFIG` and `OPENCODE_SYSTEM_DIR` so config- and
+system-dependent tests can run on machines without the mobile app's paths.
+
+For publication, use `gh auth login` when available or pass a fresh token only
+as `GITHUB_TOKEN` to `.opencode/scripts/git-push-with-token.sh`. Tokens must
+never be pasted into chat, issues or repository files; the earlier exposed PAT
+was revoked with `POST /credentials/revoke`.

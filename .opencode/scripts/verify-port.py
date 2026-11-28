@@ -149,7 +149,7 @@ def check_api() -> None:
         try:
             _, payload = api("/api/plugin")
             plugin_ids = {item.get("id") for item in payload.get("data", []) if item.get("id")}
-            wanted = {"ccgs-bridge", "question-watchdog"}
+            wanted = {"ccgs-bridge", "question-watchdog", "keyless-no-tools"}
             missing = sorted(wanted - plugin_ids)
             record("api: plugins loaded", "PASS" if not missing else "FAIL", f"missing={missing}")
         except urllib.error.HTTPError as error:

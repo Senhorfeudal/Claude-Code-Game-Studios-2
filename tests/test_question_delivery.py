@@ -3,6 +3,7 @@
 Run: python3 -m unittest discover -s tests -p test_question_delivery.py -v
 """
 import json
+import os
 import pathlib
 import re
 import unittest
@@ -118,7 +119,10 @@ class SubagentQuestionBoundaryTests(unittest.TestCase):
 
 
 class RuntimeAgentConfigTests(unittest.TestCase):
-    CONFIG = pathlib.Path('/root/.oc-opencode2/config/opencode/opencode.jsonc')
+    CONFIG = pathlib.Path(os.environ.get(
+        'OPENCODE_RUNTIME_CONFIG',
+        '/root/.oc-opencode2/config/opencode/opencode.jsonc',
+    ))
     MARKER = '### Question Delivery (all runtimes)'
 
     @unittest.skipUnless(CONFIG.is_file(), 'runtime config not present on this machine')
