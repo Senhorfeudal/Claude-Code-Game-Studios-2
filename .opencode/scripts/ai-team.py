@@ -9,7 +9,8 @@ asks the user between batches at every rigor and relays answers forward.
 All rigor modes are supported; a missing project.yaml falls back to minimal
 defaults and the packaged sector map. Commands:
 
-    python3 .opencode/scripts/ai-team.py profile --kind game --idea "..." --type "..." --style "..." --genre "..." --platform "..." --engine "..."
+    python3 .opencode/scripts/ai-team.py detect
+    python3 .opencode/scripts/ai-team.py profile --kind game --idea "..." --orientation both --type "..." --style "..." --genre "..." --platform "..." --engine "..."
     python3 .opencode/scripts/ai-team.py plan --kind game --brief @design/game-brief.md
     python3 .opencode/scripts/ai-team.py status
     python3 .opencode/scripts/ai-team.py batch
@@ -38,6 +39,7 @@ STATE = WORK / "state.json"
 BRIEF = WORK / "brief.md"
 PROFILE_MD = WORK / "profile.md"
 PROFILE_JSON = WORK / "profile.json"
+IMPROVEMENTS = WORK / "improvements.md"
 SECTORS = ROOT / ".opencode/config/ai-team-sectors.json"
 CONFIG_CANDIDATES = (
     SECTORS,
@@ -124,6 +126,7 @@ def profile_text(profile: dict[str, str]) -> str:
     if kind == "game":
         return "\n".join([
             description,
+            f"Orientation: {profile.get('orientation', 'UNVERIFIED')}",
             f"Game type: {profile.get('type', 'UNVERIFIED')}",
             f"Genre: {profile.get('genre', 'UNVERIFIED')}",
             f"Style: {profile.get('style', 'UNVERIFIED')}",
@@ -132,6 +135,7 @@ def profile_text(profile: dict[str, str]) -> str:
         ])
     return "\n".join([
         description,
+        f"Orientation: {profile.get('orientation', 'UNVERIFIED')}",
         f"App/tool type: {profile.get('type', 'UNVERIFIED')}",
         f"Domain: {profile.get('genre', 'UNVERIFIED')}",
         f"UI style: {profile.get('style', 'UNVERIFIED')}",
@@ -144,6 +148,7 @@ def cmd_profile(args: argparse.Namespace) -> None:
     profile = {
         "kind": args.kind,
         "idea": args.idea,
+        "orientation": args.orientation,
         "type": args.type,
         "style": args.style,
         "genre": args.genre,
@@ -159,6 +164,53 @@ def cmd_profile(args: argparse.Namespace) -> None:
     )
     print(f"PROFILE {PROFILE_MD.relative_to(ROOT)}")
     print(profile_text(profile))
+
+
+SOURCE_SUFFIXES = {".gd", ".cs", ".ts", ".tsx", ".js", ".jsx", ".cpp", ".h", ".java", ".kt", ".py"}
+
+
+def detect_signals() -> list[str]:
+    """Artifacts that show the project is already in development."""
+    signals: list[str] = []
+    active = ROOT / "production/session-state/active.md"
+    if active.is_file():
+        text = active.read_text(encoding="utf-8")
+        if re.search(r"<!--\s*/?\s*STATUS", text) or "Next step:" in text or "In progress" in text:
+            signals.append(f"active.md — {active.relative_to(ROOT)}")
+    for rel in (
+        "design/game-brief.md",
+        "design/gdd/game-concept.md",
+        "design/software-brief.md",
+    ):
+        path = ROOT / rel
+        if path.is_file():
+            signals.append(f"design — {rel}")
+
+    code_root = "src"
+    config = ROOT / "project.yaml"
+    if config.is_file():
+        data = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
+        code_root = str((data.get("engine") or {}).get("code_root") or "src")
+    source_dir = ROOT / code_root
+    if source_dir.is_dir():
+        count = sum(1 for p in source_dir.rglob("*") if p.is_file() and p.suffix in SOURCE_SUFFIXES)
+        if count >= 2:
+            signals.append(f"code — {count} source files in {code_root}/")
+    prototypes = ROOT / "prototypes"
+    if prototypes.is_dir():
+        for path in sorted(prototypes.glob("*/index.html")):
+            signals.append(f"prototype — {path.relative_to(ROOT)}")
+    return signals
+
+
+def cmd_detect(_: argparse.Namespace) -> None:
+    signals = detect_signals()
+    if not signals:
+        print("NO_EXISTING_PROJECT — no design doc, active checkpoint, code or prototype found")
+        return
+    print("EXISTING_PROJECT — report these signals to the user before any new-project question")
+    for signal in signals:
+        print(f"  {signal}")
 
 
 def select_sectors(
@@ -442,12 +494,19 @@ def main() -> None:
     profile = sub.add_parser("profile")
     profile.add_argument("--kind", choices=("game", "software"), required=True)
     profile.add_argument("--idea", required=True, help="one-sentence description of the project")
+    profile.add_argument(
+        "--orientation", required=True, choices=("horizontal", "vertical", "both"),
+        help="breadth vs depth of the project",
+    )
     profile.add_argument("--type", required=True, help="game type or app/tool type")
     profile.add_argument("--style", required=True, help="visual or UI style")
     profile.add_argument("--genre", required=True, help="game genre or app domain")
     profile.add_argument("--platform", required=True)
     profile.add_argument("--engine", required=True, help="engine or stack")
     profile.set_defaults(func=cmd_profile)
+
+    detect = sub.add_parser("detect")
+    detect.set_defaults(func=cmd_detect)
 
     for name in ("batch", "run"):
         cmd = sub.add_parser(name)

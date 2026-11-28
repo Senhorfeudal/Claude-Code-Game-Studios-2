@@ -57,8 +57,12 @@ python3 .opencode/scripts/generate-opencode-layer.py
   at most **two** team skills per batch inline; each team skill delegates its
   specialist passes to subagents and returns decisions to the president, which
   asks the user between batches at every rigor and relays answers forward.
-  Results go to `production/ai-team/results/` and are consolidated here. Empty
-  workspaces use defaults and the packaged sector map. Map and rules:
+  Results go to `production/ai-team/results/` and are consolidated here. Before
+  planning, `$RUNNER detect` identifies an existing project and the skill offers
+  improvement suggestions; the profile stores the exact description plus
+  orientation (horizontal / vertical / both), type, genre/domain, style,
+  platform and engine/stack. Empty workspaces use defaults and the packaged
+  sector map. Map and rules:
   `.opencode/config/ai-team-sectors.json`; runner: `.opencode/scripts/ai-team.py`.
   Outside an AI TEAM batch, `/team-*` skills still run inline.
 - **Agents.** All 91 (90 specialists + `president`) are subagents with permissions derived from their original

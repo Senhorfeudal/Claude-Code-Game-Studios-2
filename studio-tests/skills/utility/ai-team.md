@@ -16,7 +16,8 @@ president in the main chat.
 - [ ] Frontmatter has `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
 - [ ] Configuration gate uses resolved defaults and never blocks on rigor; an empty workspace with no `project.yaml` is accepted
 - [ ] Names `OPENCODE_SESSION_ID` as the main chat and `production/ai-team/state.json` as its record
-- [ ] Asks for a one-sentence project description in the user's exact words, then game/app type, genre/domain, style, platform and engine/stack, before planning; runs `python3 $RUNNER profile --kind ... --idea ...`
+- [ ] Runs `python3 $RUNNER detect` first; on an existing project it offers suggestions/refine/document/separate and never treats the project as blank
+- [ ] Asks for a one-sentence description in the user's exact words, then orientation (horizontal / vertical / both), game/app type, genre/domain, style, platform and engine/stack, before planning; runs `python3 $RUNNER profile --kind ... --idea ... --orientation ...`
 - [ ] Reads `.opencode/config/ai-team-sectors.json` (or the packaged copy) as the source of truth, including keyword rules, cap and batch size
 - [ ] Defaults to `auto` selection capped at three sectors, split into batches of two, and records skipped sectors with reasons
 - [ ] Asks Recommended N / Choose sectors / Run all before writing any AI TEAM file
@@ -104,3 +105,18 @@ instruction shows the profile.
 - [ ] `profile.md` and `profile.json` exist
 - [ ] `plan.json` contains the five answers and `brief.md` has the profile section
 - [ ] Batch output repeats the profile for the team skills
+
+### Case 8: Existing project gets improvement suggestions
+**Fixture:** `design/game-brief.md`, `src/main.ts`, `src/ui.ts` and an active
+checkpoint exist; user types `/ai-team` with no kind.
+**Expected:** `detect` reports the signals before any kind/profile question. The
+skill asks what to do; on `Suggest improvements`, it reads only needed sections,
+proposes 3–5 improvements with evidence path and owner team skill, lets the user
+pick or type a different suggestion, writes `improvements.md` after approval and
+uses it as idea/brief. No existing document is overwritten.
+**Assertions:**
+- [ ] No new-project description question appears before the state question
+- [ ] Each proposed improvement names an evidence path and an owner skill
+- [ ] User can pick one or more or type a free-text suggestion
+- [ ] `improvements.md` is written only after approval and feeds `plan`
+- [ ] `Document what is built` hands off to `/reverse-document` and stops

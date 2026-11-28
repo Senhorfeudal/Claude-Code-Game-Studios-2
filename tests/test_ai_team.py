@@ -23,7 +23,7 @@ TEAM_SKILLS = sorted((ROOT / ".claude/skills").glob("team-*/SKILL.md"))
 class AiTeamStructureTests(unittest.TestCase):
     def test_script_runs_inline_without_sector_sessions(self):
         text = SCRIPT.read_text(encoding="utf-8")
-        for token in ("def cmd_plan", "def cmd_profile", "def cmd_batch", "def cmd_mark", "def cmd_status", "def cmd_report"):
+        for token in ("def cmd_plan", "def cmd_profile", "def cmd_detect", "def cmd_batch", "def cmd_mark", "def cmd_status", "def cmd_report"):
             self.assertIn(token, text)
         self.assertNotIn("/api/session", text)
         self.assertNotIn("urllib.request", text)
@@ -42,7 +42,11 @@ class AiTeamStructureTests(unittest.TestCase):
             "Everything from here happens **in this main chat**",
             "batches of **two**",
             "Project profile — before planning",
+            "Existing-project gate",
+            "Suggest improvements",
             "What do you want to develop? Describe it in one sentence.",
+            "Project orientation?",
+            "--orientation",
             "What kind of game?",
             "Which genre?",
             "Which visual style?",
@@ -120,6 +124,24 @@ class AiTeamPlanTests(unittest.TestCase):
             timeout=30,
         )
 
+    def test_detect_reports_existing_project_and_empty_workspace(self):
+        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-detect-") as tmp:
+            root = pathlib.Path(tmp)
+            empty = self.run_script(root, "detect")
+            self.assertEqual(empty.returncode, 0, empty.stderr)
+            self.assertIn("NO_EXISTING_PROJECT", empty.stdout)
+            self.make_project(root, "minimal")
+            (root / "design").mkdir(exist_ok=True)
+            (root / "design/game-brief.md").write_text("# Brief\n")
+            (root / "src").mkdir(exist_ok=True)
+            (root / "src/main.ts").write_text("export {};\n")
+            (root / "src/ui.ts").write_text("export {};\n")
+            found = self.run_script(root, "detect")
+            self.assertEqual(found.returncode, 0, found.stderr)
+            self.assertIn("EXISTING_PROJECT", found.stdout)
+            self.assertIn("design/game-brief.md", found.stdout)
+            self.assertIn("2 source files", found.stdout)
+
     def test_profile_is_recorded_and_appended_to_the_brief(self):
         with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:
             root = pathlib.Path(tmp)
@@ -127,6 +149,7 @@ class AiTeamPlanTests(unittest.TestCase):
             prof = self.run_script(
                 root, "profile", "--kind", "game",
                 "--idea", "a calm fishing game at dusk",
+                "--orientation", "vertical",
                 "--type", "Small / jam game", "--style", "Pixel / retro",
                 "--genre", "Puzzle / strategy", "--platform", "Browser",
                 "--engine", "Web / none yet",
@@ -138,11 +161,13 @@ class AiTeamPlanTests(unittest.TestCase):
             self.assertEqual(plan.returncode, 0, plan.stderr)
             data = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
             self.assertEqual(data["profile"]["idea"], "a calm fishing game at dusk")
+            self.assertEqual(data["profile"]["orientation"], "vertical")
             self.assertEqual(data["profile"]["genre"], "Puzzle / strategy")
             self.assertEqual(data["profile"]["platform"], "Browser")
             brief = (root / "production/ai-team/brief.md").read_text(encoding="utf-8")
             self.assertIn("## AI TEAM profile", brief)
             self.assertIn("Description: a calm fishing game at dusk", brief)
+            self.assertIn("Orientation: vertical", brief)
             self.assertIn("Genre: Puzzle / strategy", brief)
 
     def test_plan_builds_batches_of_two(self):

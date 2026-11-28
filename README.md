@@ -20,7 +20,7 @@
 > **Current state — 2026-11-28:** 91 agents (90 specialists + `president`), 81 skills
 > and 81 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **140 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> **141 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
 > browser is installed. Current release: **v1.5.0** (2026-11-28).
 
@@ -632,11 +632,23 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
 
 1. **Gate de configuração.** Defaults são anunciados uma vez; nunca há bloqueio
    por rigor e a config não é alterada pelo skill.
-2. **Primeira pergunta — tipo de projeto**, se você não digitou `game` ou
-   `software`: `Game` / `Software`.
-3. **Descrição e perfil — antes de planejar.** Primeiro: “O que você quer
+2. **Detecção de projeto em andamento.** O skill roda `python3 $RUNNER detect`.
+   Se houver documentos de design, checkpoint ativo, código ou protótipo, ele
+   pergunta: `Suggest improvements` (recomendado) / `Refine a known area` /
+   `Document what is built` / `Start a separate project`. Em *Suggest
+   improvements*, o skill lê os artefatos relevantes, propõe **3 a 5 melhorias**
+   com evidência e skill dona, e deixa você escolher ou escrever a sua. As
+   escolhas viram `production/ai-team/improvements.md` e são usadas como descrição
+   e brief. Em *Document what is built*, ele entrega para `/reverse-document` e
+   para. Em *Start a separate project*, segue como projeto novo, sem sobrescrever
+   os documentos existentes.
+3. **Tipo de projeto**, se você não digitou `game` ou `software`: `Game` /
+   `Software`.
+4. **Descrição e perfil — antes de planejar.** Primeiro: “O que você quer
    desenvolver? Descreva em uma frase.” Suas palavras exatas viram `idea` —
-   nunca um resumo. Depois, cinco perguntas no widget:
+   nunca um resumo. Depois, seis perguntas no widget:
+   - **Orientation** — horizontal (muitos sistemas rasos), vertical (um sistema
+     profundo) ou ambos;
    - **Game type / App type** — pequeno/jam, médio, ambicioso/live, protótipo
      (ou ferramenta interna, web app, mobile app, CLI/biblioteca);
    - **Genre / Domínio** — ação, puzzle/estratégia, narrativa/exploração,
@@ -647,10 +659,10 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
    - **Engine / Stack** — Web/sem engine ainda, Godot 4, Unity, Unreal.
 
    As respostas são gravadas com `python3 $RUNNER profile --kind ... --idea
-   "suas palavras exatas" --type ... --style ... --genre ... --platform ...
-   --engine ...`. Se um brief ou `project.yaml` já responder a um item, ele
-   aparece como `(Recommended)`.
-4. **Brief e planejamento.** O runner junta o perfil ao brief, seleciona os
+   "suas palavras exatas" --orientation <horizontal|vertical|both> --type ...
+   --style ... --genre ... --platform ... --engine ...`. Se um brief ou
+   `project.yaml` já responder a um item, ele aparece como `(Recommended)`.
+5. **Brief e planejamento.** O runner junta o perfil ao brief, seleciona os
    setores necessários, aplica o teto de três e reparte em lotes de **duas**
    skills:
 
@@ -659,10 +671,10 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
      [--sectors auto|<ids>|all] [--max-sectors N] [--batch-size 2] --brief <texto ou @arquivo>
    ```
 
-5. **Terceira pergunta — quais setores:** `Recommended N` / `Choose sectors` /
-   `Run all`. Depois vem a aprovação para gravar `plan.json`, `state.json`,
-   `profile.md`, `brief.md` e os resultados.
-6. **Lotes de duas skills.** Para cada lote mostrado por `python3 $RUNNER status`:
+6. **Quais setores:** `Recommended N` / `Choose sectors` / `Run all`. Depois vem
+   a aprovação para gravar `plan.json`, `state.json`, `profile.md`, `brief.md` e
+   os resultados.
+7. **Lotes de duas skills.** Para cada lote mostrado por `python3 $RUNNER status`:
    - `python3 $RUNNER batch` imprime as instruções das duas skills e marca o lote
      `IN_PROGRESS`;
    - você carrega cada skill **inline neste chat** com a tool `skill` — nunca com
@@ -670,10 +682,10 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
    - após o relatório de cada skill, peça aprovação para gravar
      `production/ai-team/results/<setor>.md`;
    - `python3 $RUNNER mark --sector <id> --status COMPLETE --result <caminho>`.
-7. **Perguntas entre lotes.** O presidente pergunta a você em **todos** os
+8. **Perguntas entre lotes.** O presidente pergunta a você em **todos** os
    rigores, independente de `automation`, e repassa a resposta ao próximo lote,
    citando setor e decisão. Nenhuma skill de time é spawnada para isso.
-8. **Relatório final.** `python3 $RUNNER report` + o passe do presidente:
+9. **Relatório final.** `python3 $RUNNER report` + o passe do presidente:
    Run, Sector results, Decisions needed, Conflicts, NOT ASSESSED, Next steps e
    Verdict. `consolidated.md` só após outro "May I write…?".
 
@@ -682,7 +694,8 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
 | Opção | Uso | Padrão |
 |---|---|---|
 | `game` / `software` | Define o tipo sem perguntar | pergunta |
-| `profile` | Grava tipo, gênero/domínio, estilo, plataforma e engine/stack | obrigatório antes do `plan` |
+| `detect` | Identifica projeto em andamento e seus sinais | sempre antes do tipo |
+| `profile` | Grava descrição, orientação, tipo, gênero/domínio, estilo, plataforma e engine/stack | obrigatório antes do `plan` |
 | `--sectors` | `auto`, `all` ou ids separados por vírgula | `auto` |
 | `--max-sectors` | Teto de setores | `3` |
 | `--batch-size` | Skills de time por lote | `2` |
@@ -704,7 +717,8 @@ production/ai-team/
 ├── plan.json            # run id, tipo, rigor, setores e lotes
 ├── state.json           # status dos lotes e de cada setor
 ├── brief.md             # brief usado no run (com perfil anexado)
-├── profile.md/json      # descrição exata, tipo, gênero/domínio, estilo, plataforma, engine/stack
+├── profile.md/json      # descrição, orientação, tipo, gênero/domínio, estilo, plataforma, engine/stack
+├── improvements.md      # melhorias escolhidas num projeto em andamento
 ├── results/<setor>.md   # um por setor executado
 └── consolidated.md      # opcional, após aprovação
 ```

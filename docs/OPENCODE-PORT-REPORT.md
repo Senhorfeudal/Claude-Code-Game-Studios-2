@@ -64,11 +64,14 @@ próximo lote, citando setor e decisão. Fora de um lote AI TEAM, as skills
 `/team-*` continuam rigorosamente inline. Resultados:
 `production/ai-team/results/`; mapa e regras:
 `.opencode/config/ai-team-sectors.json`; runner: `.opencode/scripts/ai-team.py`.
-Antes do planejamento, `/ai-team` pergunta tipo de jogo/app, gênero ou domínio,
-estilo, plataforma e engine/stack; as respostas vão para
-`production/ai-team/profile.md`/`.json`, são anexadas ao brief e repetidas em
-cada lote. Após `/brainstorm` escrever o brief, a skill oferece `/ai-team` como
-próxima opção.
+Antes do planejamento, `$RUNNER detect` identifica um projeto em andamento e a
+skill oferece sugestões de melhorias, refinamento de área conhecida,
+documentação do que já existe ou projeto separado. Em seguida, `/ai-team`
+pergunta a descrição exata, a orientação (horizontal / vertical / ambos), tipo de
+jogo/app, gênero ou domínio, estilo, plataforma e engine/stack; as respostas vão
+para `production/ai-team/profile.md`/`.json`, são anexadas ao brief e repetidas
+em cada lote. Após `/brainstorm` escrever o brief, a skill oferece `/ai-team`
+como próxima opção.
 
 ## 3. Traduções de runtime
 
@@ -113,7 +116,7 @@ próxima opção.
 | Plugins carregados | `/api/plugin` | `ccgs-bridge`, `question-watchdog` e `keyless-no-tools` `active` |
 | Ativação de skill em sessão | `/api/experimental/session/{id}/skill` | HTTP `204`, incluindo aliases ocultos (`changelog`, `story-done`) |
 | Linter estático das skills | `bash .claude/scripts/skill-lint.sh all --root .` | 80 skills × 7 checks processados, sem falha dura |
-| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **140 testes OK, 2 skipped** |
+| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **141 testes OK, 2 skipped** |
 | Sintaxe dos hooks | `find .claude -name '*.sh' -print0 \| xargs -0 -n 1 bash -n` | OK |
 | Smoke dos validators | payloads de exemplo para `validate-commit.sh` e `validate-write.sh` | exit `0` |
 | Verificação de agents | `bash .claude/scripts/agent-check.sh .` | concluído sem erro |

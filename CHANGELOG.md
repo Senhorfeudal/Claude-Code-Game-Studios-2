@@ -12,22 +12,24 @@ existing project on the older config files.
 
 **Added**
 
-- **AI TEAM at any rigor.** `/ai-team` creates one real OpenCode
-  session per sector, keeps the main chat's id in
-  `production/ai-team/state.json`, and lets each sector team skill delegate its
-  specialist passes to subagents. Sector results are written to
-  `production/ai-team/results/` and consolidated by the new `president` agent in
+- **AI TEAM at any rigor.** `/ai-team` runs entirely in the main chat, with the
+  `president` orchestrating at most two team skills per batch inline. Each team
+  skill delegates its specialist passes to subagents. Sector results are written
+  to `production/ai-team/results/` and consolidated by the `president` agent in
   the main chat. Sector map: `.opencode/config/ai-team-sectors.json`; runner:
-  `.opencode/scripts/ai-team.py`. Outside AI TEAM sector sessions, `/team-*`
-  skills still run inline.
-
-**Added**
-
+  `.opencode/scripts/ai-team.py`. Outside AI TEAM batches, `/team-*` skills still
+  run inline.
 - **AI TEAM project profile questions.** Before planning, `/ai-team` first asks
   for a one-sentence description of the game or tool in the user's exact words,
-  then game/app type, genre/domain, style, platform and engine/stack, writes
+  then orientation (horizontal / vertical / both), game/app type, genre/domain,
+  style, platform and engine/stack, writes
   `production/ai-team/profile.md`/`.json`, appends them to the brief and passes
   them into every team-skill batch.
+- **AI TEAM detects a project already in development.** `$RUNNER detect` reports
+  design docs, active checkpoints, code and prototypes. On an existing project
+  the skill offers improvement suggestions, refining a known area, documenting
+  what is built or starting a separate project. Chosen improvements go to
+  `production/ai-team/improvements.md` and feed the run's idea/brief.
 
 **Changed**
 

@@ -30,6 +30,38 @@ The main chat is the first session opened in this project. Its id comes from
 Everything in an AI TEAM run happens here: no sector sessions are created and no
 team skill is ever spawned as a subagent.
 
+## 0b. Existing-project gate
+
+Before the kind question, run `python3 $RUNNER detect`. It reports design docs,
+an active checkpoint, source files and prototypes. If it reports
+`NO_EXISTING_PROJECT`, continue to section 1.
+
+If it reports `EXISTING_PROJECT`, name the signals you found and ask with the
+question tool:
+
+> This project already has work in progress. What should AI TEAM do?
+> 1. **Suggest improvements** — I read the project artifacts and propose 3–5 improvements, each with an owner team skill. (Recommended)
+> 2. **Refine a known area** — name the area or system to work on.
+> 3. **Document what is built** — hand off to `/reverse-document`; no new idea questions.
+> 4. **Start a separate project** — continue to section 1 as a fresh project.
+
+- **Suggest improvements:** read only the sections you need from the reported
+  design docs, code root and `active.md`. Propose **3–5** concrete improvements;
+  each names the evidence path and the owner `/team-*` (or software) skill. Ask
+  the user to pick one or more, or to type a different suggestion in their own
+  words. After approval, write the picked text to
+  `production/ai-team/improvements.md` and use it as `idea` and as the brief for
+  `plan`. Pre-fill profile answers from `project.yaml`; still ask the user to
+  confirm and ask the orientation question.
+- **Refine a known area:** record the named area as `idea`; skip inventing a new
+  concept and continue to the profile.
+- **Document what is built:** name the exact `/reverse-document design <code root>`
+  command and stop. Ask no profile, sector or idea question.
+- **Start a separate project:** continue to section 1 and never write into the
+  existing design documents.
+
+Never treat an existing project as a blank one.
+
 ## 1. Choose the project kind
 
 If the user typed `game` or `software` after the skill name, use it. Otherwise
@@ -62,26 +94,31 @@ words as `idea` — never replace them with a summary or a genre label.
 
 For a **game**, then ask:
 
-1. **What kind of game?** (`Game type`) — Small / jam game · Mid-size game ·
+1. **Project orientation?** (`Orientation`) — **Horizontal**: many systems or
+   features, each shallow; **Vertical**: one system or feature taken deep;
+   **Both**: a balanced middle.
+2. **What kind of game?** (`Game type`) — Small / jam game · Mid-size game ·
    Ambitious / live game · Prototype only.
-2. **Which genre?** (`Genre`) — Action / combat · Puzzle / strategy · Narrative /
+3. **Which genre?** (`Genre`) — Action / combat · Puzzle / strategy · Narrative /
    exploration · Simulation / sandbox.
-3. **Which visual style?** (`Style`) — Pixel / retro · Stylized 3D · Minimal /
+4. **Which visual style?** (`Style`) — Pixel / retro · Stylized 3D · Minimal /
    abstract · Realistic.
-4. **Primary platform?** (`Platform`) — Browser · Mobile · Desktop · Console.
-5. **Which engine?** (`Engine`) — Web / none yet · Godot 4 · Unity · Unreal.
+5. **Primary platform?** (`Platform`) — Browser · Mobile · Desktop · Console.
+6. **Which engine?** (`Engine`) — Web / none yet · Godot 4 · Unity · Unreal.
 
-For **software**, use the same five slots: app/tool type, UI style, domain,
-platform and stack. If a written brief or `project.yaml` already answers a slot,
-put that answer first with `(Recommended)`; still ask so the user can override.
+For **software**, use the same six slots: orientation, app/tool type, UI style,
+domain, platform and stack. If a written brief or `project.yaml` already answers
+a slot, put that answer first with `(Recommended)`; still ask so the user can
+override.
 
 Record the exact answers before planning:
 
 ```bash
 python3 $RUNNER profile --kind <game|software> \\
   --idea "<description in the user's exact words>" \\
-  --type "<answer 1>" --style "<answer 3>" --genre "<answer 2>" \\
-  --platform "<answer 4>" --engine "<answer 5>"
+  --orientation <horizontal|vertical|both> \\
+  --type "<answer 2>" --style "<answer 4>" --genre "<answer 3>" \\
+  --platform "<answer 5>" --engine "<answer 6>"
 ```
 
 The runner writes `production/ai-team/profile.md` and `profile.json`; `plan`
