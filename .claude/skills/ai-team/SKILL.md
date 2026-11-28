@@ -47,12 +47,20 @@ offer the question so the user can override it.
 ## 2. Project profile — before planning
 
 Before reading the brief or planning sectors, capture the project profile. When
-the client supports several questions in one widget call, ask all five together;
+the client supports several questions in one widget call, ask them together;
 otherwise ask them one at a time. Each question follows the question-delivery
 protocol: no reasoning before the call, options in the tool input, a free-text
 answer allowed, then wait for the answer.
 
-For a **game**, ask:
+Ask **first** for the project description:
+
+> What do you want to develop? Describe it in one sentence.
+
+Offer `Use an existing design brief` when one exists, `I'll describe it in my
+own words` (free text), and `I only have a rough idea`. Store the user's exact
+words as `idea` — never replace them with a summary or a genre label.
+
+For a **game**, then ask:
 
 1. **What kind of game?** (`Game type`) — Small / jam game · Mid-size game ·
    Ambitious / live game · Prototype only.
@@ -71,6 +79,7 @@ Record the exact answers before planning:
 
 ```bash
 python3 $RUNNER profile --kind <game|software> \\
+  --idea "<description in the user's exact words>" \\
   --type "<answer 1>" --style "<answer 3>" --genre "<answer 2>" \\
   --platform "<answer 4>" --engine "<answer 5>"
 ```

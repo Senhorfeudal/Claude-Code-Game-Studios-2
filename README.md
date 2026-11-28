@@ -634,7 +634,9 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
    por rigor e a config não é alterada pelo skill.
 2. **Primeira pergunta — tipo de projeto**, se você não digitou `game` ou
    `software`: `Game` / `Software`.
-3. **Perfil do projeto — antes de planejar.** Cinco perguntas, no widget:
+3. **Descrição e perfil — antes de planejar.** Primeiro: “O que você quer
+   desenvolver? Descreva em uma frase.” Suas palavras exatas viram `idea` —
+   nunca um resumo. Depois, cinco perguntas no widget:
    - **Game type / App type** — pequeno/jam, médio, ambicioso/live, protótipo
      (ou ferramenta interna, web app, mobile app, CLI/biblioteca);
    - **Genre / Domínio** — ação, puzzle/estratégia, narrativa/exploração,
@@ -644,9 +646,10 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
    - **Platform** — browser, mobile, desktop, console;
    - **Engine / Stack** — Web/sem engine ainda, Godot 4, Unity, Unreal.
 
-   As respostas são gravadas com `python3 $RUNNER profile --kind ... --type ...
-   --style ... --genre ... --platform ... --engine ...`. Se um brief ou
-   `project.yaml` já responder a um item, ele aparece como `(Recommended)`.
+   As respostas são gravadas com `python3 $RUNNER profile --kind ... --idea
+   "suas palavras exatas" --type ... --style ... --genre ... --platform ...
+   --engine ...`. Se um brief ou `project.yaml` já responder a um item, ele
+   aparece como `(Recommended)`.
 4. **Brief e planejamento.** O runner junta o perfil ao brief, seleciona os
    setores necessários, aplica o teto de três e reparte em lotes de **duas**
    skills:
@@ -701,7 +704,7 @@ production/ai-team/
 ├── plan.json            # run id, tipo, rigor, setores e lotes
 ├── state.json           # status dos lotes e de cada setor
 ├── brief.md             # brief usado no run (com perfil anexado)
-├── profile.md/json      # tipo, gênero/domínio, estilo, plataforma, engine/stack
+├── profile.md/json      # descrição exata, tipo, gênero/domínio, estilo, plataforma, engine/stack
 ├── results/<setor>.md   # um por setor executado
 └── consolidated.md      # opcional, após aprovação
 ```

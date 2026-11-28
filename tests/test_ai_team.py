@@ -42,6 +42,7 @@ class AiTeamStructureTests(unittest.TestCase):
             "Everything from here happens **in this main chat**",
             "batches of **two**",
             "Project profile — before planning",
+            "What do you want to develop? Describe it in one sentence.",
             "What kind of game?",
             "Which genre?",
             "Which visual style?",
@@ -125,6 +126,7 @@ class AiTeamPlanTests(unittest.TestCase):
             self.make_project(root, "minimal")
             prof = self.run_script(
                 root, "profile", "--kind", "game",
+                "--idea", "a calm fishing game at dusk",
                 "--type", "Small / jam game", "--style", "Pixel / retro",
                 "--genre", "Puzzle / strategy", "--platform", "Browser",
                 "--engine", "Web / none yet",
@@ -135,10 +137,12 @@ class AiTeamPlanTests(unittest.TestCase):
             )
             self.assertEqual(plan.returncode, 0, plan.stderr)
             data = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["profile"]["idea"], "a calm fishing game at dusk")
             self.assertEqual(data["profile"]["genre"], "Puzzle / strategy")
             self.assertEqual(data["profile"]["platform"], "Browser")
             brief = (root / "production/ai-team/brief.md").read_text(encoding="utf-8")
             self.assertIn("## AI TEAM profile", brief)
+            self.assertIn("Description: a calm fishing game at dusk", brief)
             self.assertIn("Genre: Puzzle / strategy", brief)
 
     def test_plan_builds_batches_of_two(self):

@@ -16,7 +16,7 @@ president in the main chat.
 - [ ] Frontmatter has `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
 - [ ] Configuration gate uses resolved defaults and never blocks on rigor; an empty workspace with no `project.yaml` is accepted
 - [ ] Names `OPENCODE_SESSION_ID` as the main chat and `production/ai-team/state.json` as its record
-- [ ] Asks game/app type, genre/domain, style, platform and engine/stack before planning, then runs `python3 $RUNNER profile --kind ...`
+- [ ] Asks for a one-sentence project description in the user's exact words, then game/app type, genre/domain, style, platform and engine/stack, before planning; runs `python3 $RUNNER profile --kind ... --idea ...`
 - [ ] Reads `.opencode/config/ai-team-sectors.json` (or the packaged copy) as the source of truth, including keyword rules, cap and batch size
 - [ ] Defaults to `auto` selection capped at three sectors, split into batches of two, and records skipped sectors with reasons
 - [ ] Asks Recommended N / Choose sectors / Run all before writing any AI TEAM file
@@ -93,12 +93,14 @@ team skills each.
 
 ### Case 7: Project profile is captured before orchestration
 **Fixture:** user types `/ai-team game`; no brief yet.
-**Expected:** Before the planner, five questions ask game type, genre, style,
-platform and engine. Answers are written with `$RUNNER profile`, `plan` appends
-them to `brief.md` and stores them in `plan.json`, and every batch instruction
-shows the profile.
+**Expected:** Before the planner, a first question asks for the project
+description in the user's exact words, then five questions ask game type, genre,
+style, platform and engine. Answers are written with `$RUNNER profile`, `plan`
+appends them to `brief.md` and stores them in `plan.json`, and every batch
+instruction shows the profile.
 **Assertions:**
-- [ ] No sector is planned before the profile is recorded
+- [ ] No sector is planned before the description and profile are recorded
+- [ ] `Description:` in `brief.md` matches the user's words, not a summary
 - [ ] `profile.md` and `profile.json` exist
 - [ ] `plan.json` contains the five answers and `brief.md` has the profile section
 - [ ] Batch output repeats the profile for the team skills

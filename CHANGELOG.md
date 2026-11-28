@@ -23,8 +23,9 @@ existing project on the older config files.
 
 **Added**
 
-- **AI TEAM project profile questions.** Before planning, `/ai-team` asks game/app
-  type, genre/domain, style, platform and engine/stack, writes
+- **AI TEAM project profile questions.** Before planning, `/ai-team` first asks
+  for a one-sentence description of the game or tool in the user's exact words,
+  then game/app type, genre/domain, style, platform and engine/stack, writes
   `production/ai-team/profile.md`/`.json`, appends them to the brief and passes
   them into every team-skill batch.
 

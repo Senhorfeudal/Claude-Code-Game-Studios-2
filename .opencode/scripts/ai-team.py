@@ -9,7 +9,7 @@ asks the user between batches at every rigor and relays answers forward.
 All rigor modes are supported; a missing project.yaml falls back to minimal
 defaults and the packaged sector map. Commands:
 
-    python3 .opencode/scripts/ai-team.py profile --kind game --type "..." --style "..." --genre "..." --platform "..." --engine "..."
+    python3 .opencode/scripts/ai-team.py profile --kind game --idea "..." --type "..." --style "..." --genre "..." --platform "..." --engine "..."
     python3 .opencode/scripts/ai-team.py plan --kind game --brief @design/game-brief.md
     python3 .opencode/scripts/ai-team.py status
     python3 .opencode/scripts/ai-team.py batch
@@ -120,8 +120,10 @@ def profile_text(profile: dict[str, str]) -> str:
     if not profile:
         return ""
     kind = profile.get("kind", "project")
+    description = f"Description: {profile.get('idea', 'UNVERIFIED')}"
     if kind == "game":
         return "\n".join([
+            description,
             f"Game type: {profile.get('type', 'UNVERIFIED')}",
             f"Genre: {profile.get('genre', 'UNVERIFIED')}",
             f"Style: {profile.get('style', 'UNVERIFIED')}",
@@ -129,6 +131,7 @@ def profile_text(profile: dict[str, str]) -> str:
             f"Engine: {profile.get('engine', 'UNVERIFIED')}",
         ])
     return "\n".join([
+        description,
         f"App/tool type: {profile.get('type', 'UNVERIFIED')}",
         f"Domain: {profile.get('genre', 'UNVERIFIED')}",
         f"UI style: {profile.get('style', 'UNVERIFIED')}",
@@ -140,6 +143,7 @@ def profile_text(profile: dict[str, str]) -> str:
 def cmd_profile(args: argparse.Namespace) -> None:
     profile = {
         "kind": args.kind,
+        "idea": args.idea,
         "type": args.type,
         "style": args.style,
         "genre": args.genre,
@@ -437,6 +441,7 @@ def main() -> None:
 
     profile = sub.add_parser("profile")
     profile.add_argument("--kind", choices=("game", "software"), required=True)
+    profile.add_argument("--idea", required=True, help="one-sentence description of the project")
     profile.add_argument("--type", required=True, help="game type or app/tool type")
     profile.add_argument("--style", required=True, help="visual or UI style")
     profile.add_argument("--genre", required=True, help="game genre or app domain")
