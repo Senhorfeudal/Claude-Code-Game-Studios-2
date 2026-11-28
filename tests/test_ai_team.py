@@ -54,6 +54,8 @@ class AiTeamStructureTests(unittest.TestCase):
             "Which engine?",
             "python3 $RUNNER profile --kind",
             "pass a `/team-*` id to",
+            "no team skill",
+            "orchestrates the named subagent directly",
             "python3 $RUNNER batch",
             "python3 $RUNNER mark --sector",
             "relay the answer to the **next batch**",
@@ -67,6 +69,8 @@ class AiTeamStructureTests(unittest.TestCase):
             "at most **two**",
             "inline here — never as subagents",
             "Never call `subagent` with a `/team-*` id",
+            "When a sector has **no team skill**",
+            "direct `subagent` call",
             "at **every** rigor level",
             "hand it to",
             "next batch",
@@ -102,6 +106,8 @@ class AiTeamStructureTests(unittest.TestCase):
         self.assertEqual(config["selection"]["max_sectors"], 3)
         self.assertIn("qa", config["selection"]["game"]["always"])
         self.assertIn("quality", config["selection"]["software"]["always"])
+        self.assertEqual(config["fallback_agents"]["localization"]["agent"], "localization-lead")
+        self.assertEqual(config["fallback_agents"]["general"]["agent"], "general")
 
 
 class AiTeamPlanTests(unittest.TestCase):
@@ -221,6 +227,31 @@ class AiTeamPlanTests(unittest.TestCase):
             plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
             self.assertEqual(plan["rigor"], "minimal")
             self.assertTrue(all(len(b["sectors"]) <= 2 for b in plan["batches"]))
+
+    def test_unmatched_keyword_falls_back_to_a_subagent(self):
+        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:
+            root = pathlib.Path(tmp)
+            self.make_project(root, "minimal")
+            result = self.run_script(
+                root, "plan", "--kind", "game",
+                "--brief", "A game with strong localization and RTL support",
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
+            by_id = {s["id"]: s for s in plan["sectors"]}
+            self.assertIn("sa-localization", by_id)
+            self.assertIsNone(by_id["sa-localization"]["team_skill"])
+            self.assertEqual(by_id["sa-localization"]["lead_agent"], "localization-lead")
+            self.assertIn(
+                "fallback subagent",
+                plan["selection"]["selectedReasons"]["sa-localization"],
+            )
+            explicit = self.run_script(root, "plan", "--kind", "game", "--brief", "x",
+                                       "--sectors", "sa-localization")
+            self.assertEqual(explicit.returncode, 0, explicit.stderr)
+            batch = self.run_script(root, "batch", "--number", "1")
+            self.assertIn("No team skill matched", batch.stdout)
+            self.assertIn("localization-lead", batch.stdout)
 
     def test_auto_selection_skips_negated_sectors(self):
         with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:

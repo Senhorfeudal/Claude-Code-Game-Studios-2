@@ -215,19 +215,37 @@ def cmd_detect(_: argparse.Namespace) -> None:
 
 def select_sectors(
     mapping: dict[str, Any], kind: str, brief: str, requested: str | None, limit: int
-) -> tuple[list[str], dict[str, Any]]:
-    """Choose only the sectors the project needs; never default to all sectors."""
+) -> tuple[list[str], dict[str, Any], dict[str, dict[str, Any]]]:
+    """Choose sectors; no team-skill keyword means a direct subagent may own it."""
     rules = mapping["selection"]
     available = mapping["kinds"][kind]
+    definitions: dict[str, dict[str, Any]] = {
+        sid: {"id": sid, **data} for sid, data in available.items()
+    }
+    fallback_ids: list[str] = []
+    for key, data in mapping.get("fallback_agents", {}).items():
+        sid = f"sa-{key}"
+        if sid in definitions:
+            continue
+        definitions[sid] = {
+            "id": sid,
+            "mode": "subagent",
+            "team_skill": None,
+            "lead_agent": data["agent"],
+            "focus": data["focus"],
+        }
+        fallback_ids.append(sid)
+    all_ids = list(available) + fallback_ids
+
     reasons: dict[str, str] = {}
     explicit = requested and requested != "auto"
     if explicit:
         wanted = [s.strip() for s in requested.split(",") if s.strip()]
         if requested == "all":
-            wanted = list(available)
-        unknown = [s for s in wanted if s not in available]
+            wanted = list(all_ids)
+        unknown = [s for s in wanted if s not in all_ids]
         if unknown:
-            raise SystemExit(f"unknown sectors: {unknown}; available: {list(available)}")
+            raise SystemExit(f"unknown sectors: {unknown}; available: {all_ids}")
         for sector in wanted:
             reasons[sector] = "explicit"
         mode = "explicit"
@@ -257,6 +275,20 @@ def select_sectors(
                     wanted.append(sector)
                 else:
                     reasons[sector] = "brief keyword, skipped by device cap"
+        for sid in fallback_ids:
+            words = mapping["fallback_agents"][sid[3:]]["keywords"]
+            matched = []
+            for word in words:
+                if re.search(rf"\b(?:no|not|without)\s+{re.escape(word)}\b", lowered):
+                    continue
+                if word in lowered:
+                    matched.append(word)
+            if matched:
+                reasons[sid] = f"fallback subagent: {matched[0]}"
+                if len(wanted) < limit:
+                    wanted.append(sid)
+                else:
+                    reasons[sid] = "fallback subagent, skipped by device cap"
         mode = "auto"
 
     if len(wanted) > limit:
@@ -266,7 +298,7 @@ def select_sectors(
 
     skipped = [
         {"id": sector, "reason": reasons.get(sector, "not selected")}
-        for sector in available
+        for sector in all_ids
         if sector not in wanted
     ]
     selection = {
@@ -274,8 +306,9 @@ def select_sectors(
         "maxSectors": limit,
         "selectedReasons": {sector: reasons.get(sector, "selected") for sector in wanted},
         "skipped": skipped,
+        "fallbackAgents": fallback_ids,
     }
-    return wanted, selection
+    return wanted, selection, definitions
 
 
 def make_batches(sectors: list[str], size: int) -> list[list[str]]:
@@ -299,11 +332,12 @@ def cmd_plan(args: argparse.Namespace) -> None:
     batch_size = args.batch_size or int(mapping["selection"]["batch_size"])
     if limit < 1 or batch_size < 1:
         raise SystemExit("--max-sectors and --batch-size must be at least 1")
-    wanted, selection = select_sectors(mapping, args.kind, brief, args.sectors, limit)
+    wanted, selection, definitions = select_sectors(mapping, args.kind, brief, args.sectors, limit)
     for sector in wanted:
-        skill = available[sector]["team_skill"]
-        agent = available[sector]["lead_agent"]
-        if not definition_exists(f".opencode/commands/{skill}.md"):
+        definition = definitions[sector]
+        skill = definition.get("team_skill")
+        agent = definition["lead_agent"]
+        if skill and not definition_exists(f".opencode/commands/{skill}.md"):
             raise SystemExit(f"sector {sector}: missing command {skill}")
         if not definition_exists(f".opencode/agents/{agent}.md"):
             raise SystemExit(f"sector {sector}: missing agent {agent}")
@@ -323,7 +357,7 @@ def cmd_plan(args: argparse.Namespace) -> None:
             {"index": index, "sectors": batch, "status": "PENDING"}
             for index, batch in enumerate(batches, 1)
         ],
-        "sectors": [{"id": s, **available[s]} for s in wanted],
+        "sectors": [definitions[s] for s in wanted],
         "createdAt": datetime.now(timezone.utc).isoformat(),
     }
     state = {
@@ -356,8 +390,12 @@ def cmd_plan(args: argparse.Namespace) -> None:
         print(f"  batch {batch['index']}: {', '.join(batch['sectors'])}")
     for sector in plan["sectors"]:
         reason = selection["selectedReasons"][sector["id"]]
+        owner = (
+            f"/{sector['team_skill']}" if sector.get("team_skill")
+            else f"subagent:{sector['lead_agent']}"
+        )
         print(
-            f"    {sector['id']}: /{sector['team_skill']} "
+            f"    {sector['id']}: {owner} "
             f"(lead {sector['lead_agent']}, {reason})"
         )
     if selection["skipped"]:
@@ -381,14 +419,26 @@ def find_batch(state: dict[str, Any], number: int | None) -> dict[str, Any]:
 
 
 def sector_instruction(plan: dict[str, Any], sector: dict[str, Any], index: int) -> str:
+    skill = sector.get("team_skill")
+    if skill:
+        ownership = (
+            f"Load the `{skill}` skill **inline here** with the `skill` tool "
+            "(or read its SKILL.md). Never call `subagent` with a `/team-*` id: the team "
+            "skill is an orchestrator, not a subagent.\n"
+            "Inside that skill, delegate each named specialist pass to the matching "
+            "subagent with `subagent`, collect each return, and use them as evidence. "
+        )
+    else:
+        ownership = (
+            f"No team skill matched this need. The president orchestrates the "
+            f"`{sector['lead_agent']}` subagent directly: read its agent file, brief it "
+            "with the profile below, collect its return and use it as evidence. "
+            "Do not invent a `/team-*` skill for this sector.\n"
+        )
     return (
         f"AI TEAM batch {index}, sector `{sector['id']}`, in the main chat.\n"
-        f"Load the `{sector['team_skill']}` skill **inline here** with the `skill` tool "
-        "(or read its SKILL.md). Never call `subagent` with a `/team-*` id: the team "
-        "skill is an orchestrator, not a subagent.\n"
-        "Inside that skill, delegate each named specialist pass to the matching "
-        "subagent with `subagent`, collect each return, and use them as evidence. "
-        "Return decisions, conflicts and open questions to the president; do not "
+        + ownership
+        + "Return decisions, conflicts and open questions to the president; do not "
         "call the question tool here.\n"
         f"Sector focus: {sector['focus']}\n"
         "Project profile:\n" + (profile_text(plan.get("profile", {})) or "UNVERIFIED") + "\n"
@@ -462,12 +512,15 @@ def cmd_report(_: argparse.Namespace) -> None:
         "| Batch | Sector | Team skill | Status | Result |",
         "|---|---|---|---|---|",
     ]
-    skill_by_id = {s["id"]: s["team_skill"] for s in plan["sectors"]}
+    owner_by_id = {
+        s["id"]: (f"/{s['team_skill']}" if s.get("team_skill") else f"subagent:{s['lead_agent']}")
+        for s in plan["sectors"]
+    }
     for batch in state["batches"]:
         for sector in batch["sectors"]:
             entry = state["sectors"][sector]
             lines.append(
-                f"| {batch['index']} | {sector} | /{skill_by_id[sector]} | "
+                f"| {batch['index']} | {sector} | {owner_by_id[sector]} | "
                 f"{entry['status']} | `{entry.get('result') or 'NOT ASSESSED'}` |"
             )
     skipped = plan.get("selection", {}).get("skipped", [])

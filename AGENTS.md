@@ -50,8 +50,10 @@ or the general programmers for a Web project.
 - At any `modes.rigor` (`minimal`, `standard` or `full`), `/ai-team` runs in this
   main chat: the `president` loads at most **two** team skills per batch, inline
   (never as subagents), each team skill delegates specialist subagents, and the
-  results are consolidated here. No sector sessions are created. The president
-  asks the user between batches at every rigor and relays answers forward.
+  results are consolidated here. No sector sessions are created. When no team
+  keyword matches, the president calls the appropriate subagent directly in an
+  `sa-*` sector instead of inventing a team. It asks the user between batches at
+  every rigor and relays answers forward.
   It first runs `$RUNNER detect`: an existing project gets improvement
   suggestions, not a blank-project questionnaire. Then it captures the exact
   description and a profile (orientation, type, genre/domain, style, platform,

@@ -57,7 +57,9 @@ python3 .opencode/scripts/generate-opencode-layer.py
   at most **two** team skills per batch inline; each team skill delegates its
   specialist passes to subagents and returns decisions to the president, which
   asks the user between batches at every rigor and relays answers forward.
-  Results go to `production/ai-team/results/` and are consolidated here. Before
+  Results go to `production/ai-team/results/` and are consolidated here. An
+  unmatched team keyword becomes an `sa-*` sector owned by a fallback subagent
+  that the president calls directly after reading its agent file. Before
   planning, `$RUNNER detect` identifies an existing project and the skill offers
   improvement suggestions; the profile stores the exact description plus
   orientation (horizontal / vertical / both), type, genre/domain, style,

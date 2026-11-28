@@ -20,7 +20,7 @@
 > **Current state — 2026-11-28:** 91 agents (90 specialists + `president`), 81 skills
 > and 81 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **141 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> **142 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
 > browser is installed. Current release: **v1.5.0** (2026-11-28).
 
@@ -684,7 +684,11 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
    - `python3 $RUNNER mark --sector <id> --status COMPLETE --result <caminho>`.
 8. **Perguntas entre lotes.** O presidente pergunta a você em **todos** os
    rigores, independente de `automation`, e repassa a resposta ao próximo lote,
-   citando setor e decisão. Nenhuma skill de time é spawnada para isso.
+   citando setor e decisão. Nenhuma skill de time é spawnada para isso — exceto
+   quando **nenhuma palavra-chave de team skill corresponde**: nesse caso o
+   presidente chama diretamente o subagent adequado (por exemplo
+   `localization-lead`), lê o arquivo do agente e registra o resultado no setor
+   `sa-*`. Nunca inventa uma `/team-*` para essa função.
 9. **Relatório final.** `python3 $RUNNER report` + o passe do presidente:
    Run, Sector results, Decisions needed, Conflicts, NOT ASSESSED, Next steps e
    Verdict. `consolidated.md` só após outro "May I write…?".

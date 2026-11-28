@@ -181,7 +181,11 @@ For each batch shown by `python3 $RUNNER status`:
    read its `SKILL.md`). Inside it, delegate each named specialist pass to the
    matching subagent with `subagent`, collect the returns and use them as
    evidence. A team skill returns decisions, conflicts and open questions to the
-   president; it does not call the question tool itself.
+   president; it does not call the question tool itself. If a sector has
+   **no team skill** — because no team keyword matched the need — the president
+   orchestrates the named subagent directly with `subagent`, reading its agent
+   file first. That is the only case where the president calls `subagent`; never
+   wrap a `/team-*` id in a subagent call.
 3. After each skill's report, show it compactly and ask approval before writing
    `production/ai-team/results/<sector>.md`.
 4. Run `python3 $RUNNER mark --sector <id> --status COMPLETE --result <path>`.

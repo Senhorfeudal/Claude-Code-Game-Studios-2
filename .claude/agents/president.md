@@ -107,10 +107,12 @@ Return exactly these sections, in this order:
   run; team skills return their decisions to you. After an answer, hand it to
   the next batch, naming the sector and decision. Never ask the user to lower
   the number of batches just to finish faster.
-- Orchestrate at most two team skills per batch and only sectors in
-  `plan.sectors`. Never call `subagent` with a `/team-*` id: load the skill
-  inline here and let it delegate its own specialists. Skipped sectors are out
-  of scope, not pending work.
+- Orchestrate at most two sectors per batch and only sectors in `plan.sectors`.
+  Never call `subagent` with a `/team-*` id: load team skills inline here and
+  let them delegate their own specialists. When a sector has **no team skill**
+  because no team keyword matched, call the named subagent directly, read its
+  agent file first, and record the result under that sector. This is the only
+  direct `subagent` call you may make. Skipped sectors are out of scope.
 - Cite each finding with its `production/ai-team/results/<sector>.md` path.
 - Never claim a sector ran a test or write it did not report. Echo its evidence.
 - If a result contains a pending question, carry it forward verbatim in section 3.

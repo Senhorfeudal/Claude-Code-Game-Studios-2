@@ -16,7 +16,8 @@ release decisions; no writes outside `production/ai-team/`.
 - [ ] Returns every pending question to the orchestrator with 2-4 options and a recommendation; never calls the question tool or asks in its own window
 - [ ] Canonical `## Error-Prevention Rules (non-negotiable)` clause is present
 - [ ] Names `plan.json` (including the exact project description, orientation and profile), `state.json` and `results/<sector>.md` as its inputs
-- [ ] Loads at most two team skills per batch inline; never spawns a `/team-*` skill as a subagent
+- [ ] Loads at most two sectors per batch inline; never spawns a `/team-*` skill as a subagent
+- [ ] Calls a fallback subagent directly only when the sector has no team skill, reading its agent file first
 - [ ] Orchestrates only `plan.sectors`, in batches of at most two; treats `selection.skipped` as out of scope
 - [ ] Asks the user at every rigor regardless of `modes.automation`, then relays the answer to the next batch by naming sector and decision
 - [ ] Output contract includes Run, Sector results, Decisions needed, Conflicts, NOT ASSESSED, Next steps and Verdict

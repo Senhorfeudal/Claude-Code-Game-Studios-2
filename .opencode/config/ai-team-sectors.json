@@ -34,6 +34,48 @@
       }
     }
   },
+  "fallback_agents": {
+    "localization": {
+      "keywords": ["localization", "localization", "idioma", "idiomas", "traducao", "tradução", "i18n", "rtl"],
+      "agent": "localization-lead",
+      "focus": "String tables, locale testing, translation pipeline and RTL support."
+    },
+    "security": {
+      "keywords": ["security", "seguranca", "segurança", "cheat", "anti-cheat", "save tampering", "privacidade"],
+      "agent": "security-engineer",
+      "focus": "Save tampering, cheat vectors, network exploits and data exposure."
+    },
+    "accessibility": {
+      "keywords": ["accessibility", "acessibilidade", "screen reader", "colorblind", "text scaling", "remap"],
+      "agent": "accessibility-specialist",
+      "focus": "Remapping, text scaling, colorblind modes and assistive technology."
+    },
+    "performance": {
+      "keywords": ["performance", "performance", "fps", "frame time", "memory leak", "battery"],
+      "agent": "performance-analyst",
+      "focus": "Frame time, memory, thermal/battery and profiling evidence."
+    },
+    "documentation": {
+      "keywords": ["documentation", "documentacao", "documentação", "readme", "manual", "onboarding"],
+      "agent": "writer",
+      "focus": "Player-facing and internal documentation, manuals and onboarding text."
+    },
+    "devops": {
+      "keywords": ["devops", "ci", "cd", "pipeline", "deploy", "build pipeline"],
+      "agent": "devops-engineer",
+      "focus": "CI/CD, build pipelines, version control workflow and deployment."
+    },
+    "analytics": {
+      "keywords": ["analytics", "telemetry", "telemetria", "metrics", "dashboard", "ab test"],
+      "agent": "analytics-engineer",
+      "focus": "Event tracking, funnels, A/B frameworks and dashboards."
+    },
+    "general": {
+      "keywords": [],
+      "agent": "general",
+      "focus": "Unmatched task; read the project brief and return a scoped plan with 2-4 options."
+    }
+  },
   "kinds": {
     "game": {
       "combat": {

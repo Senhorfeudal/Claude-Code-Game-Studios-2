@@ -30,6 +30,10 @@ existing project on the older config files.
   the skill offers improvement suggestions, refining a known area, documenting
   what is built or starting a separate project. Chosen improvements go to
   `production/ai-team/improvements.md` and feed the run's idea/brief.
+- **Fallback subagents for unmatched needs.** When no `/team-*` keyword matches,
+  the planner adds an `sa-*` sector owned by a mapped specialist (localization,
+  security, accessibility, performance, docs, devops, analytics or general) and
+  the president calls that subagent directly instead of inventing a team.
 
 **Changed**
 

@@ -21,7 +21,8 @@ president in the main chat.
 - [ ] Reads `.opencode/config/ai-team-sectors.json` (or the packaged copy) as the source of truth, including keyword rules, cap and batch size
 - [ ] Defaults to `auto` selection capped at three sectors, split into batches of two, and records skipped sectors with reasons
 - [ ] Asks Recommended N / Choose sectors / Run all before writing any AI TEAM file
-- [ ] Uses `python3 $RUNNER plan|status|batch|mark|report`; `batch` handles two team skills at a time
+- [ ] Uses `python3 $RUNNER plan|status|batch|mark|report`; `batch` handles two sectors at a time
+- [ ] When no team keyword matches, the planner adds a `sa-*` sector owned by a fallback subagent; the president calls that subagent directly and never invents a `/team-*` skill
 - [ ] Explicitly forbids sector sessions and `subagent` calls with a `/team-*` id
 - [ ] Asks for write approval before creating files and before writing `consolidated.md`
 - [ ] Loads `.claude/agents/president.md` inline in the main chat; never spawns it as a subagent
@@ -120,3 +121,16 @@ uses it as idea/brief. No existing document is overwritten.
 - [ ] User can pick one or more or type a free-text suggestion
 - [ ] `improvements.md` is written only after approval and feeds `plan`
 - [ ] `Document what is built` hands off to `/reverse-document` and stops
+
+### Case 9: No team skill matches — direct subagent fallback
+**Fixture:** brief says "strong localization and RTL support"; no `/team-*`
+keyword matches, but `fallback_agents.localization` does.
+**Expected:** Planner adds `sa-localization` with `team_skill: null` and
+`lead_agent: localization-lead`. The batch instruction says no team skill matched
+and tells the president to call that subagent directly. Output marks the owner as
+`subagent:localization-lead`.
+**Assertions:**
+- [ ] `plan.json` contains the fallback sector with a reason
+- [ ] No `/team-*` id is passed to `subagent`
+- [ ] The subagent's agent file is read before delegation
+- [ ] Result is recorded under the fallback sector
