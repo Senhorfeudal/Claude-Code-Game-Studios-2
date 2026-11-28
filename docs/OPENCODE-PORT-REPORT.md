@@ -247,7 +247,9 @@ A descrição e os topics do GitHub também foram atualizados para destacar o po
   plugin keyless com fallback de 429 e revogação documentada do PAT.
 - `7ecc0f3` — documentação da autenticação via GitHub CLI e do push bem-sucedido.
 
-O `origin/main` terminou o dia em `7ecc0f3`, com working tree limpo.
+O `origin/main` terminou o dia em `7ecc0f3`, com working tree limpo. A sequência
+foi fechada como release `v1.5.0` em `fb7f019` (atualização de README, CHANGELOG e
+versão do framework).
 
 A camada também foi instalada de forma global em `$OPENCODE_CONFIG_DIR`
 (`/root/.oc-opencode2/config/opencode/`): 80 skills completas (com `references/`),

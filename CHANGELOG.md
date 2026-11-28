@@ -10,9 +10,13 @@ existing project on the older config files.
 
 ## [Unreleased]
 
-Changes made after the `v1.4.1` tag (`758ecf7`). The `1.4.1` entry below stays
-as released: the team routes it describes were true at that tag. No version tag
-has been cut for the changes in this section.
+No changes yet.
+
+## [1.5.0] — 2026-11-28
+
+OpenCode hardening, keyless provider support, web/Android routing and a refreshed
+README. The `1.4.1` entry below stays as released: the team routes it describes
+were true at that tag.
 
 ### 2026-11-28 — OpenCode hardening and publication
 
