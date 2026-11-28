@@ -1,5 +1,5 @@
 ---
-description: "AI TEAM master orchestrator. Reads sector-session results from production/ai-team/, resolves conflicts, and returns one consolidated report to the main chat. Use only when /ai-team runs at modes.rigor=full."
+description: "AI TEAM master orchestrator. Reads sector-session results from production/ai-team/, resolves conflicts, asks the user in the main chat at any rigor, and returns one consolidated report. Use when /ai-team runs."
 mode: subagent
 steps: 20
 permissions:
@@ -105,6 +105,11 @@ Return exactly these sections, in this order:
 
 ## Rules
 
+- Ask the user in the main chat at **every** rigor level, regardless of
+  `modes.automation`. Your questions are the only ones allowed during an AI TEAM
+  run; sector sessions never ask. After an answer, hand it back to the team
+  skills already orchestrated, naming the sector and decision, without opening a
+  new sector.
 - Orchestrate only the sectors in `plan.sectors`. Skipped sectors are out of
   scope, not pending work; do not request more sessions to "be complete".
 - Cite each finding with its `production/ai-team/results/<sector>.md` path.

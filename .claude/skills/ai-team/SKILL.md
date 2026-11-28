@@ -1,6 +1,6 @@
 ---
 name: ai-team
-description: "AI TEAM: split a full-rigor project into real sector chats, let team skills delegate specialist subagents, and consolidate their results through the president into the main chat. Use when the user asks for an AI team, sector chats or a president-led studio run."
+description: "AI TEAM: split a project into real sector chats at any rigor, let team skills delegate specialist subagents, and consolidate their results through the president into the main chat. Use when the user asks for an AI team, sector chats or a president-led studio run."
 argument-hint: "[game|software] [--sectors combat,narrative] [--brief 'text' or @path]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash, AskUserQuestion
@@ -13,13 +13,17 @@ Resolved above; use as-is. No block → defaults in `.claude/docs/config-resolut
 (`modes.rigor: minimal`, `automation: collaborative`), and say the settings were
 not read.
 
-## 0. Full-rigor gate — always first
+## 0. Runtime gate — always first
 
-AI TEAM is available **only when `modes.rigor=full`**. Check the resolved
-config before asking anything else. If `modes.rigor` is missing or not `full`, stop and
-say: "AI TEAM requires `modes.rigor=full`. Run `/project-settings modes.rigor=full`
-and invoke `/ai-team` again." Do not offer a lighter variant and do not change
-the config yourself in this skill.
+AI TEAM works at **every** `modes.rigor` value: `minimal`, `standard` and `full`.
+Never block for rigor. Use the resolved config as-is; if the helper returned no
+block, say once that defaults apply (`modes.rigor: minimal`,
+`automation: collaborative`) and continue. Do not change the config yourself.
+
+An empty workspace is valid: no `project.yaml`, no local
+`.opencode/config/ai-team-sectors.json` and no design brief. In that case use the
+packaged sector map and default settings, say what is missing, and continue with
+the questions below. Never tell the user to set `modes.rigor=full` first.
 
 The main chat is the first session opened in this project. Its id comes from
 `OPENCODE_SESSION_ID` and is recorded in `production/ai-team/state.json`.
@@ -41,11 +45,19 @@ offer the question so the user can override it.
 
 ## 2. Brief and sector list
 
-Read `.opencode/config/ai-team-sectors.json`. It is the source of truth for
-sector ids, lead skills, lead agents, keyword rules and the device cap. Use
-existing `design/game-brief.md` / `design/software-brief.md` as the brief when
-present; otherwise use the user's `--brief` text or ask for a one-line brief.
-Never invent goals the brief does not contain.
+Read `.opencode/config/ai-team-sectors.json` when it exists; if it does not, use
+the packaged copy in the installed studio. It is the source of truth for sector
+ids, lead skills, lead agents, keyword rules and the device cap. Use existing
+`design/game-brief.md` / `design/software-brief.md` as the brief when present;
+otherwise use the user's `--brief` text or ask for a one-line brief. In an empty
+workspace, ask instead of assuming goals. Never invent goals the brief does not
+contain.
+
+Resolve the runner first: use `.opencode/scripts/ai-team.py` in the current
+project when it exists; otherwise use the installed copy
+`/etc/opencode/scripts/ai-team.py` (or the packaged studio copy). Call it
+`$RUNNER` below. An empty workspace has no local script or sector map, and the
+installed runner falls back to the packaged map automatically.
 
 Run the planner (no API calls, no sessions yet). The default is `auto`: it
 selects the always-required sector, the default core sector and sectors whose
@@ -53,7 +65,7 @@ keywords appear in the brief, then caps the list at **three** sessions. Skipped
 sectors are recorded with a reason and are not run.
 
 ```bash
-python3 .opencode/scripts/ai-team.py plan --kind <game|software> \
+python3 $RUNNER plan --kind <game|software> \
   [--sectors auto|<ids>|all] [--max-sectors N] --brief <text or @path>
 ```
 
@@ -84,7 +96,7 @@ president's report as out-of-scope, not as failures.
 On approval, run:
 
 ```bash
-python3 .opencode/scripts/ai-team.py run [--pause-seconds 2]
+python3 $RUNNER run [--pause-seconds 2]
 ```
 
 The script creates only the planned sessions through `/api/session`, runs each
@@ -92,7 +104,7 @@ sector skill with `/api/session/{id}/command`, waits for the session to go idle,
 and writes `production/ai-team/results/<sector>.md`. Sectors run sequentially
 with a short pause between them to keep memory low on mobile. A failed sector is
 recorded as `FAIL`; it does not stop the others.
-`python3 .opencode/scripts/ai-team.py status` shows the live table.
+`python3 $RUNNER status` shows the live table.
 
 Do not claim a sector completed unless its result file exists. If the API is
 unavailable, report `NOT ASSESSED` with the exact command; do not fake results.
@@ -102,7 +114,7 @@ unavailable, report `NOT ASSESSED` with the exact command; do not fake results.
 Run:
 
 ```bash
-python3 .opencode/scripts/ai-team.py report
+python3 $RUNNER report
 ```
 
 Then read `.claude/agents/president.md` in full and perform its pass **inline in
@@ -114,6 +126,13 @@ question widget.
 
 Carry the president's pending questions to the user through the question tool,
 with 2-4 options, one-sentence descriptions and `(Recommended)` on the pick.
+This happens at **every** rigor mode, independent of `modes.automation`: the
+president is the only role that asks the user during an AI TEAM run. After the
+user answers, relay the answer back to the team skills already orchestrated —
+name the target sector and the exact decision — and ask them to incorporate it.
+Do not open a new sector session just to deliver the answer, and never cancel
+the president's question because the tier is `minimal`.
+
 Write `production/ai-team/consolidated.md` only after "May I write this to
 `production/ai-team/consolidated.md`?" is answered yes.
 

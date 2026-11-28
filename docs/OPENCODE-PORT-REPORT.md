@@ -47,19 +47,23 @@ registrados como nota, não como contas separadas. O plugin
 delegação nelas e trata HTTP 429 do OVH com uma retry curta antes de devolver o
 trabalho para fallback em `kilo-free`.
 
-### AI TEAM (`modes.rigor=full`)
+### AI TEAM (todos os rigores)
 
-O skill `/ai-team` cria sessões OpenCode reais apenas para os setores
-necessários e guarda o id da sessão principal (`OPENCODE_SESSION_ID`) em
-`production/ai-team/state.json`. O modo `auto` escolhe o setor sempre
+O skill `/ai-team` funciona em `minimal`, `standard` e `full` — o padrão
+permanece `minimal`. Um helper vazio ou um workspace sem `project.yaml` usa os
+defaults e o mapa de setores embutido, sem bloquear. O skill cria sessões
+OpenCode reais apenas para os setores necessários e guarda o id da sessão
+principal (`OPENCODE_SESSION_ID`) em `production/ai-team/state.json`. O modo `auto` escolhe o setor sempre
 necessário, o setor central padrão e os setores cujas palavras-chave aparecem no
 brief, com limite de **três** sessões; negociações como "sem combate" são
 respeitadas e os setores ignorados são registrados com motivo. Os setores rodam
 sequencialmente com pausa curta entre eles. Cada sessão carrega uma skill
 `/team-*` (jogo) ou de software com seu lead agent; nesse modo a skill delega
 cada passe de especialista a subagents e devolve decisões e conflitos ao
-`president`, que nunca abre um setor fora de `plan.sectors`. Fora de uma sessão
-de setor, as skills `/team-*` continuam rigorosamente inline. Os resultados são
+`president`, que nunca abre um setor fora de `plan.sectors`. Em todos os rigores,
+o presidente pergunta ao usuário no chat principal e repassa a resposta às
+skills de time já orquestradas. Fora de uma sessão de setor, as skills `/team-*`
+continuam rigorosamente inline. Os resultados são
 escritos em `production/ai-team/results/` e consolidados no chat principal.
 Mapa e regras: `.opencode/config/ai-team-sectors.json`; runner:
 `.opencode/scripts/ai-team.py`.
@@ -107,7 +111,7 @@ Mapa e regras: `.opencode/config/ai-team-sectors.json`; runner:
 | Plugins carregados | `/api/plugin` | `ccgs-bridge`, `question-watchdog` e `keyless-no-tools` `active` |
 | Ativação de skill em sessão | `/api/experimental/session/{id}/skill` | HTTP `204`, incluindo aliases ocultos (`changelog`, `story-done`) |
 | Linter estático das skills | `bash .claude/scripts/skill-lint.sh all --root .` | 80 skills × 7 checks processados, sem falha dura |
-| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **138 testes OK, 2 skipped** |
+| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **140 testes OK, 2 skipped** |
 | Sintaxe dos hooks | `find .claude -name '*.sh' -print0 \| xargs -0 -n 1 bash -n` | OK |
 | Smoke dos validators | payloads de exemplo para `validate-commit.sh` e `validate-write.sh` | exit `0` |
 | Verificação de agents | `bash .claude/scripts/agent-check.sh .` | concluído sem erro |

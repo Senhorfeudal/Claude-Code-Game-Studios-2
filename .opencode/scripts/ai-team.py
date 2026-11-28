@@ -7,9 +7,10 @@ gets its own OpenCode session, where the configured team skill delegates its
 specialist passes to subagents. Results are written to production/ai-team/
 results/ and read back into the main chat by the /ai-team skill.
 
-Set CCGS_PROJECT_DIR to operate on another checkout. Only modes.rigor=full is
-supported. By default the planner selects only the sectors the brief needs,
-capped at three sessions; use --sectors all --max-sectors 9 to override.
+Set CCGS_PROJECT_DIR to operate on another checkout. All rigor modes are
+supported; a missing project.yaml falls back to minimal defaults and the
+packaged sector map. By default the planner selects only the sectors the brief
+needs, capped at three sessions; use --sectors all --max-sectors 9 to override.
 
     python3 .opencode/scripts/ai-team.py plan --kind game --brief @design/game-brief.md
     python3 .opencode/scripts/ai-team.py run
@@ -34,12 +35,19 @@ from typing import Any
 
 import yaml
 
-ROOT = Path(os.environ.get("CCGS_PROJECT_DIR", Path(__file__).resolve().parents[2]))
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(os.environ.get("CCGS_PROJECT_DIR", PACKAGE_ROOT))
 WORK = ROOT / "production/ai-team"
 PLAN = WORK / "plan.json"
 STATE = WORK / "state.json"
 BRIEF = WORK / "brief.md"
 SECTORS = ROOT / ".opencode/config/ai-team-sectors.json"
+CONFIG_CANDIDATES = (
+    SECTORS,
+    PACKAGE_ROOT / ".opencode/config/ai-team-sectors.json",
+    PACKAGE_ROOT / "config/ai-team-sectors.json",
+    Path("/etc/opencode/config/ai-team-sectors.json"),
+)
 BASE = os.environ.get("OPENCODE_BASE_URL", "http://127.0.0.1:4097").rstrip("/")
 
 
@@ -62,21 +70,39 @@ def api(path: str, *, method: str = "GET", body: object | None = None) -> Any:
 
 
 def rigor() -> str:
-    project = yaml.safe_load((ROOT / "project.yaml").read_text(encoding="utf-8")) or {}
+    path = ROOT / "project.yaml"
+    if not path.is_file():
+        return "minimal"
+    project = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     return str((project.get("modes") or {}).get("rigor", "minimal"))
 
 
-def require_full() -> None:
-    value = rigor()
-    if value != "full":
-        raise SystemExit(
-            f"AI TEAM requires modes.rigor=full (found {value!r}). "
-            "Set it with /project-settings modes.rigor=full."
-        )
+def config_path() -> Path:
+    return next((path for path in CONFIG_CANDIDATES if path.is_file()), CONFIG_CANDIDATES[-1])
+
+
+def setup_note() -> str:
+    missing = []
+    if not (ROOT / "project.yaml").is_file():
+        missing.append("project.yaml (defaults: modes.rigor=minimal, automation=collaborative)")
+    if not SECTORS.is_file():
+        missing.append(f"{SECTORS.relative_to(ROOT)} (using {config_path()})")
+    return "Workspace defaults applied: " + "; ".join(missing) if missing else ""
 
 
 def sector_map() -> dict[str, Any]:
-    return json.loads(SECTORS.read_text(encoding="utf-8"))
+    return json.loads(config_path().read_text(encoding="utf-8"))
+
+
+def definition_exists(relative: str) -> bool:
+    """A sector definition may use the repo layout or the native system layout."""
+    native = relative.split("/", 1)[1] if relative.startswith(".opencode/") else relative
+    bases = (ROOT, PACKAGE_ROOT, Path("/etc/opencode"))
+    return any(
+        (base / candidate).is_file()
+        for base in bases
+        for candidate in (relative, native)
+    )
 
 
 def write_json(path: Path, payload: object) -> None:
@@ -171,7 +197,6 @@ def select_sectors(
 
 
 def cmd_plan(args: argparse.Namespace) -> None:
-    require_full()
     mapping = sector_map()
     if args.kind not in mapping["kinds"]:
         raise SystemExit(f"unknown kind {args.kind!r}; use game or software")
@@ -184,9 +209,9 @@ def cmd_plan(args: argparse.Namespace) -> None:
     for sector in wanted:
         skill = available[sector]["team_skill"]
         agent = available[sector]["lead_agent"]
-        if not (ROOT / ".opencode/commands" / f"{skill}.md").is_file():
+        if not definition_exists(f".opencode/commands/{skill}.md"):
             raise SystemExit(f"sector {sector}: missing command {skill}")
-        if not (ROOT / ".opencode/agents" / f"{agent}.md").is_file():
+        if not definition_exists(f".opencode/agents/{agent}.md"):
             raise SystemExit(f"sector {sector}: missing agent {agent}")
     plan = {
         "runID": datetime.now(timezone.utc).strftime("ai-team-%Y%m%dT%H%M%SZ"),
@@ -208,8 +233,11 @@ def cmd_plan(args: argparse.Namespace) -> None:
     })
     print(
         f"PLAN {plan['runID']} — {args.kind}, {len(wanted)} sectors "
-        f"(mode {selection['mode']}, cap {limit})"
+        f"(mode {selection['mode']}, cap {limit}, rigor {plan['rigor']})"
     )
+    note = setup_note()
+    if note:
+        print(f"NOTE {note}")
     for sector in plan["sectors"]:
         reason = selection["selectedReasons"][sector["id"]]
         print(
@@ -261,7 +289,6 @@ def collect_session(sector_id: str, session_id: str) -> Path:
 
 
 def cmd_run(args: argparse.Namespace) -> None:
-    require_full()
     plan = read_json(PLAN)
     state = read_json(STATE)
     brief = BRIEF.read_text(encoding="utf-8") if BRIEF.is_file() else resolve_brief(None)

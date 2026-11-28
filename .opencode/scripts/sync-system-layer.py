@@ -53,6 +53,17 @@ def sync_plugins(source: Path, destination: Path) -> int:
     return count
 
 
+def sync_files(source: Path, destination: Path, pattern: str = "*") -> int:
+    """Copy flat files such as scripts and config; keep unrelated system files."""
+    if not source.is_dir():
+        return 0
+    destination.mkdir(parents=True, exist_ok=True)
+    paths = sorted(p for p in source.glob(pattern) if p.is_file())
+    for path in paths:
+        shutil.copy2(path, destination / path.name)
+    return len(paths)
+
+
 def main() -> None:
     if not SYSTEM.is_dir():
         raise SystemExit(f"system directory not found: {SYSTEM}")
@@ -64,6 +75,8 @@ def main() -> None:
     commands = sync_markdown(ROOT / ".opencode/commands", SYSTEM / "source/commands")
     skills = sync_tree(ROOT / ".claude/skills", SYSTEM / ".claude/skills")
     plugins = sync_plugins(ROOT / "plugins", SYSTEM / "plugins")
+    scripts = sync_files(ROOT / ".opencode/scripts", SYSTEM / "scripts", "*.py")
+    config = sync_files(ROOT / ".opencode/config", SYSTEM / "config", "*.json")
 
     subprocess.run([sys.executable, str(SYSTEM / "tools/generate-native-layer.py")], check=True)
 
@@ -78,6 +91,7 @@ def main() -> None:
 
     print(
         f"synced {skills} skills, {commands} commands, {plugins} plugins, "
+        f"{scripts} scripts, {config} config files, "
         f"{claude_agents}/{native_agents}/{len(generated)} agents into {SYSTEM}"
     )
 

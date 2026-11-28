@@ -29,15 +29,27 @@ class AiTeamStructureTests(unittest.TestCase):
             self.assertIn(token, text)
         for token in ("select_sectors", "max_sectors", "pause_seconds", "skipped"):
             self.assertIn(token, text)
-        self.assertIn('modes.rigor=full', text)
+        for token in ("All rigor modes are", "CONFIG_CANDIDATES", "setup_note", "definition_exists"):
+            self.assertIn(token, text)
+        self.assertNotIn("requires modes.rigor=full", text)
 
-    def test_skill_is_full_rigor_and_president_led(self):
+    def test_sync_script_installs_runner_and_sector_map(self):
+        text = (ROOT / ".opencode/scripts/sync-system-layer.py").read_text(encoding="utf-8")
+        self.assertIn("def sync_files(", text)
+        self.assertIn('sync_files(ROOT / ".opencode/scripts", SYSTEM / "scripts", "*.py")', text)
+        self.assertIn('sync_files(ROOT / ".opencode/config", SYSTEM / "config", "*.json")', text)
+
+    def test_skill_works_at_every_rigor_and_is_president_led(self):
         text = SKILL.read_text(encoding="utf-8")
-        self.assertIn("modes.rigor` is missing or not `full`", text)
+        self.assertIn("works at **every**", text)
+        self.assertIn("Never tell the user to set `modes.rigor=full` first", text)
         self.assertIn("OPENCODE_SESSION_ID", text)
         self.assertIn(".opencode/config/ai-team-sectors.json", text)
         self.assertIn(".claude/agents/president.md", text)
         self.assertIn("May I create these sector sessions and run them?", text)
+        self.assertIn("relay the answer back to the team skills", text)
+        self.assertIn("/etc/opencode/scripts/ai-team.py", text)
+        self.assertIn("$RUNNER", text)
 
     def test_president_has_the_consolidation_contract(self):
         text = PRESIDENT.read_text(encoding="utf-8")
@@ -48,6 +60,9 @@ class AiTeamStructureTests(unittest.TestCase):
             self.assertIn(section, text)
         self.assertIn("production/ai-team/results/", text)
         self.assertIn("## Error-Prevention Rules (non-negotiable)", text)
+        self.assertIn("at **every** rigor level", text)
+        self.assertIn("hand it back to the team", text)
+        self.assertIn("already orchestrated", text)
 
     def test_every_team_skill_has_the_delegation_exception(self):
         self.assertEqual(len(TEAM_SKILLS), 9)
@@ -66,7 +81,9 @@ class AiTeamStructureTests(unittest.TestCase):
 
     def test_sector_config_has_both_kinds(self):
         config = json.loads(SECTORS.read_text(encoding="utf-8"))
-        self.assertEqual(config["requires_rigor"], "full")
+        self.assertEqual(
+            config["supported_rigor"], ["minimal", "standard", "full"]
+        )
         self.assertEqual(config["selection"]["max_sectors"], 3)
         self.assertIn("game", config["kinds"])
         self.assertIn("software", config["kinds"])
@@ -114,13 +131,25 @@ class AiTeamPlanTests(unittest.TestCase):
             self.assertIn("DRY-RUN combat", dry.stdout)
             self.assertIn("DRY-RUN qa", dry.stdout)
 
-    def test_plan_refuses_lower_rigor(self):
+    def test_plan_accepts_minimal_rigor(self):
         with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:
             root = pathlib.Path(tmp)
-            self.make_project(root, "standard")
+            self.make_project(root, "minimal")
             result = self.run_script(root, "plan", "--kind", "software", "--brief", "x")
-            self.assertEqual(result.returncode, 1)
-            self.assertIn("modes.rigor=full", result.stderr)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
+            self.assertEqual(plan["rigor"], "minimal")
+            self.assertNotIn("modes.rigor=full", result.stderr + result.stdout)
+
+    def test_empty_workspace_uses_defaults_and_packaged_map(self):
+        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-empty-") as tmp:
+            root = pathlib.Path(tmp)
+            result = self.run_script(root, "plan", "--kind", "game", "--brief", "a fishing game")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Workspace defaults applied", result.stdout)
+            plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
+            self.assertEqual(plan["rigor"], "minimal")
+            self.assertGreaterEqual(len(plan["sectors"]), 1)
 
     def test_auto_selection_skips_negated_and_unneeded_sectors(self):
         with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:

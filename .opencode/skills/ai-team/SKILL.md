@@ -1,6 +1,6 @@
 ---
 name: "ai-team"
-description: "AI TEAM: split a full-rigor project into real sector chats, let team skills delegate specialist subagents, and consolidate their results through the president into the main chat. Use when the user asks for an AI team, sector chats or a president-led studio run."
+description: "AI TEAM: split a project into real sector chats at any rigor, let team skills delegate specialist subagents, and consolidate their results through the president into the main chat. Use when the user asks for an AI team, sector chats or a president-led studio run."
 metadata:
   opencode/autoinvoke: true
 ---

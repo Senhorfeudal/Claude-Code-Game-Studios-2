@@ -12,7 +12,7 @@ existing project on the older config files.
 
 **Added**
 
-- **AI TEAM at `modes.rigor=full`.** `/ai-team` creates one real OpenCode
+- **AI TEAM at any rigor.** `/ai-team` creates one real OpenCode
   session per sector, keeps the main chat's id in
   `production/ai-team/state.json`, and lets each sector team skill delegate its
   specialist passes to subagents. Sector results are written to
@@ -23,6 +23,13 @@ existing project on the older config files.
 
 **Changed**
 
+- **AI TEAM no longer requires `modes.rigor=full`.** It runs at `minimal`,
+  `standard` and `full`; the template default stays `minimal`. An empty helper
+  result or an empty workspace falls back to defaults and the packaged sector
+  map. The sync script now installs the runner and sector map into
+  `/etc/opencode`, so an empty workspace can call
+  `/etc/opencode/scripts/ai-team.py`. The president asks the user at every rigor
+  and relays answers to the team skills already orchestrated.
 - **README now includes the full AI TEAM manual:** prerequisites, the two first
   questions after `/ai-team`, sector-planning options, the sector map, created
   files, verdicts and troubleshooting.

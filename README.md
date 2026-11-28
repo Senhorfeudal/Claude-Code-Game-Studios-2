@@ -20,7 +20,7 @@
 > **Current state — 2026-11-28:** 91 agents (90 specialists + `president`), 81 skills
 > and 81 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **138 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> **140 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
 > browser is installed. Current release: **v1.5.0** (2026-11-28).
 
@@ -603,21 +603,23 @@ sessão aberta no projeto — continua sendo onde você decide, responde pergunt
 recebe o resultado final. O `president` é o orquestrador master: ele consolida os
 resultados e devolve um único relatório nesse chat principal.
 
-Tudo funciona somente em **`modes.rigor=full`**. Fora de uma sessão de setor do
-AI TEAM, as nove skills `/team-*` continuam executando inline no chat do usuário,
-como antes.
+Tudo funciona em **`minimal`, `standard` e `full`** — o padrão do template
+continua sendo `minimal`. Fora de uma sessão de setor do AI TEAM, as nove skills
+`/team-*` continuam executando inline no chat do usuário, como antes. Em qualquer
+rigor, o `president` pode perguntar ao usuário e repassar a resposta às skills de
+time já orquestradas.
 
 ### Antes de começar
 
-1. Configure o rigor:
-
-   ```text
-   /project-settings modes.rigor=full
-   ```
+1. Não precisa mudar o rigor. Se o helper de configuração retornar vazio, valem
+   os defaults (`modes.rigor: minimal`, `automation: collaborative`). Um workspace
+   sem `project.yaml` também é aceito. Se quiser `full`, use
+   `/project-settings modes.rigor=full` — é opcional.
 
 2. Tenha um brief. Se `design/game-brief.md` ou `design/software-brief.md`
    existir, ele é usado automaticamente. Se não existir, use `--brief "..."`,
-   `--brief @caminho/arquivo.md`, ou responda à pergunta que o skill faz.
+   `--brief @caminho/arquivo.md`, ou responda à pergunta que o skill faz. Em
+   workspace vazio, o mapa de setores embutido é usado.
 
 3. Abra o OpenCode na raiz do projeto. O id da sessão principal vem de
    `OPENCODE_SESSION_ID` e é gravado em `production/ai-team/state.json`.
@@ -633,9 +635,10 @@ como antes.
 
 ### O que acontece depois do comando
 
-1. **Gate de rigor.** Se `modes.rigor` não for `full`, o skill para antes de
-   qualquer pergunta e diz para rodar `/project-settings modes.rigor=full`.
-   Ele não muda a config sozinho.
+1. **Gate de configuração.** O skill usa o que o helper resolveu. Se ele
+   retornou vazio, diz uma vez que os defaults valem (`minimal`,
+   `collaborative`) e continua — nunca bloqueia por rigor e nunca muda a config
+   sozinho.
 
 2. **Primeira pergunta — tipo de projeto.** Se você não escreveu `game` nem
    `software` depois de `/ai-team`:
@@ -647,10 +650,13 @@ como antes.
    A pergunta é a última coisa na resposta; você escolhe e o fluxo continua.
 
 3. **Leitura do brief e planejamento.** O skill lê
-   `.opencode/config/ai-team-sectors.json`, usa o brief existente e roda:
+   `.opencode/config/ai-team-sectors.json` (ou a cópia embutida, se o workspace
+   estiver vazio) e resolve o runner: `.opencode/scripts/ai-team.py` no projeto,
+   senão `/etc/opencode/scripts/ai-team.py`. Nos comandos abaixo, `$RUNNER` é
+   esse caminho. Ele usa o brief existente e roda:
 
    ```bash
-   python3 .opencode/scripts/ai-team.py plan --kind <game|software> \
+   python3 $RUNNER plan --kind <game|software> \
      [--sectors auto|<ids>|all] [--max-sectors N] --brief <texto ou @arquivo>
    ```
 
@@ -678,7 +684,7 @@ como antes.
    skill correspondente e delega cada passe de especialista via `subagent`. Os
    setores rodam **sequencialmente**, com pausa curta entre eles. Cada sessão
    grava `production/ai-team/results/<setor>.md`. Use
-   `python3 .opencode/scripts/ai-team.py status` para acompanhar.
+   `python3 $RUNNER status` para acompanhar.
 
 7. **Consolidação.** O skill roda `ai-team.py report`, lê
    `.claude/agents/president.md` e faz o passe do presidente **aqui no chat
@@ -687,8 +693,11 @@ como antes.
    não falhas — o presidente nunca abre sessões extras.
 
 8. **Perguntas finais e relatório.** Decisões pendentes voltam para você com
-   2–4 opções e `(Recommended)`. O arquivo
-   `production/ai-team/consolidated.md` só é escrito após outro "May I write…?".
+   2–4 opções e `(Recommended)` — em **todos** os modos de rigor, inclusive
+   `minimal`, independente de `modes.automation`. Sua resposta é repassada às
+   skills de time já orquestradas, citando o setor e a decisão, sem abrir uma
+   nova sessão. O arquivo `production/ai-team/consolidated.md` só é escrito após
+   outro "May I write…?".
 
 ### Opções do comando
 
@@ -703,10 +712,10 @@ como antes.
 Exemplo completo:
 
 ```bash
-python3 .opencode/scripts/ai-team.py plan --kind game \
+python3 $RUNNER plan --kind game \
   --sectors ui,qa --max-sectors 3 --brief @design/game-brief.md
-python3 .opencode/scripts/ai-team.py run --pause-seconds 2
-python3 .opencode/scripts/ai-team.py report
+python3 $RUNNER run --pause-seconds 2
+python3 $RUNNER report
 ```
 
 ### Mapa de setores
@@ -741,7 +750,7 @@ production/ai-team/
 
 | Sintoma | Ação |
 |---|---|
-| "AI TEAM requires modes.rigor=full" | `/project-settings modes.rigor=full` e chame `/ai-team` de novo |
+| Helper vazio / sem `project.yaml` | Defaults `minimal` + `collaborative`; o mapa embutido é usado — continue normalmente |
 | Nenhuma pergunta apareceu | Refaça a pergunta em texto numerado e espere |
 | API indisponível | O run reporta `NOT ASSESSED`; nada é inventado |
 | Um setor falhou | Ele fica `FAIL`; os outros continuam; o presidente marca NOT ASSESSED |

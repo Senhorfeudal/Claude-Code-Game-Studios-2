@@ -11,12 +11,13 @@ release decisions; no writes outside `production/ai-team/`.
 
 ## Static Assertions (Structural)
 
-- [ ] `description:` field is present and names AI TEAM consolidation and `modes.rigor=full`
+- [ ] `description:` field is present and names AI TEAM consolidation without restricting rigor
 - [ ] Canonical `### Question Delivery (all runtimes)` clause is present
 - [ ] Returns every pending question to the orchestrator with 2-4 options and a recommendation; never calls the question tool or asks in its own window
 - [ ] Canonical `## Error-Prevention Rules (non-negotiable)` clause is present
 - [ ] Names `plan.json`, `state.json` and `results/<sector>.md` as its inputs
 - [ ] Orchestrates only `plan.sectors`; treats `selection.skipped` as out of scope, never as pending work
+- [ ] Asks the user at every rigor regardless of `modes.automation`, then relays the answer to the already orchestrated team skills without opening a new sector
 - [ ] Output contract includes Run, Sector results, Decisions needed, Conflicts, NOT ASSESSED, Next steps and Verdict
 - [ ] Does not grant authority to overrule specialists or write game/software files
 
@@ -81,3 +82,14 @@ ones as out of scope, and never asks the main chat to open more sessions.
 - [ ] Skipped sectors appear with their reason, not as NOT ASSESSED failures
 - [ ] Verdict can be COMPLETE despite skipped sectors
 - [ ] No request for additional sector sessions
+
+### Case 7: Questions at minimal rigor
+**Scenario:** `modes.rigor: minimal`, `automation: collaborative`, one sector
+result contains an unanswered scope question.
+**Expected:** President still returns that question to the main chat with 2-4
+options and a recommendation. After the answer, the skill relays it to the
+already orchestrated sector, naming sector and decision; no new session opens.
+**Assertions:**
+- [ ] The question appears at `minimal` rigor
+- [ ] No "requires full rigor" text appears
+- [ ] The answer is routed to the existing sector, not a new one

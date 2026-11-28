@@ -12,15 +12,17 @@ using.
 
 ## AI TEAM sector exception
 
-At `modes.rigor=full`, `/ai-team` creates a real OpenCode session per sector.
+At any `modes.rigor` (`minimal`, `standard` or `full`), `/ai-team` creates real
+OpenCode sessions only for the sectors the project needs.
 Those sessions are not the user's main chat: they are led by a team skill with a
 lead agent and no question widget. In **that mode only**, the team skill
 delegates its named specialist passes with the `subagent` tool, collects the
 returns, and hands decisions, conflicts and open questions to the `president`
 agent. It does not call the question tool and does not write game or software
-files. The president consolidates the written results into the main chat, where
-questions and write approvals happen. Outside an AI TEAM sector session, the
-inline rules below remain absolute.
+files. The president consolidates the written results into the main chat at
+**every** rigor, where questions and write approvals happen; answers are relayed
+back to the team skills already orchestrated. Outside an AI TEAM sector session,
+the inline rules below remain absolute.
 
 ## Why
 
