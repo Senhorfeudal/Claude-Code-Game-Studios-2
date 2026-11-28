@@ -253,13 +253,20 @@ confirmou 80/80 skills, 80/80 commands, 90/90 agents, 3/3 plugins ativos
 
 O PAT clássico usado em um push anterior foi colado no chat e revogado por meio
 de `POST https://api.github.com/credentials/revoke` (HTTP `202`); uma consulta
-seguinte a `/user` com essa credencial retornou `401`. Nenhum token é mantido em
-arquivo, config do git ou histórico do shell. Para publicar novamente, use o
-GitHub CLI (`gh auth login`) ou forneça um token novo apenas no ambiente:
+seguinte a `/user` com essa credencial retornou `401`. Esse token antigo não
+está em arquivo, config do git nem histórico do shell.
+
+Neste dispositivo o GitHub CLI `2.45.0` foi instalado e autenticado por device
+flow (`gh auth login --web`). O token OAuth gerado pelo `gh` fica apenas no
+arquivo privado do CLI (`/root/.oc-opencode2/config/gh/hosts.yml`), fora do
+repositório, e `gh auth setup-git` faz o git usá-lo sem gravar credenciais no
+repo. O commit `8ccccea` foi publicado com `git push origin main`.
+
+Para publicações headless, sem `gh`, forneça um token novo apenas no ambiente:
 
 ```bash
 GITHUB_TOKEN=<token-novo> .opencode/scripts/git-push-with-token.sh main
 ```
 
-O helper usa um credential helper temporário do git e não grava a credencial.
+Esse helper usa um credential helper temporário do git e não grava a credencial.
 Nunca cole tokens no chat, em issues ou em arquivos do repositório.
