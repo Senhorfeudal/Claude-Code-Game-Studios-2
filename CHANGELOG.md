@@ -23,6 +23,9 @@ existing project on the older config files.
 
 **Changed**
 
+- **README now includes the full AI TEAM manual:** prerequisites, the two first
+  questions after `/ai-team`, sector-planning options, the sector map, created
+  files, verdicts and troubleshooting.
 - **AI TEAM now orchestrates only the sectors the project needs.** The planner
   defaults to `auto`: always-required + default-core + brief keyword matches,
   capped at **three** sessions. Negated keywords ("no combat") are skipped,

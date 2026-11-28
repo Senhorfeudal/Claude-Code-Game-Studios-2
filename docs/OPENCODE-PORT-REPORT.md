@@ -29,7 +29,7 @@ faz a ponte dos validators bash existentes. O `CLAUDE.md` original foi mantido;
 | Question fallback | `plugins/question-watchdog/index.ts` | Plugin já existente no upstream, agora ativado pela config do projeto. |
 | Lanes keyless | `plugins/keyless-no-tools/index.ts` | Remove ferramentas de lanes sem suporte, bloqueia delegação e trata HTTP 429 do OVH com retry e fallback para `kilo-free`. |
 | Ferramentas | `.opencode/scripts/generate-opencode-layer.py`, `.opencode/scripts/sync-system-layer.py`, `.opencode/scripts/verify-port.py`, `.opencode/scripts/smoke-web-android.py`, `.opencode/scripts/ai-team.py` | Regeneração determinística da camada, sincronização com `/etc/opencode`, verificação de arquivos + API + ativação de skill, smoke web/Android e orquestração de sector chats do AI TEAM. |
-| Documentação | `README.md`, `CHANGELOG.md`, este relatório | README apresenta o repositório como port para OpenCode V2 (com Claude Code como compatibilidade) e linka os detalhes. |
+| Documentação | `README.md`, `CHANGELOG.md`, este relatório | README apresenta o port para OpenCode V2, linka os detalhes e traz o manual completo do AI TEAM (fluxo, opções, setores, arquivos e veredictos). |
 
 Os 80 `SKILL.md` upstream não foram alterados: o wrapper apenas delega para
 eles. Assim, correções no template Claude Code continuam valendo para os dois
