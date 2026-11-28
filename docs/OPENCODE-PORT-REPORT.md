@@ -1,6 +1,6 @@
 # Relatório do port para OpenCode V2
 
-**Data:** 2026-11-26  
+**Data:** 2026-11-26 — atualizado em 2026-11-28
 **Repositório:** `Senhorfeudal/Claude-Code-Game-Studios-2`  
 **Workspace:** `/root/projects/Home`  
 **Base upstream preservada:** `43e1952` (`fix(agents): return questions to the orchestrator across all roles`)
@@ -27,6 +27,7 @@ faz a ponte dos validators bash existentes. O `CLAUDE.md` original foi mantido;
 | Agents | `.opencode/agents/<id>.md` (90: 52 jogo + 38 software, incluindo `web-android-specialist`) | `mode: subagent`, `steps` a partir de `maxTurns`, permissões derivadas de `tools`/`disallowedTools` e nota sobre o tier original. |
 | Hooks | `.opencode/plugins/ccgs-bridge/index.js` | Encaminha `validate-commit.sh`, `validate-push.sh`, `validate-write.sh`, `validate-registry.sh`, `validate-assets.sh` e `validate-skill-change.sh` para os hooks de ferramenta do OpenCode, com fail-open. |
 | Question fallback | `plugins/question-watchdog/index.ts` | Plugin já existente no upstream, agora ativado pela config do projeto. |
+| Lanes keyless | `plugins/keyless-no-tools/index.ts` | Remove ferramentas de lanes sem suporte, bloqueia delegação e trata HTTP 429 do OVH com retry e fallback para `kilo-free`. |
 | Ferramentas | `.opencode/scripts/generate-opencode-layer.py`, `.opencode/scripts/sync-system-layer.py`, `.opencode/scripts/verify-port.py`, `.opencode/scripts/smoke-web-android.py` | Regeneração determinística da camada, sincronização com `/etc/opencode`, verificação de arquivos + API + ativação de skill e smoke web/Android. |
 | Documentação | `README.md`, `CHANGELOG.md`, este relatório | README apresenta o repositório como port para OpenCode V2 (com Claude Code como compatibilidade) e linka os detalhes. |
 
@@ -237,6 +238,16 @@ mantendo `CLAUDE.md`, `.claude/` e os testes originais intactos. O commit
 elevou o total para 90; `1971be3` aplicou o contrato anti-erro aos 90 agents.
 A descrição e os topics do GitHub também foram atualizados para destacar o port
 (`opencode`, `opencode-v2`), mantendo `claude-code` como compatibilidade.
+
+### Registro de 2026-11-28
+
+- `1971be3` — contrato `## Error-Prevention Rules (non-negotiable)` nos 90 agents.
+- `8ccccea` — gerador canônico, specs, sync repo → `/etc/opencode`, rotas
+  web/Android, correções de contagem, testes parametrizados, smoke headless,
+  plugin keyless com fallback de 429 e revogação documentada do PAT.
+- `7ecc0f3` — documentação da autenticação via GitHub CLI e do push bem-sucedido.
+
+O `origin/main` terminou o dia em `7ecc0f3`, com working tree limpo.
 
 A camada também foi instalada de forma global em `$OPENCODE_CONFIG_DIR`
 (`/root/.oc-opencode2/config/opencode/`): 80 skills completas (com `references/`),

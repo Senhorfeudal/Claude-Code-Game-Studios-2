@@ -14,32 +14,87 @@ Changes made after the `v1.4.1` tag (`758ecf7`). The `1.4.1` entry below stays
 as released: the team routes it describes were true at that tag. No version tag
 has been cut for the changes in this section.
 
+### 2026-11-28 — OpenCode hardening and publication
+
+**Added**
+
+- **`web-android-specialist`** as the 90th agent. It owns browser/Android
+  runtime decisions (WebGL/WebGPU, WebView/Capacitor, touch, mobile
+  performance) and is routed from `/next-step`, `/brainstorm` and `/prototype`.
+- **Shared error-prevention contract** on all 90 agents (`UNVERIFIED`,
+  `NOT ASSESSED`, no silent guesses, domain boundaries, evidence for claims,
+  honest build/test reporting, minimal reversible diffs). The canonical text
+  lives in `.opencode/templates/error-prevention.md`; the 38 `sw-*` generator
+  injects it, and all 38 software specs assert it.
+- **`.opencode/scripts/sync-system-layer.py`** — one command to mirror the
+  repository's agents, skills, commands and plugins into the native
+  `/etc/opencode` layer and regenerate it.
+- **`.opencode/scripts/smoke-web-android.py`** — headless WebGL/WebGPU/touch
+  capability check. It reports `NOT ASSESSED` instead of a pass when
+  Playwright/Chromium is unavailable.
+- **`plugins/keyless-no-tools`** — strips tools on `vlm`/`pollinations`,
+  forbids delegation there, and handles OVH HTTP 429 with one short retry plus
+  a `kilo-free` fallback instruction. Provider tiers are documented in the
+  plugin README.
+- **`.opencode/scripts/git-push-with-token.sh`** — headless push helper that
+  reads `GITHUB_TOKEN` from the environment and never writes it to git config.
+- **GitHub CLI 2.45.0** installed and authenticated on this device by device
+  flow; `gh auth setup-git` connects git to it.
+
 **Changed**
 
-- **The external scout is now `@spy` / `/spy`.** The old `@gamer` / `/gamer`
+- Counts corrected everywhere: 52 game + 38 software = **90 agents**. The old
+  "51 game specialists" and "89 total" statements were replaced.
+- `verify-port.py` now requires `ccgs-bridge`, `question-watchdog` and
+  `keyless-no-tools`, and accepts `OPENCODE_BASE_URL`,
+  `OPENCODE_SERVER_USERNAME` and `OPENCODE_SERVER_PASSWORD`.
+- Python tests accept `OPENCODE_RUNTIME_CONFIG`, `OPENCODE_SYSTEM_DIR` and
+  `OPENCODE_SYSTEM_CONFIG`, so they are not tied to this phone's paths.
+- `README.md`, `CHANGELOG.md`, `AGENTS.md` and
+  [docs/OPENCODE-PORT-REPORT.md](docs/OPENCODE-PORT-REPORT.md) were refreshed
+  to the current state.
+
+**Security**
+
+- The classic PAT exposed in chat was revoked through
+  `POST https://api.github.com/credentials/revoke` (HTTP `202`); a follow-up
+  `/user` call with it returned `401`. The `gh` OAuth token stays only in the
+  CLI's private config, outside the repository.
+
+**Verified**
+
+- `python3 -m unittest discover -s tests -p 'test_*.py'`: **122 tests OK,
+  2 skipped**.
+- `verify-port.py`: **10 PASS, 0 FAIL** (80 skills, 80 commands, 90 agents,
+  3 plugins, skill activation HTTP 204).
+- Web/Android smoke: **`NOT ASSESSED`** — no browser installed here.
+- Commits `1971be3`, `8ccccea` and `7ecc0f3` were published to `origin/main`.
+
+### Earlier changes in this cycle (2026-11-27)
+
+- **The external scout is `@spy` / `/spy`.** The old `@gamer` / `/gamer`
   names were removed; the shared scan artifact stays at
   `design/external-scan.md`.
-- **`/next-step` no longer routes to team skills.** The team path in `1.4.1`
-  was removed in `37ea5ed`; action routing now uses individual agents only.
+- **Team skills run inline in the user's conversation.** `/next-step` loads a
+  chosen `/team-*` skill there instead of delegating it to a subagent; action
+  routing otherwise uses individual agents.
 - **Question delivery belongs to the orchestrating conversation.** Subagents
   return 2–4 options with a recommendation instead of calling a question tool.
-  All 51 agents declare the same clause and the runtime denies `question` to
+  All 90 agents now declare that clause and the runtime denies `question` to
   each registered studio agent.
 - **`question-watchdog` also covers aborted calls.** A call interrupted before
   execution never reaches the tool hooks, so the plugin scans the session
   transcript at `session.idle` and still publishes the numbered-text fallback.
-
-**Added**
-
 - **`/filesdelete`** — scoped, irreversible cleanup of one selected item inside
   the current project, gated by a typed confirmation of the exact name.
-- **`/gamer`** — read-only external scout that returns sourced improvement,
+- **`/spy`** — read-only external scout that returns sourced improvement,
   implementation and fix options for the orchestrator to put to the user.
 - **Failed-widget fallback protocol** — documented in
   `.claude/docs/automation-modes.md`, with guardrails in `tests/`.
 - **Native OpenCode V2 port** — `AGENTS.md`, 80 skill wrappers, 80 slash
-  commands, 51 subagents, translated permissions and the `ccgs-bridge` hook
-  plugin. Mapping, fixes and test evidence:
+  commands, 90 subagents, translated permissions and the `ccgs-bridge`,
+  `question-watchdog` and `keyless-no-tools` plugins. Mapping, fixes and test
+  evidence:
   [docs/OPENCODE-PORT-REPORT.md](docs/OPENCODE-PORT-REPORT.md).
 
 ## [1.4.1] — 2026-11-26

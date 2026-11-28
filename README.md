@@ -17,18 +17,37 @@
   <a href="https://code.claude.com/docs"><img src="https://img.shields.io/badge/built%20for-Claude%20Code-f5f5f5?logo=anthropic" alt="Original template: Claude Code"></a>
 </p>
 
+> **Current state — 2026-11-28:** 90 agents (52 game + 38 software), 80 skills
+> and 80 commands. All agents carry the same anti-error contract. Only keyless
+> providers are configured, so no API key, signup or card is needed. Verification:
+> **122 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
+> browser is installed. Latest published commit: `7ecc0f3`.
+
 ---
 
 ## OpenCode V2 port
 
 This repository is the OpenCode V2 port of Senhorfeudal Game Studios.
-`AGENTS.md` replaces the root instruction file, `.opencode/skills/` and
-`.opencode/commands/` expose all 80 skills as skills and slash commands,
-`.opencode/agents/` exposes all 90 specialists as subagents (52 game + 38 software), and
-`.opencode/plugins/` bridges the studio's bash validators. See
-`.opencode/OPENCODE-PORT.md` for the tool-name mapping and known gaps, and
-[docs/OPENCODE-PORT-REPORT.md](docs/OPENCODE-PORT-REPORT.md) for the full change
-list and test evidence. The same layer is also installed globally in
+`AGENTS.md` replaces the root instruction file; `.opencode/skills/` and
+`.opencode/commands/` expose all 80 skills as skills and slash commands;
+`.opencode/agents/` exposes all 90 specialists as subagents (52 game + 38
+software). Three plugins load in the server: `.opencode/plugins/ccgs-bridge/`
+bridges the bash validators, `plugins/question-watchdog/` keeps questions
+deliverable on mobile, and `plugins/keyless-no-tools/` adapts keyless providers
+that reject tools or rate-limit anonymous traffic.
+
+The native `/etc/opencode/` layer has higher precedence outside this repo. After
+editing agents, skills, commands or plugins, regenerate and mirror it with:
+
+```bash
+python3 .opencode/scripts/generate-opencode-layer.py
+python3 .opencode/scripts/sync-system-layer.py
+```
+
+See `.opencode/OPENCODE-PORT.md` for the tool-name mapping, keyless lanes and
+known gaps, and [docs/OPENCODE-PORT-REPORT.md](docs/OPENCODE-PORT-REPORT.md)
+for the full change list and test evidence. The same layer is also installed in
 `$OPENCODE_CONFIG_DIR`, so it works in every project. The original Claude Code
 template files remain in `.claude/` and `CLAUDE.md` for compatibility.
 
@@ -42,7 +61,9 @@ template files remain in `.claude/` and `CLAUDE.md` for compatibility.
 design/prototype skills. The software branch selects one of 38 original `sw-*`
 roles and routes to generic skills such as `create-stories`,
 `create-architecture`, `code-review`, `test-setup`, `security-audit` and
-`release-checklist`.
+`release-checklist`. For browser or Android work, `web-android-specialist`
+owns the runtime/platform decision; `engine-programmer` keeps engine-agnostic
+core systems.
 
 The 38 roles are original prompts derived from the curated table in
 `flatlogic/awesome-ai-software-development-agents`. That repository contains no
@@ -80,7 +101,9 @@ users can run the same command — see `CLAUDE.md`):
    every line of the brief is marked built, missing or broken from the
    screenshots and the code, or not assessed when it could not be checked. Your
    play is the real test: the handover card says what passed, what is still broken
-   and what was guessed, and ends "Not yet played by a person".
+   and what was guessed, and ends "Not yet played by a person". On this port,
+   `.opencode/scripts/smoke-web-android.py` performs a lighter headless
+   capability check and reports `NOT ASSESSED` when no browser is installed.
 
 Then it is yours to play. After that:
 
@@ -127,6 +150,7 @@ clutter, not evidence.
 - [Engines](#engines)
 - [Configuration](#configuration)
 - [Upgrading](#upgrading)
+- [Verifying and publishing](#verifying-and-publishing)
 - [Project Structure](#project-structure)
 - [Hooks, Permissions and Rules](#hooks-permissions-and-rules)
 - [Studio Mode](#studio-mode)
@@ -144,12 +168,12 @@ clutter, not evidence.
 ### Prerequisites
 
 - [Git](https://git-scm.com/)
-- [OpenCode](https://opencode.ai/docs/) — primary runtime for this port (`opencode`; some installs use `opencode2`)
+- [OpenCode](https://opencode.ai/docs/) — primary runtime for this port (`opencode`; some installs use `opencode2`). This installation uses only keyless lanes, so no API key is required.
 - [Claude Code](https://code.claude.com/docs/en/setup) — optional, for the original template flow (`npm install -g @anthropic-ai/claude-code` on Node.js 22+)
 - [Python 3](https://www.python.org/) — reads `project.yaml` for every skill and hook; without it every setting silently falls back to its default
 - Bash — runs every hook; built into macOS and Linux, and on Windows it comes with [Git for Windows](https://git-scm.com/downloads/win). Without it on Windows the hooks skip themselves, and session start says their checks are off
-- **Chrome, Edge or Chromium** — `/prototype` plays and screenshots each game in it; without one, those checks say they were not assessed
-- **Recommended**: [Node.js](https://nodejs.org/) (to grow a game into a web project, for a 3D game's three.js, and for the web engine's build and tests) and [jq](https://jqlang.github.io/jq/) (for hook validation)
+- **Chrome, Edge or Chromium** — `/prototype` plays and screenshots each game in it; without one, those checks say they were not assessed. The same is true for `smoke-web-android.py`.
+- **Recommended**: [Node.js](https://nodejs.org/) (to grow a game into a web project, for a 3D game's three.js, and for the web engine's build and tests), [jq](https://jqlang.github.io/jq/) (for hook validation) and [GitHub CLI](https://cli.github.com/) (`gh auth login`, then `gh auth setup-git`) for authentication without pasting tokens in chat.
 
 Hooks fail gracefully if optional tools are missing — you just lose validation — with one deliberate exception: a commit that stages data JSON is blocked when there is no Python to validate it.
 
@@ -168,7 +192,9 @@ Hooks fail gracefully if optional tools are missing — you just lose validation
    ```
    Claude Code users can keep using `claude`; both runtimes are supported.
    Starting in a subfolder such as `src/` skips the project's hooks, deny rules
-   and ask-first permission mode.
+   and ask-first permission mode. On a device with a native OpenCode layer in
+   `/etc/opencode`, those files win outside this repo; keep them in sync with
+   `python3 .opencode/scripts/sync-system-layer.py`.
 
 3. **Type `/prototype` and your idea**, or **run `/start`**, which asks where
    you are (make me a game, an idea or none yet, clear design, existing work)
@@ -251,6 +277,32 @@ Already using an older version of this template? See [UPGRADING.md](UPGRADING.md
 for step-by-step migration instructions, a breakdown of what changed between
 versions, and which files are safe to overwrite vs. which need a manual merge.
 
+## Verifying and publishing
+
+```bash
+# Regenerate the project layer and mirror it into the native system layer
+python3 .opencode/scripts/generate-opencode-layer.py
+python3 .opencode/scripts/sync-system-layer.py
+
+# Files + discovery API + skill activation
+python3 .opencode/scripts/verify-port.py
+
+# Headless WebGL/WebGPU/touch smoke (NOT ASSESSED without a browser)
+python3 .opencode/scripts/smoke-web-android.py
+
+# Python suite (paths are overridable with OPENCODE_* variables)
+python3 -m unittest discover -s tests -p 'test_*.py'
+```
+
+The API check needs the running service: set `OPENCODE_BASE_URL`,
+`OPENCODE_SERVER_USERNAME` and `OPENCODE_SERVER_PASSWORD`. Tests accept
+`OPENCODE_RUNTIME_CONFIG`, `OPENCODE_SYSTEM_DIR` and `OPENCODE_SYSTEM_CONFIG`.
+
+Publish with the GitHub CLI — `gh auth login` and `gh auth setup-git`, then a
+normal `git push`. In headless use, `GITHUB_TOKEN=<token>
+.opencode/scripts/git-push-with-token.sh main` avoids storing the token in git
+config. Never paste tokens into chat, issues or repository files.
+
 ## Project Structure
 
 ```
@@ -286,6 +338,28 @@ tests/                              # Test suites (unit, integration, performanc
 tools/                              # Build and pipeline tools
 production/                         # Sprint plans, milestones, release tracking
 studio-tests/                       # QA for the skills and agents themselves — see below
+```
+
+OpenCode-specific files:
+
+```text
+AGENTS.md                           # Root instructions for OpenCode
+.opencode/
+  OPENCODE-PORT.md                  # Mapping, keyless lanes, verification and gaps
+  skills/ commands/ agents/         # 80 / 80 / 90 generated wrappers and subagents
+  plugins/ccgs-bridge/              # Forwards bash validators to tool hooks
+  scripts/
+    generate-opencode-layer.py      # Regenerates the project layer
+    sync-system-layer.py            # Mirrors the repo into /etc/opencode
+    verify-port.py                  # Files + API + skill-activation checks
+    smoke-web-android.py            # Headless browser capability check
+    git-push-with-token.sh          # Headless push using GITHUB_TOKEN
+  templates/error-prevention.md     # Canonical anti-error contract
+plugins/
+  question-watchdog/                # Question fallback when the widget fails
+  keyless-no-tools/                 # Keyless provider adaptation
+tests/test_error_prevention.py      # Guardrails across all layers
+tests/test_keyless_providers.py     # Provider/plugin credential hygiene
 ```
 
 ### Testing your customizations
@@ -371,7 +445,7 @@ features).
 | Category | Count | Description |
 |----------|-------|-------------|
 | **Agents** | 90 | Specialized subagents across game design, software delivery, programming, art, audio, narrative, QA, and production |
-| **Skills** | 77 | Slash commands for every workflow phase (`/prototype`, `/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, `/filesdelete`, `/spy`, etc.) |
+| **Skills** | 77 | Current skills (80 SKILL.md files including 3 legacy aliases), covering every workflow phase (`/prototype`, `/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, `/filesdelete`, `/spy`, etc.) |
 | **Hooks** | 15 | Automated validation on commits, pushes, asset changes, design-doc reads, writes and registries, session lifecycle, agent audit trail, and gap detection |
 | **Rules** | 14 | Path-scoped coding standards enforced when editing gameplay, engine, AI, UI, network code, scene and asset files, and more |
 | **Templates** | 63 | Document templates for GDDs, software briefs, UX specs, ADRs, sprint plans, HUD design, accessibility, and more |
@@ -398,21 +472,25 @@ Tier 3 — Specialists
   performance-analyst  devops-engineer       analytics-engineer
   security-engineer    qa-tester             accessibility-specialist
   live-ops-designer    community-manager    question-widget-specialist
-  spy
+  spy                  web-android-specialist
 ```
 
-Each agent declares a model in its frontmatter: the three directors ask for
-Opus, `lead-programmer` and fifteen specialists name Sonnet, and the remaining thirty-two
-**inherit your session's model**. Treat the tiers as seniority of role, not as
-a billing plan — most of the studio runs on whatever model you are already using.
+In the Claude Code source, agents declare `opus`, `sonnet` or `haiku` in their
+frontmatter. In this OpenCode port those tiers are flattened to the session
+model and kept as notes in each agent body; the installed lanes are keyless
+(`kilo-free`, `ovh`, `vlm`, `pollinations`). Treat the tiers as seniority of
+role, not as separate accounts or a billing plan.
 
 ### Engine Specialists
 
-The template includes agent sets for the three major engines. Use the set that
-matches your project (a web project uses the general programmers):
+The template includes agent sets for the three major engines plus a browser/Android
+runtime specialist. Use the set that matches your project. For Web/Android,
+`web-android-specialist` owns runtime and platform adapters while the general
+programmers keep engine-agnostic core systems.
 
-| Engine | Lead Agent | Sub-Specialists |
-|--------|-----------|-----------------|
+| Engine / platform | Lead Agent | Sub-Specialists |
+|-------------------|-----------|-----------------|
+| **Web / Android** | `web-android-specialist` | WebGL/WebGPU, three.js/Phaser/PixiJS, Capacitor/WebView, touch, mobile performance |
 | **Godot 4** | `godot-specialist` | GDScript, Shaders, GDExtension |
 | **Unity** | `unity-specialist` | DOTS/ECS, Shaders/VFX, Addressables, UI Toolkit |
 | **Unreal Engine 5** | `unreal-specialist` | GAS, Blueprints, Replication, UMG/CommonUI |
@@ -455,7 +533,7 @@ Type `/` in OpenCode (or Claude Code) to access all 80 skills (plus three old na
 `/release-checklist` `/launch-checklist` `/write-changelog` `/patch-notes` `/hotfix` `/day-one-patch`
 
 **Creative & Content**
-`/vertical-slice` `/onboard` `/localize`
+`/vertical-slice` `/onboard` `/localize` `/spy` `/opencode`
 
 **Team Orchestration** (roles performed inline in this chat on a single feature)
 `/team-combat` `/team-narrative` `/team-ui` `/team-release` `/team-polish` `/team-audio` `/team-level` `/team-live-ops` `/team-qa`
@@ -538,7 +616,7 @@ This is a **template**, not a locked framework. Everything is meant to be custom
 
 ## Platform Support
 
-Primary development on **Windows 10** with Git Bash. The hooks and scripts are also tested on **macOS** — its stock bash 3.2 and BSD tools, with and without `jq` — and on **Linux**. All hooks use POSIX-compatible patterns (`grep -E`, not `grep -P`) and include fallbacks for missing tools. The `notify.sh` hook uses PowerShell for Windows toast notifications and is a no-op elsewhere — desktop notifications on macOS/Linux are not yet wired. Please file issues for any platform-specific breakage.
+Primary development on **Windows 10** with Git Bash. The hooks and scripts are also tested on **macOS** — its stock bash 3.2 and BSD tools, with and without `jq` — and on **Linux**. The same native layer runs under **OpenCode Mobile on Android**; on this device the keyless lanes are used and publication goes through the GitHub CLI. Browser-dependent checks report `NOT ASSESSED` until a browser is installed. All hooks use POSIX-compatible patterns (`grep -E`, not `grep -P`) and include fallbacks for missing tools. The `notify.sh` hook uses PowerShell for Windows toast notifications and is a no-op elsewhere — desktop notifications on macOS/Linux are not yet wired. Please file issues for any platform-specific breakage.
 
 ## Community
 
