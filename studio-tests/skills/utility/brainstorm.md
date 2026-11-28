@@ -2,8 +2,9 @@
 
 ## Skill Summary
 
-`/brainstorm` facilitates guided game concept ideation. It branches on the
-resolved `workflow` tier **first**:
+`/brainstorm` facilitates guided game concept ideation. It checks whether the
+project is already in progress **first**, then branches on the resolved
+`workflow` tier:
 
 - **`minimal`** (the default — `modes.rigor` defaults to `minimal`) runs the
   **Lean Brief flow**: 2–3 one-line concepts, one pick, the brief fields filled
@@ -36,7 +37,10 @@ Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
 - [ ] Has a next-step handoff at the end (`/map-systems` in the full flow's design-first steps; in the Lean Brief flow `/prototype` with no engine set, `/create-stories` with one)
 - [ ] Documents 4 director gates in full mode: CD-PILLARS, AD-CONCEPT-VISUAL, TD-FEASIBILITY, PR-SCOPE
 - [ ] Documents a named skip note for each gate in lean and solo modes
-- [ ] Runs one mandatory `@spy` sector scan after the project-kind gate and before any concept question, in both game and app/tool branches (`.claude/docs/external-scan.md`)
+- [ ] Starts with a project-state gate that reads `active.md`, design docs and the code root before asking anything
+- [ ] Never asks "What are we creating?" or for a new idea when an existing-project signal is present; it asks what to do with the work already there
+- [ ] The state gate offers Refine the existing design / Document what is built / Change direction / Start a separate project
+- [ ] Runs one mandatory `@spy` sector scan after the state gate and, for new projects, the project-kind gate, before any concept question, in both game and app/tool branches (`.claude/docs/external-scan.md`)
 - [ ] Offers `design/external-scan.md` in the same write approval as the brief; no proposal is applied without its own approval
 
 ---
@@ -328,9 +332,43 @@ Fixture defaults.
 
 ---
 
+### Case 10: Existing project in progress — no new-idea questions
+
+**Fixture:**
+- `project.yaml` sets `engine.name: Web` and `modes.rigor: minimal`
+- `design/game-brief.md` exists with an In your words section
+- Variant A: the brief exists; variant B: only the code root holds 12 source files
+  and `production/session-state/active.md` shows an in-progress story
+
+**Input:** `/brainstorm`
+
+**Expected behavior:**
+1. The skill reports the signal (the brief path, or the file count plus active
+   task) before asking anything
+2. It does **not** ask "What are we creating?", for an idea, or for an idea to
+   suggest; it asks what the brainstorm should do with the existing project
+3. The question offers Refine the existing design (recommended), Document what is
+   built, Change direction and Start a separate project
+4. Variant A + "Refine the existing design": the existing brief is read first;
+   In your words is never rewritten and only the fields to change are asked
+5. Variant B + "Document what is built": the exact `/reverse-document design src/`
+   command is named and the skill stops with no concept question and no spy scan
+6. Only "Start a separate project" reaches the project-kind gate and writes to a
+   new project, never over the existing brief
+
+**Assertions:**
+- [ ] No "What are we creating?", "Do you have an idea?" or "Want an idea?" text appears in the first question
+- [ ] The existing-project signal is named before the question
+- [ ] All four state-gate options are offered
+- [ ] Variant A preserves In your words and asks only about fields to change
+- [ ] Variant B stops at `/reverse-document design src/` without a spy scan
+- [ ] The project-kind gate is reached only for the separate-project option
+
+---
+
 ## Protocol Compliance
 
-- [ ] Checks `workflow` before anything else and runs exactly one flow
+- [ ] Checks project state first, then `workflow`, and runs exactly one flow
 - [ ] Full flow presents 3 concepts before the user commits; Lean Brief flow presents 2–3 one-liners
 - [ ] Concept selection always asks, regardless of `modes.automation`
 - [ ] Gates spawn at their own points in full mode (CD-PILLARS + AD-CONCEPT-VISUAL together; TD-FEASIBILITY; PR-SCOPE)
@@ -348,5 +386,5 @@ Fixture defaults.
   missing input is named and the gate re-run, or the result recorded as not
   assessed; not separately tested.
 - The concept refinement loop ("Generate fresh directions") is not fixture-tested.
-- Resuming an existing `design/game-brief.md` or `design/gdd/game-concept.md` is not separately tested.
+- Resuming an existing `design/game-brief.md` is covered in Case 10; an existing `design/gdd/game-concept.md` follows the same state gate but is not separately fixture-tested.
 - `guided` / `autonomous` automation behaviour for the pillar and write loops is not tested here.

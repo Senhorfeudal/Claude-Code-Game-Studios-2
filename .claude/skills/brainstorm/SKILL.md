@@ -13,9 +13,55 @@ Resolved above; use as-is. No block → the defaults in `.claude/docs/config-res
 (`workflow: minimal`, `review_mode: solo`, `automation: collaborative`, `docs.density: terse`), and
 say that the settings were not read.
 
-## 0. Project-kind gate — always first
+## 0. Project state gate — always first
 
-Before any concept question, ask with the question tool:
+Before asking anything, read the project's signals. **Never ask "What are we
+creating?", "Do you have an idea?" or "Do you want an idea?" when work is already
+in progress.** Those questions belong to a new project only.
+
+**Existing-project signals** — any one is enough:
+
+- `production/session-state/active.md` has an in-progress task, epic or next step
+  (read only its STATUS/CHECKPOINT markers, as `/next-step` does);
+- `design/game-brief.md`, `design/gdd/game-concept.md` or
+  `design/software-brief.md` exists;
+- the code root from `project.yaml` (`engine.code_root`, default `src/`) holds
+  two or more source files (`.gd`, `.cs`, `.ts`, `.tsx`, `.js`, `.cpp`, `.h`,
+  `.java`, `.kt`);
+- `prototypes/` has a folder with `index.html`.
+
+If no signal matches, continue to the project-kind gate below.
+
+If a signal matches, state briefly which one you found (path or file count) and
+ask ONE question with the question tool:
+
+> This project already has work in progress. What should this brainstorm do?
+> 1. **Refine the existing design** — read the brief/concept that exists and ask which decisions to change. (Recommended)
+> 2. **Document what is built** — hand the current code to `/reverse-document`; no new idea questions.
+> 3. **Change direction** — keep the built work, but revisit the concept or add a new system.
+> 4. **Start a separate project** — only then use the project-kind gate below for a new game or app/tool.
+
+The question is the last thing in the reply; wait for the answer. A skipped or
+dismissed question is not an answer.
+
+- **Refine the existing design:** read the discovered document first. Never
+  overwrite its "In your words" section or locked pillars; ask only about the
+  fields the user wants to change, then follow the workflow tier for the branch
+  already recorded in `project.yaml`.
+- **Document what is built:** name the exact `/reverse-document design <code root>`
+  command and stop. Ask no concept, genre, idea or game-vs-app question.
+- **Change direction:** ask what to preserve and what to change, then use the
+  normal branch for the project kind already in `project.yaml`. Do not ask the
+  project-kind question again unless the kind is genuinely unknown.
+- **Start a separate project:** continue to the project-kind gate below, treat
+  this as a new project and never write into the existing design documents.
+
+Pass the discovered paths, engine/platform and stage into the external scan
+below; never ask the spy to invent a new sector when an existing one is recorded.
+
+## 1. Project-kind gate — new projects only
+
+Before any concept question on a **new** project, ask with the question tool:
 
 > What are we creating?
 > 1. **Jogo** — a game with rules, player goals and playtesting.
@@ -41,8 +87,9 @@ The 38 `sw-*` agents and the routing table live in `docs/software-agents.md`.
 
 # Brainstorm
 
-Turns no idea, or a rough one, into a written design the next step builds from. The project-kind
-gate above decides which branch you are in. How much it writes depends on `workflow`:
+Turns no idea, or a rough one, into a written design the next step builds from. The state
+gate and project-kind gate above decide which branch you are in. How much it writes
+depends on `workflow`:
 
 - **`minimal`, game:** the Lean Brief flow below: a one-page `design/game-brief.md`, then stop. No
   discovery questions, pillars, director gates or `game-concept.md`, and do not load
@@ -68,10 +115,12 @@ question is not an answer: ask again in plain text.
 
 ### External scan (`@spy`) — mandatory, both branches
 
-After the project-kind gate and **before any concept question**, run one sector
-scan. Follow `.claude/docs/external-scan.md`. Spawn `spy` once with a narrow
+After the state gate and, for new projects, the project-kind gate — and **before
+any concept question** — run one sector scan. Follow `.claude/docs/external-scan.md`. Spawn `spy` once with a narrow
 brief: project kind, engine/platform/stage from `project.yaml`, the sector (game
 genre/theme or app category and shape), and the decision this scan must inform.
+Skip the scan only for the state gate's "Document what is built" option: that
+path hands off to `/reverse-document` and asks no concept or idea question.
 The game branch never reads the software reference; the app/tool branch never
 reads game director gates. Reuse `design/external-scan.md` from this session
 when its sector still matches — never spawn a second spy for the same sector.

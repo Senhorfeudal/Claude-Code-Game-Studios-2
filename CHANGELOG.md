@@ -10,7 +10,14 @@ existing project on the older config files.
 
 ## [Unreleased]
 
-No changes yet.
+**Fixed**
+
+- **`/brainstorm` now detects a project already in progress.** It reads
+  `active.md`, existing design documents and the code root before asking
+  anything. Instead of "What are we creating?" or idea prompts, it asks what to
+  do with the existing work: refine the design, document what is built with
+  `/reverse-document`, change direction, or start a separate project. The
+  game/app-kind gate runs only for the last option.
 
 ## [1.5.0] — 2026-11-28
 
