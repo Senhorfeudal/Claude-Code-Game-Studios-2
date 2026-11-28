@@ -57,10 +57,14 @@ or the general programmers for a Web project.
   It first runs `$RUNNER detect`: an existing project gets improvement
   suggestions, not a blank-project questionnaire. Then it captures the exact
   description and a profile (orientation, type, genre/domain, style, platform,
-  engine/stack) in `production/ai-team/profile.md`. `$RUNNER phase` then picks a
-  phase-aware queue from `.opencode/config/ai-team-work-map.json`: Team skills for
-  multi-role pipelines, direct subagents for bounded work. Empty workspaces use
-  defaults and the packaged maps. Sector rules:
+  engine/stack) in `production/ai-team/profile.md`. Before any team batch,
+  `$RUNNER prototype` builds a playable prototype and the president requires a
+  `PROCEED` verdict after the user plays it; `PIVOT` archives the old prototype
+  under `prototypes/vN/` (never deletes) and rebuilds; `KILL` stops with
+  `NOT ASSESSED`. `$RUNNER phase` then picks a phase-aware queue from
+  `.opencode/config/ai-team-work-map.json`: Team skills for multi-role pipelines,
+  direct subagents for bounded work. Empty workspaces use defaults and the
+  packaged maps. Sector rules:
   `.opencode/config/ai-team-sectors.json`.
 
 See `.opencode/OPENCODE-PORT.md` for the full mapping, verification commands and

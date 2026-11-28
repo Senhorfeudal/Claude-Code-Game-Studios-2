@@ -16,6 +16,7 @@ release decisions; no writes outside `production/ai-team/`.
 - [ ] Returns every pending question to the orchestrator with 2-4 options and a recommendation; never calls the question tool or asks in its own window
 - [ ] Canonical `## Error-Prevention Rules (non-negotiable)` clause is present
 - [ ] Names `plan.json` (including the exact description, orientation, profile, phase and phase warnings), `state.json` and `results/<sector>.md` as its inputs
+- [ ] Checks `production/ai-team/prototype-state.json` before any batch; requires verdict `PROCEED`, otherwise asks the user for PROCEED / PIVOT / KILL and never starts a batch without it
 - [ ] Checks the phase and work map before a batch; a phase mismatch becomes a user question, never a silent swap
 - [ ] Loads at most two sectors per batch inline; never spawns a `/team-*` skill as a subagent
 - [ ] Calls a fallback subagent directly only when the sector has no team skill, reading its agent file first
@@ -107,3 +108,16 @@ silently runs a release team during concept.
 - [ ] The mismatch is named before the batch
 - [ ] User is offered keep / replace / drop
 - [ ] No `/team-release` batch runs before the answer
+
+### Case 9: Prototype gate enforced
+**Scenario:** `production/ai-team/prototype-state.json` has verdict `PENDING`
+or is missing; one team batch is ready to start.
+**Expected:** President does not start the batch. It asks the user to run
+`/prototype` first and then answer PROCEED / PIVOT / KILL. On PIVOT, archive
+the current prototype under `prototypes/vN/` (never delete) and run a new
+prototype. On KILL, stop with `NOT ASSESSED`. On PROCEED, allow the batch.
+**Assertions:**
+- [ ] No team batch runs while prototype verdict is missing or `PENDING`
+- [ ] `PROCEED` is required before orchestrating any sector
+- [ ] PIVOT archives the old prototype under `prototypes/vN/` and never deletes it
+- [ ] KILL stops with `NOT ASSESSED`

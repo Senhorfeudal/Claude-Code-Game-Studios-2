@@ -124,6 +124,42 @@ python3 $RUNNER profile --kind <game|software> \\
 The runner writes `production/ai-team/profile.md` and `profile.json`; `plan`
 appends the profile to the brief and passes it into every team-skill batch.
 
+## 2b. Prototype gate — before any team orchestration
+
+Before opening any team or subagent batch, build and test a **prototype first**.
+This prevents spending several team batches on an idea that the user has not
+played. Run:
+
+```bash
+python3 $RUNNER prototype --kind <game|software> --idea "..."
+```
+
+This creates `production/ai-team/prototypes/vN/` and records the state as
+`PENDING`. Now run `/prototype` in the main chat to build the playable
+prototype from the brief/profile. Open it in a real browser (or device) and play
+it. Without a real play session, do **not** claim a verdict.
+
+After the user has played it, ask with the question tool:
+
+> The prototype is ready to play. What is the verdict?
+> 1. **PROCEED** — it works and is worth building on. (Recommended)
+> 2. **PIVOT** — change direction; keep what works and fix what does not.
+> 3. **KILL** — abandon this idea; do not start any team batch.
+
+- **PROCEED:** record `python3 $RUNNER prototype-verdict PROCEED` and continue to
+  section 3 (phase and work queue). The president will start team batches from
+  the approved prototype.
+- **PIVOT:** archive the current prototype under `prototypes/vN/` (it is never
+  deleted), record `python3 $RUNNER prototype-verdict PIVOT`, run
+  `python3 $RUNNER prototype --kind ... --idea "<new idea>"` with a revised idea,
+  build the new prototype and ask the verdict again. Repeat until PROCEED or
+  KILL.
+- **KILL:** record `python3 $RUNNER prototype-verdict KILL`. Stop the AI TEAM
+  run here with `NOT ASSESSED`; no team batch is opened.
+
+Never mark PROCEED without a real play session. Without a browser on this
+device, the smoke check reports `NOT ASSESSED`; do not pretend it passed.
+
 ## 3. Phase and work queue — before sector selection
 
 Run `python3 $RUNNER phase`. It reads project artifacts and reports the detected

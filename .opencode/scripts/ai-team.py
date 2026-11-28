@@ -12,6 +12,9 @@ defaults and the packaged sector map. Commands:
     python3 .opencode/scripts/ai-team.py detect
     python3 .opencode/scripts/ai-team.py phase
     python3 .opencode/scripts/ai-team.py profile --kind game --idea "..." --orientation both --type "..." --style "..." --genre "..." --platform "..." --engine "..."
+    python3 .opencode/scripts/ai-team.py prototype --kind game --idea "..."
+    python3 .opencode/scripts/ai-team.py prototype-verdict PROCEED
+    python3 .opencode/scripts/ai-team.py prototype-status
     python3 .opencode/scripts/ai-team.py plan --kind game --brief @design/game-brief.md
     python3 .opencode/scripts/ai-team.py status
     python3 .opencode/scripts/ai-team.py batch
@@ -41,6 +44,8 @@ BRIEF = WORK / "brief.md"
 PROFILE_MD = WORK / "profile.md"
 PROFILE_JSON = WORK / "profile.json"
 IMPROVEMENTS = WORK / "improvements.md"
+PROTOTYPES_DIR = WORK / "prototypes"
+PROTOTYPE_STATE = WORK / "prototype-state.json"
 SECTORS = ROOT / ".opencode/config/ai-team-sectors.json"
 CONFIG_CANDIDATES = (
     SECTORS,
@@ -296,6 +301,127 @@ def cmd_detect(_: argparse.Namespace) -> None:
         print(f"  {signal}")
 
 
+def load_prototype_state() -> dict[str, Any]:
+    if not PROTOTYPE_STATE.is_file():
+        return {}
+    return json.loads(PROTOTYPE_STATE.read_text(encoding="utf-8"))
+
+
+def write_prototype_state(state: dict[str, Any]) -> None:
+    WORK.mkdir(parents=True, exist_ok=True)
+    PROTOTYPE_STATE.write_text(
+        json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def current_prototype() -> dict[str, Any] | None:
+    state = load_prototype_state()
+    if not state:
+        return None
+    version_dir = PROTOTYPES_DIR / f"v{state.get('version', 0)}"
+    if not (version_dir / "index.html").is_file() and not any(
+        version_dir.iterdir()
+    ):
+        return None
+    return {"version": state.get("version", 0), "state": state, "dir": version_dir}
+
+
+def archive_current_prototype() -> int | None:
+    current = current_prototype()
+    if not current:
+        return None
+    version = current["version"]
+    version_dir = PROTOTYPES_DIR / f"v{version}"
+    if version_dir.is_dir():
+        return version
+    return None
+
+
+def cmd_prototype(args: argparse.Namespace) -> None:
+    """Create or report the current prototype gate state.
+
+    Usage:
+        python3 .opencode/scripts/ai-team.py prototype --kind game --idea "..."
+        python3 .opencode/scripts/ai-team.py prototype-verdict PROCEED
+        python3 .opencode/scripts/ai-team.py prototype-status
+    """
+    kind = args.kind
+    idea = args.idea or resolve_brief(args.brief)[:200]
+    WORK.mkdir(parents=True, exist_ok=True)
+    PROTOTYPES_DIR.mkdir(parents=True, exist_ok=True)
+
+    current = current_prototype()
+    if current and current["state"].get("verdict") == "PROCEED":
+        print(
+            f"PROTOTYPE_ALREADY_APPROVED — v{current['version']} at "
+            f"{current['dir'].relative_to(ROOT)}"
+        )
+        return
+
+    version = (current["version"] + 1) if current else 1
+    version_dir = PROTOTYPES_DIR / f"v{version}"
+    version_dir.mkdir(parents=True, exist_ok=True)
+
+    # Write a minimal, runnable prototype marker + instructions. The actual
+    # playable file is produced by /prototype in the main chat; this records
+    # the intent and the expected open target.
+    index = version_dir / "index.html"
+    if not index.is_file():
+        index.write_text(
+            f"<!doctype html><html><body><h1>AI TEAM prototype v{version}</h1>"
+            f"<p>{idea}</p></body></html>",
+            encoding="utf-8",
+        )
+
+    state = {
+        "version": version,
+        "kind": kind,
+        "idea": idea,
+        "verdict": None,
+        "dir": str(version_dir.relative_to(ROOT)),
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    write_prototype_state(state)
+    print(
+        f"PROTOTYPE_CREATED — v{version} at {version_dir.relative_to(ROOT)}. "
+        f"Run /prototype to build it, then use prototype-verdict PROCEED/PIVOT/KILL."
+    )
+
+
+def cmd_prototype_verdict(args: argparse.Namespace) -> None:
+    verdict = args.verdict.upper()
+    if verdict not in ("PROCEED", "PIVOT", "KILL"):
+        raise SystemExit("verdict must be PROCEED, PIVOT or KILL")
+    current = current_prototype()
+    if not current:
+        raise SystemExit("no prototype state found — run prototype first")
+    state = current["state"]
+    state["verdict"] = verdict
+    state["verdictAt"] = datetime.now(timezone.utc).isoformat()
+    write_prototype_state(state)
+    print(f"PROTOTYPE_VERDICT — v{current['version']}: {verdict}")
+    if verdict == "PIVOT":
+        next_version = current["version"] + 1
+        print(f"Next prototype version will be v{next_version} — run prototype again.")
+    if verdict == "KILL":
+        print("Prototype killed — AI TEAM run aborted.")
+
+
+def cmd_prototype_status(_: argparse.Namespace) -> None:
+    current = current_prototype()
+    if not current:
+        print("PROTOTYPE_NONE — no prototype created yet")
+        return
+    state = current["state"]
+    print(
+        f"PROTOTYPE v{current['version']} — verdict: "
+        f"{state.get('verdict') or 'PENDING'} — {current['dir'].relative_to(ROOT)}"
+    )
+    print(f"idea: {state.get('idea', '')}")
+    if state.get("verdict") == "PROCEED":
+        print("Ready to proceed to AI TEAM team orchestration.")
+
+
 def select_sectors(
     mapping: dict[str, Any], kind: str, brief: str, requested: str | None, limit: int
 ) -> tuple[list[str], dict[str, Any], dict[str, dict[str, Any]]]:
@@ -398,11 +524,29 @@ def make_batches(sectors: list[str], size: int) -> list[list[str]]:
     return [sectors[i:i + size] for i in range(0, len(sectors), size)]
 
 
+def _require_prototype_approved(skip_prototype: bool) -> None:
+    """Prototype must be approved before team orchestration starts.
+
+    For a game this is a playable browser prototype; for software it is a
+    minimal spike. The veredict is stored in production/ai-team/prototype-state.json.
+    """
+    if skip_prototype:
+        return
+    current = current_prototype()
+    if not current or current["state"].get("verdict") != "PROCEED":
+        raise SystemExit(
+            "PROTOTYPE_REQUIRED — no approved prototype. "
+            "Run prototype first (build it, test it), then "
+            "prototype-verdict PROCEED. Use --skip-prototype only to override."
+        )
+
+
 def cmd_plan(args: argparse.Namespace) -> None:
     mapping = sector_map()
     if args.kind not in mapping["kinds"]:
         raise SystemExit(f"unknown kind {args.kind!r}; use game or software")
     available = mapping["kinds"][args.kind]
+    _require_prototype_approved(args.skip_prototype)
     brief = resolve_brief(args.brief)
     profile = load_profile()
     if profile and profile.get("kind") != args.kind:
@@ -641,6 +785,10 @@ def main() -> None:
     plan.add_argument("--max-sectors", type=int, help="cap; default from sector config")
     plan.add_argument("--batch-size", type=int, help="team skills per batch; default 2")
     plan.add_argument("--phase", help="override the detected project phase")
+    plan.add_argument(
+        "--skip-prototype", action="store_true",
+        help="override the prototype gate (not recommended)",
+    )
     plan.set_defaults(func=cmd_plan)
 
     phase_cmd = sub.add_parser("phase")
@@ -659,6 +807,18 @@ def main() -> None:
     profile.add_argument("--platform", required=True)
     profile.add_argument("--engine", required=True, help="engine or stack")
     profile.set_defaults(func=cmd_profile)
+
+    prototype = sub.add_parser("prototype")
+    prototype.add_argument("--kind", choices=("game", "software"), required=True)
+    prototype.add_argument("--idea", required=True, help="one-sentence description of the project")
+    prototype.set_defaults(func=cmd_prototype)
+
+    verdict = sub.add_parser("prototype-verdict")
+    verdict.add_argument("verdict", choices=("PROCEED", "PIVOT", "KILL"))
+    verdict.set_defaults(func=cmd_prototype_verdict)
+
+    prototype_status = sub.add_parser("prototype-status")
+    prototype_status.set_defaults(func=cmd_prototype_status)
 
     detect = sub.add_parser("detect")
     detect.set_defaults(func=cmd_detect)

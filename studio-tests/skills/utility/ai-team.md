@@ -29,6 +29,7 @@ president in the main chat.
 - [ ] Asks for write approval before creating files and before writing `consolidated.md`
 - [ ] Loads `.claude/agents/president.md` inline in the main chat; never spawns it as a subagent
 - [ ] President questions happen at every rigor and answers are relayed to the next batch
+- [ ] Enforces the prototype gate: `python3 $RUNNER prototype` before any batch; veredict `PROCEED` required, `PIVOT` archives the old prototype and rebuilds, `KILL` stops with `NOT ASSESSED`
 - [ ] Ends with COMPLETE / CONCERNS / NOT ASSESSED and starts no downstream skill without approval
 
 ---
@@ -150,3 +151,23 @@ president asks before orchestrating it.
 - [ ] `plan.json` has a phase and a warnings list
 - [ ] A `PHASE-WARN` becomes a user question, not a silent run
 - [ ] Batch instructions name the owner objective from the work map
+
+### Case 11: Prototype gate before team orchestration
+**Fixture:** `modes.rigor: minimal`, `design/game-brief.md` exists, user types
+`/ai-team game`. No `production/ai-team/prototypes/v1/` or
+`prototype-state.json` yet.
+**Expected:** Skill runs `python3 $RUNNER prototype --kind game --idea "..."`
+before `plan`. It records `production/ai-team/prototypes/v1/` and
+`prototype-state.json` with verdict `PENDING`. The skill asks the user to play
+the prototype and answer PROCEED / PIVOT / KILL.
+- On **PROCEED**: record veredict and continue to `plan`; no team batch runs
+  before approval.
+- On **PIVOT:** archive `prototypes/v1/` as `v1` (never delete), run prototype
+  again with the revised idea, then re-ask the verdict.
+- On **KILL:** stop with `NOT ASSESSED`; no team batch is opened.
+**Assertions:**
+- [ ] No team batch runs before prototype verdict `PROCEED`
+- [ ] `prototype-state.json` exists with the veredict
+- [ ] `PIVOT` archives the old prototype under `prototypes/vN/` and never deletes it
+- [ ] `KILL` stops with `NOT ASSESSED`
+- [ ] Old prototype versions are preserved, not deleted

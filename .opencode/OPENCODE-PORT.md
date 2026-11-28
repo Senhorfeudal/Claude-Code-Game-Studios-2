@@ -63,10 +63,13 @@ python3 .opencode/scripts/generate-opencode-layer.py
   planning, `$RUNNER detect` identifies an existing project and the skill offers
   improvement suggestions; the profile stores the exact description plus
   orientation (horizontal / vertical / both), type, genre/domain, style,
-  platform and engine/stack. `$RUNNER phase` then uses
-  `.opencode/config/ai-team-work-map.json` to choose a phase-appropriate queue:
-  Team skills for multi-role pipelines, direct subagents for bounded work, with a
-  `PHASE-WARN` when an owner belongs to another phase. Empty workspaces use
+  platform and engine/stack. Before any team batch, `$RUNNER prototype` builds
+  a playable prototype and the president requires a `PROCEED` verdict after the
+  user plays it; `PIVOT` archives the old prototype under `prototypes/vN/`
+  (never deletes) and rebuilds; `KILL` stops with `NOT ASSESSED`. `$RUNNER phase`
+  then uses `.opencode/config/ai-team-work-map.json` to choose a phase-appropriate
+  queue: Team skills for multi-role pipelines, direct subagents for bounded work,
+  with a `PHASE-WARN` when an owner belongs to another phase. Empty workspaces use
   defaults and the packaged maps. Sector rules:
   `.opencode/config/ai-team-sectors.json`; runner: `.opencode/scripts/ai-team.py`.
   Outside an AI TEAM batch, `/team-*` skills still run inline.

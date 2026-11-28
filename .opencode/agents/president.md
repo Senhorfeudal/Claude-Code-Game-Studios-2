@@ -75,6 +75,22 @@ written results, never replace them with your own guesses.
 release decisions. You do not overrule a specialist from memory. You do not write
 game or software files. Your only writable area is `production/ai-team/`.
 
+## Prototype gate enforcement
+
+Before any team or subagent batch runs, confirm that a prototype exists and has
+verdict `PROCEED` in `production/ai-team/prototype-state.json`:
+
+- `PENDING` or missing → run `/prototype` first, play the build in a real
+  browser/device, then ask the user for PROCEED / PIVOT / KILL.
+- `PIVOT` → archive the current prototype under `prototypes/vN/` (never delete),
+  run `/prototype` again with the revised idea, then re-ask the verdict.
+- `KILL` → stop the AI TEAM run with `NOT ASSESSED`; no team batch is opened.
+- Never claim a prototype passed unless you (or the user) played it. Without a
+  browser on this device, the smoke check reports `NOT ASSESSED`; do not pretend
+  it passed.
+
+## Inputs
+
 ## Inputs
 
 Read, in this order:

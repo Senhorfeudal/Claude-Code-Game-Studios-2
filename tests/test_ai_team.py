@@ -62,6 +62,11 @@ class AiTeamStructureTests(unittest.TestCase):
             "python3 $RUNNER batch",
             "python3 $RUNNER mark --sector",
             "relay the answer to the **next batch**",
+            "Prototype gate",
+            "PROCEED",
+            "PIVOT",
+            "KILL",
+            "production/ai-team/prototypes/vN/",
         ):
             self.assertIn(token, text)
         self.assertNotIn("creates only the planned sessions", text)
@@ -82,6 +87,10 @@ class AiTeamStructureTests(unittest.TestCase):
         ):
             self.assertIn(token, text)
         self.assertIn("## Error-Prevention Rules (non-negotiable)", text)
+        self.assertIn("Prototype gate enforcement", text)
+        self.assertIn("PROCEED", text)
+        self.assertIn("PIVOT", text)
+        self.assertIn("KILL", text)
 
     def test_every_team_skill_has_the_inline_batch_exception(self):
         self.assertEqual(len(TEAM_SKILLS), 9)
@@ -158,7 +167,7 @@ class AiTeamPlanTests(unittest.TestCase):
             self.assertIn("PHASE concept", result.stdout)
             self.assertIn("TEAM team-narrative, team-ui", result.stdout)
             self.assertIn("RULE", result.stdout)
-            planned = self.run_script(root, "plan", "--kind", "game", "--brief", "x")
+            planned = self.run_script(root, "plan", "--kind", "game", "--brief", "x", "--skip-prototype")
             self.assertEqual(planned.returncode, 0, planned.stderr)
             data = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
             self.assertEqual(data["phase"], "concept")
@@ -196,7 +205,8 @@ class AiTeamPlanTests(unittest.TestCase):
             )
             self.assertEqual(prof.returncode, 0, prof.stderr)
             plan = self.run_script(
-                root, "plan", "--kind", "game", "--brief", "Test brief"
+                root, "plan", "--kind", "game", "--brief", "Test brief",
+                "--skip-prototype",
             )
             self.assertEqual(plan.returncode, 0, plan.stderr)
             data = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
@@ -217,7 +227,7 @@ class AiTeamPlanTests(unittest.TestCase):
             result = self.run_script(
                 root, "plan", "--kind", "game",
                 "--sectors", "combat,narrative,ui,qa", "--max-sectors", "4",
-                "--brief", "Test brief",
+                "--brief", "Test brief", "--skip-prototype",
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
@@ -233,7 +243,7 @@ class AiTeamPlanTests(unittest.TestCase):
             root = pathlib.Path(tmp)
             self.make_project(root, "standard")
             self.assertEqual(
-                self.run_script(root, "plan", "--kind", "software", "--brief", "x").returncode, 0
+                self.run_script(root, "plan", "--kind", "software", "--brief", "x", "--skip-prototype").returncode, 0
             )
             batch = self.run_script(root, "batch", "--number", "1")
             self.assertEqual(batch.returncode, 0, batch.stderr)
@@ -255,7 +265,7 @@ class AiTeamPlanTests(unittest.TestCase):
     def test_empty_workspace_uses_defaults_and_packaged_map(self):
         with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-empty-") as tmp:
             root = pathlib.Path(tmp)
-            result = self.run_script(root, "plan", "--kind", "game", "--brief", "a fishing game")
+            result = self.run_script(root, "plan", "--kind", "game", "--brief", "a fishing game", "--skip-prototype")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Workspace defaults applied", result.stdout)
             plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
@@ -269,6 +279,7 @@ class AiTeamPlanTests(unittest.TestCase):
             result = self.run_script(
                 root, "plan", "--kind", "game",
                 "--brief", "A game with strong localization and RTL support",
+                "--skip-prototype",
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
@@ -281,7 +292,7 @@ class AiTeamPlanTests(unittest.TestCase):
                 plan["selection"]["selectedReasons"]["sa-localization"],
             )
             explicit = self.run_script(root, "plan", "--kind", "game", "--brief", "x",
-                                       "--sectors", "sa-localization")
+                                       "--sectors", "sa-localization", "--skip-prototype")
             self.assertEqual(explicit.returncode, 0, explicit.stderr)
             batch = self.run_script(root, "batch", "--number", "1")
             self.assertIn("No team skill matched", batch.stdout)
@@ -294,6 +305,7 @@ class AiTeamPlanTests(unittest.TestCase):
             result = self.run_script(
                 root, "plan", "--kind", "game",
                 "--brief", "A calm fishing game with no combat and a simple interface",
+                "--skip-prototype",
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
@@ -301,6 +313,80 @@ class AiTeamPlanTests(unittest.TestCase):
             self.assertIn("qa", selected)
             self.assertIn("ui", selected)
             self.assertNotIn("combat", selected)
+
+    def test_plan_requires_approved_prototype(self):
+        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-proto-") as tmp:
+            root = pathlib.Path(tmp)
+            self.make_project(root, "minimal")
+            result = self.run_script(root, "plan", "--kind", "game", "--brief", "x")
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("PROTOTYPE_REQUIRED", result.stdout + result.stderr)
+
+    def test_prototype_creates_and_proceed_allows_plan(self):
+        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-proto-") as tmp:
+            root = pathlib.Path(tmp)
+            self.make_project(root, "minimal")
+            prof = self.run_script(
+                root, "profile", "--kind", "game",
+                "--idea", "a calm fishing game at dusk",
+                "--orientation", "vertical",
+                "--type", "Small / jam game", "--style", "Pixel / retro",
+                "--genre", "Puzzle / strategy", "--platform", "Browser",
+                "--engine", "Web / none yet",
+            )
+            self.assertEqual(prof.returncode, 0, prof.stderr)
+            proto = self.run_script(
+                root, "prototype", "--kind", "game", "--idea", "a calm fishing game at dusk"
+            )
+            self.assertEqual(proto.returncode, 0, proto.stderr)
+            self.assertIn("PROTOTYPE_CREATED", proto.stdout)
+            verdict = self.run_script(
+                root, "prototype-verdict", "PROCEED"
+            )
+            self.assertEqual(verdict.returncode, 0, verdict.stderr)
+            self.assertIn("PROTOTYPE_VERDICT — v1: PROCEED", verdict.stdout)
+            plan = self.run_script(root, "plan", "--kind", "game", "--brief", "Test brief")
+            self.assertEqual(plan.returncode, 0, plan.stderr)
+            data = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["kind"], "game")
+
+    def test_prototype_pivot_archives_old_version(self):
+        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-pivot-") as tmp:
+            root = pathlib.Path(tmp)
+            self.make_project(root, "minimal")
+            proto1 = self.run_script(
+                root, "prototype", "--kind", "game", "--idea", "fishing game v1"
+            )
+            self.assertEqual(proto1.returncode, 0, proto1.stderr)
+            v1_dir = root / "production/ai-team" / "prototypes" / "v1"
+            self.assertTrue(v1_dir.is_dir(), "v1 prototype directory should exist")
+            pivot = self.run_script(
+                root, "prototype-verdict", "PIVOT"
+            )
+            self.assertEqual(pivot.returncode, 0, pivot.stderr)
+            proto2 = self.run_script(
+                root, "prototype", "--kind", "game", "--idea", "fishing game v2"
+            )
+            self.assertEqual(proto2.returncode, 0, proto2.stderr)
+            state = json.loads((root / "production/ai-team" / "prototype-state.json").read_text(encoding="utf-8"))
+            self.assertEqual(state["version"], 2)
+            self.assertTrue(v1_dir.is_dir(), "v1 prototype directory should exist after pivot")
+            self.assertTrue((root / "production/ai-team" / "prototypes" / "v2").is_dir())
+
+    def test_prototype_kill_stops_plan(self):
+        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-kill-") as tmp:
+            root = pathlib.Path(tmp)
+            self.make_project(root, "minimal")
+            proto = self.run_script(
+                root, "prototype", "--kind", "game", "--idea", "fishing game"
+            )
+            self.assertEqual(proto.returncode, 0, proto.stderr)
+            kill = self.run_script(root, "prototype-verdict", "KILL")
+            self.assertEqual(kill.returncode, 0, kill.stderr)
+            self.assertIn("PROTOTYPE_VERDICT — v1: KILL", kill.stdout)
+            plan = self.run_script(root, "plan", "--kind", "game", "--brief", "x")
+            self.assertEqual(plan.returncode, 1, plan.stderr)
+            self.assertIn("PROTOTYPE_REQUIRED", plan.stdout + plan.stderr)
 
 
 if __name__ == "__main__":

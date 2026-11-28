@@ -31,6 +31,11 @@ existing project on the older config files.
   style, platform and engine/stack, writes
   `production/ai-team/profile.md`/`.json`, appends them to the brief and passes
   them into every team-skill batch.
+- **AI TEAM prototype gate.** Before any team batch, `/ai-team` runs
+  `python3 $RUNNER prototype` and requires a `PROCEED` verdict after the user
+  plays the build. `PIVOT` archives the old prototype under
+  `prototypes/vN/` (never deletes) and rebuilds; `KILL` stops with
+  `NOT ASSESSED`. Old versions are preserved, not discarded.
 - **AI TEAM detects a project already in development.** `$RUNNER detect` reports
   design docs, active checkpoints, code and prototypes. On an existing project
   the skill offers improvement suggestions, refining a known area, documenting
