@@ -20,7 +20,7 @@
 > **Current state — 2026-11-28:** 91 agents (90 specialists + `president`), 81 skills
 > and 81 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **139 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> **140 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
 > browser is installed. Current release: **v1.5.0** (2026-11-28).
 
@@ -634,18 +634,32 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
    por rigor e a config não é alterada pelo skill.
 2. **Primeira pergunta — tipo de projeto**, se você não digitou `game` ou
    `software`: `Game` / `Software`.
-3. **Brief e planejamento.** O runner seleciona os setores necessários, aplica o
-   teto de três e reparte em lotes de **duas** skills:
+3. **Perfil do projeto — antes de planejar.** Cinco perguntas, no widget:
+   - **Game type / App type** — pequeno/jam, médio, ambicioso/live, protótipo
+     (ou ferramenta interna, web app, mobile app, CLI/biblioteca);
+   - **Genre / Domínio** — ação, puzzle/estratégia, narrativa/exploração,
+     simulação/sandbox;
+   - **Style / UI style** — pixel/retro, 3D estilizado, minimal/abstrato,
+     realista;
+   - **Platform** — browser, mobile, desktop, console;
+   - **Engine / Stack** — Web/sem engine ainda, Godot 4, Unity, Unreal.
+
+   As respostas são gravadas com `python3 $RUNNER profile --kind ... --type ...
+   --style ... --genre ... --platform ... --engine ...`. Se um brief ou
+   `project.yaml` já responder a um item, ele aparece como `(Recommended)`.
+4. **Brief e planejamento.** O runner junta o perfil ao brief, seleciona os
+   setores necessários, aplica o teto de três e reparte em lotes de **duas**
+   skills:
 
    ```bash
    python3 $RUNNER plan --kind <game|software> \
      [--sectors auto|<ids>|all] [--max-sectors N] [--batch-size 2] --brief <texto ou @arquivo>
    ```
 
-4. **Segunda pergunta — quais setores:** `Recommended N` / `Choose sectors` /
-   `Run all`. Depois vem a aprovação para gravar `plan.json`, `state.json` e
-   `brief.md`.
-5. **Lotes de duas skills.** Para cada lote mostrado por `python3 $RUNNER status`:
+5. **Terceira pergunta — quais setores:** `Recommended N` / `Choose sectors` /
+   `Run all`. Depois vem a aprovação para gravar `plan.json`, `state.json`,
+   `profile.md`, `brief.md` e os resultados.
+6. **Lotes de duas skills.** Para cada lote mostrado por `python3 $RUNNER status`:
    - `python3 $RUNNER batch` imprime as instruções das duas skills e marca o lote
      `IN_PROGRESS`;
    - você carrega cada skill **inline neste chat** com a tool `skill` — nunca com
@@ -653,10 +667,10 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
    - após o relatório de cada skill, peça aprovação para gravar
      `production/ai-team/results/<setor>.md`;
    - `python3 $RUNNER mark --sector <id> --status COMPLETE --result <caminho>`.
-6. **Perguntas entre lotes.** O presidente pergunta a você em **todos** os
+7. **Perguntas entre lotes.** O presidente pergunta a você em **todos** os
    rigores, independente de `automation`, e repassa a resposta ao próximo lote,
    citando setor e decisão. Nenhuma skill de time é spawnada para isso.
-7. **Relatório final.** `python3 $RUNNER report` + o passe do presidente:
+8. **Relatório final.** `python3 $RUNNER report` + o passe do presidente:
    Run, Sector results, Decisions needed, Conflicts, NOT ASSESSED, Next steps e
    Verdict. `consolidated.md` só após outro "May I write…?".
 
@@ -665,6 +679,7 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
 | Opção | Uso | Padrão |
 |---|---|---|
 | `game` / `software` | Define o tipo sem perguntar | pergunta |
+| `profile` | Grava tipo, gênero/domínio, estilo, plataforma e engine/stack | obrigatório antes do `plan` |
 | `--sectors` | `auto`, `all` ou ids separados por vírgula | `auto` |
 | `--max-sectors` | Teto de setores | `3` |
 | `--batch-size` | Skills de time por lote | `2` |
@@ -685,7 +700,8 @@ Mapa completo, palavras-chave e regras: `.opencode/config/ai-team-sectors.json`.
 production/ai-team/
 ├── plan.json            # run id, tipo, rigor, setores e lotes
 ├── state.json           # status dos lotes e de cada setor
-├── brief.md             # brief usado no run
+├── brief.md             # brief usado no run (com perfil anexado)
+├── profile.md/json      # tipo, gênero/domínio, estilo, plataforma, engine/stack
 ├── results/<setor>.md   # um por setor executado
 └── consolidated.md      # opcional, após aprovação
 ```

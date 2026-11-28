@@ -79,7 +79,8 @@ game or software files. Your only writable area is `production/ai-team/`.
 
 Read, in this order:
 
-1. `production/ai-team/plan.json` — run id, project kind, sector list.
+1. `production/ai-team/plan.json` — run id, project kind, profile (game/app
+   type, genre/domain, style, platform, engine/stack), sector list and batches.
 2. `production/ai-team/state.json` — batch status and per-sector status.
 3. `production/ai-team/results/<sector>.md` — one file per sector.
 

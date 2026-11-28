@@ -21,6 +21,13 @@ existing project on the older config files.
   `.opencode/scripts/ai-team.py`. Outside AI TEAM sector sessions, `/team-*`
   skills still run inline.
 
+**Added**
+
+- **AI TEAM project profile questions.** Before planning, `/ai-team` asks game/app
+  type, genre/domain, style, platform and engine/stack, writes
+  `production/ai-team/profile.md`/`.json`, appends them to the brief and passes
+  them into every team-skill batch.
+
 **Changed**
 
 - **AI TEAM now runs entirely in the main chat, two team skills at a time.**

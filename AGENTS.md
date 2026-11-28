@@ -52,7 +52,9 @@ or the general programmers for a Web project.
   (never as subagents), each team skill delegates specialist subagents, and the
   results are consolidated here. No sector sessions are created. The president
   asks the user between batches at every rigor and relays answers forward.
-  Empty workspaces use defaults and the packaged sector map. Map and rules:
+  It first captures a profile (type, genre/domain, style, platform, engine/stack)
+  in `production/ai-team/profile.md`. Empty workspaces use defaults and the
+  packaged sector map. Map and rules:
   `.opencode/config/ai-team-sectors.json`.
 
 See `.opencode/OPENCODE-PORT.md` for the full mapping, verification commands and

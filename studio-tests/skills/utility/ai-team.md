@@ -16,6 +16,7 @@ president in the main chat.
 - [ ] Frontmatter has `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
 - [ ] Configuration gate uses resolved defaults and never blocks on rigor; an empty workspace with no `project.yaml` is accepted
 - [ ] Names `OPENCODE_SESSION_ID` as the main chat and `production/ai-team/state.json` as its record
+- [ ] Asks game/app type, genre/domain, style, platform and engine/stack before planning, then runs `python3 $RUNNER profile --kind ...`
 - [ ] Reads `.opencode/config/ai-team-sectors.json` (or the packaged copy) as the source of truth, including keyword rules, cap and batch size
 - [ ] Defaults to `auto` selection capped at three sectors, split into batches of two, and records skipped sectors with reasons
 - [ ] Asks Recommended N / Choose sectors / Run all before writing any AI TEAM file
@@ -89,3 +90,15 @@ team skills each.
 - [ ] `selection.skipped` names the skipped sectors with reasons
 - [ ] No file is written before the sector question and write approval
 - [ ] "Run all" is named as heavier but not required
+
+### Case 7: Project profile is captured before orchestration
+**Fixture:** user types `/ai-team game`; no brief yet.
+**Expected:** Before the planner, five questions ask game type, genre, style,
+platform and engine. Answers are written with `$RUNNER profile`, `plan` appends
+them to `brief.md` and stores them in `plan.json`, and every batch instruction
+shows the profile.
+**Assertions:**
+- [ ] No sector is planned before the profile is recorded
+- [ ] `profile.md` and `profile.json` exist
+- [ ] `plan.json` contains the five answers and `brief.md` has the profile section
+- [ ] Batch output repeats the profile for the team skills

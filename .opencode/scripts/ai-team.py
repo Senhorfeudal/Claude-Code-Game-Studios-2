@@ -9,6 +9,7 @@ asks the user between batches at every rigor and relays answers forward.
 All rigor modes are supported; a missing project.yaml falls back to minimal
 defaults and the packaged sector map. Commands:
 
+    python3 .opencode/scripts/ai-team.py profile --kind game --type "..." --style "..." --genre "..." --platform "..." --engine "..."
     python3 .opencode/scripts/ai-team.py plan --kind game --brief @design/game-brief.md
     python3 .opencode/scripts/ai-team.py status
     python3 .opencode/scripts/ai-team.py batch
@@ -35,6 +36,8 @@ WORK = ROOT / "production/ai-team"
 PLAN = WORK / "plan.json"
 STATE = WORK / "state.json"
 BRIEF = WORK / "brief.md"
+PROFILE_MD = WORK / "profile.md"
+PROFILE_JSON = WORK / "profile.json"
 SECTORS = ROOT / ".opencode/config/ai-team-sectors.json"
 CONFIG_CANDIDATES = (
     SECTORS,
@@ -104,6 +107,54 @@ def resolve_brief(raw: str | None) -> str:
         if path.is_file():
             return path.read_text(encoding="utf-8")
     return "No written brief found. Work from the project files and mark assumptions UNVERIFIED."
+
+
+def load_profile() -> dict[str, str]:
+    if not PROFILE_JSON.is_file():
+        return {}
+    data = json.loads(PROFILE_JSON.read_text(encoding="utf-8"))
+    return {str(key): str(value) for key, value in data.items() if key != "collectedAt"}
+
+
+def profile_text(profile: dict[str, str]) -> str:
+    if not profile:
+        return ""
+    kind = profile.get("kind", "project")
+    if kind == "game":
+        return "\n".join([
+            f"Game type: {profile.get('type', 'UNVERIFIED')}",
+            f"Genre: {profile.get('genre', 'UNVERIFIED')}",
+            f"Style: {profile.get('style', 'UNVERIFIED')}",
+            f"Platform: {profile.get('platform', 'UNVERIFIED')}",
+            f"Engine: {profile.get('engine', 'UNVERIFIED')}",
+        ])
+    return "\n".join([
+        f"App/tool type: {profile.get('type', 'UNVERIFIED')}",
+        f"Domain: {profile.get('genre', 'UNVERIFIED')}",
+        f"UI style: {profile.get('style', 'UNVERIFIED')}",
+        f"Platform: {profile.get('platform', 'UNVERIFIED')}",
+        f"Stack: {profile.get('engine', 'UNVERIFIED')}",
+    ])
+
+
+def cmd_profile(args: argparse.Namespace) -> None:
+    profile = {
+        "kind": args.kind,
+        "type": args.type,
+        "style": args.style,
+        "genre": args.genre,
+        "platform": args.platform,
+        "engine": args.engine,
+        "collectedAt": datetime.now(timezone.utc).isoformat(),
+    }
+    WORK.mkdir(parents=True, exist_ok=True)
+    write_json(PROFILE_JSON, profile)
+    PROFILE_MD.write_text(
+        f"# AI TEAM profile — {args.kind}\n\n{profile_text(profile)}\n",
+        encoding="utf-8",
+    )
+    print(f"PROFILE {PROFILE_MD.relative_to(ROOT)}")
+    print(profile_text(profile))
 
 
 def select_sectors(
@@ -181,6 +232,13 @@ def cmd_plan(args: argparse.Namespace) -> None:
         raise SystemExit(f"unknown kind {args.kind!r}; use game or software")
     available = mapping["kinds"][args.kind]
     brief = resolve_brief(args.brief)
+    profile = load_profile()
+    if profile and profile.get("kind") != args.kind:
+        print(f"NOTE profile kind {profile.get('kind')!r} ignored for {args.kind!r}")
+        profile = {}
+    profile_block = profile_text(profile)
+    if profile_block:
+        brief = brief.rstrip() + "\n\n## AI TEAM profile\n" + profile_block + "\n"
     limit = args.max_sectors or int(mapping["selection"]["max_sectors"])
     batch_size = args.batch_size or int(mapping["selection"]["batch_size"])
     if limit < 1 or batch_size < 1:
@@ -203,6 +261,7 @@ def cmd_plan(args: argparse.Namespace) -> None:
         "projectDirectory": str(ROOT),
         "mainSessionID": os.environ.get("OPENCODE_SESSION_ID"),
         "selection": selection,
+        "profile": profile,
         "batchSize": batch_size,
         "batches": [
             {"index": index, "sectors": batch, "status": "PENDING"}
@@ -233,6 +292,10 @@ def cmd_plan(args: argparse.Namespace) -> None:
     note = setup_note()
     if note:
         print(f"NOTE {note}")
+    if profile_block:
+        print("profile:")
+        for line in profile_block.splitlines():
+            print(f"  {line}")
     for batch in plan["batches"]:
         print(f"  batch {batch['index']}: {', '.join(batch['sectors'])}")
     for sector in plan["sectors"]:
@@ -272,6 +335,7 @@ def sector_instruction(plan: dict[str, Any], sector: dict[str, Any], index: int)
         "Return decisions, conflicts and open questions to the president; do not "
         "call the question tool here.\n"
         f"Sector focus: {sector['focus']}\n"
+        "Project profile:\n" + (profile_text(plan.get("profile", {})) or "UNVERIFIED") + "\n"
         "After the skill's report, ask for approval before writing "
         f"`production/ai-team/results/{sector['id']}.md`, then call "
         f"`python3 $RUNNER mark --sector {sector['id']} --status COMPLETE`.\n"
@@ -334,6 +398,8 @@ def cmd_report(_: argparse.Namespace) -> None:
         f"Kind: {plan['kind']} · Rigor: {plan['rigor']} · Mode: {plan['mode']} · "
         f"Main session: `{state.get('mainSessionID') or 'UNKNOWN'}`",
         "",
+        profile_text(plan.get("profile", {})) or "Profile: UNVERIFIED",
+        "",
         f"Batches: {len(plan['batches'])} · Batch size: {plan['batchSize']} · "
         f"Sectors: {len(plan['sectors'])}",
         "",
@@ -368,6 +434,15 @@ def main() -> None:
     plan.add_argument("--max-sectors", type=int, help="cap; default from sector config")
     plan.add_argument("--batch-size", type=int, help="team skills per batch; default 2")
     plan.set_defaults(func=cmd_plan)
+
+    profile = sub.add_parser("profile")
+    profile.add_argument("--kind", choices=("game", "software"), required=True)
+    profile.add_argument("--type", required=True, help="game type or app/tool type")
+    profile.add_argument("--style", required=True, help="visual or UI style")
+    profile.add_argument("--genre", required=True, help="game genre or app domain")
+    profile.add_argument("--platform", required=True)
+    profile.add_argument("--engine", required=True, help="engine or stack")
+    profile.set_defaults(func=cmd_profile)
 
     for name in ("batch", "run"):
         cmd = sub.add_parser(name)

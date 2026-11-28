@@ -44,7 +44,41 @@ dismissed question is not an answer. If an existing `design/game-brief.md` or
 `design/software-brief.md` makes the choice clear, name that evidence and still
 offer the question so the user can override it.
 
-## 2. Brief, sectors and batches
+## 2. Project profile — before planning
+
+Before reading the brief or planning sectors, capture the project profile. When
+the client supports several questions in one widget call, ask all five together;
+otherwise ask them one at a time. Each question follows the question-delivery
+protocol: no reasoning before the call, options in the tool input, a free-text
+answer allowed, then wait for the answer.
+
+For a **game**, ask:
+
+1. **What kind of game?** (`Game type`) — Small / jam game · Mid-size game ·
+   Ambitious / live game · Prototype only.
+2. **Which genre?** (`Genre`) — Action / combat · Puzzle / strategy · Narrative /
+   exploration · Simulation / sandbox.
+3. **Which visual style?** (`Style`) — Pixel / retro · Stylized 3D · Minimal /
+   abstract · Realistic.
+4. **Primary platform?** (`Platform`) — Browser · Mobile · Desktop · Console.
+5. **Which engine?** (`Engine`) — Web / none yet · Godot 4 · Unity · Unreal.
+
+For **software**, use the same five slots: app/tool type, UI style, domain,
+platform and stack. If a written brief or `project.yaml` already answers a slot,
+put that answer first with `(Recommended)`; still ask so the user can override.
+
+Record the exact answers before planning:
+
+```bash
+python3 $RUNNER profile --kind <game|software> \\
+  --type "<answer 1>" --style "<answer 3>" --genre "<answer 2>" \\
+  --platform "<answer 4>" --engine "<answer 5>"
+```
+
+The runner writes `production/ai-team/profile.md` and `profile.json`; `plan`
+appends the profile to the brief and passes it into every team-skill batch.
+
+## 3. Brief, sectors and batches
 
 Read `.opencode/config/ai-team-sectors.json` when it exists; if it does not, use
 the packaged copy in the installed studio. It is the source of truth for sector
@@ -87,7 +121,7 @@ approval. Then ask:
 
 Wait for explicit yes. Everything from here happens **in this main chat**.
 
-## 3. Orchestrate two team skills at a time
+## 4. Orchestrate two team skills at a time
 
 Do **not** create sector sessions and do **not** pass a `/team-*` id to
 `subagent`. The team skills are orchestrators themselves: they run inline here
@@ -113,7 +147,7 @@ For each batch shown by `python3 $RUNNER status`:
 Never claim a sector completed unless its result file exists. If a tool is
 unavailable, report `NOT ASSESSED` with the exact command; never fake results.
 
-## 4. President consolidation
+## 5. President consolidation
 
 After the last batch, run:
 
@@ -139,7 +173,7 @@ subagent for the team skill itself.
 Write `production/ai-team/consolidated.md` only after "May I write this to
 `production/ai-team/consolidated.md`?" is answered yes.
 
-## 5. Verdict
+## 6. Verdict
 
 End with `Verdict: COMPLETE` only when every planned sector has a result and no
 decision is open. Use `CONCERNS` when results exist but need user decisions, and

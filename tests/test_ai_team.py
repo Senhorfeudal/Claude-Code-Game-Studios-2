@@ -23,7 +23,7 @@ TEAM_SKILLS = sorted((ROOT / ".claude/skills").glob("team-*/SKILL.md"))
 class AiTeamStructureTests(unittest.TestCase):
     def test_script_runs_inline_without_sector_sessions(self):
         text = SCRIPT.read_text(encoding="utf-8")
-        for token in ("def cmd_plan", "def cmd_batch", "def cmd_mark", "def cmd_status", "def cmd_report"):
+        for token in ("def cmd_plan", "def cmd_profile", "def cmd_batch", "def cmd_mark", "def cmd_status", "def cmd_report"):
             self.assertIn(token, text)
         self.assertNotIn("/api/session", text)
         self.assertNotIn("urllib.request", text)
@@ -41,6 +41,13 @@ class AiTeamStructureTests(unittest.TestCase):
         for token in (
             "Everything from here happens **in this main chat**",
             "batches of **two**",
+            "Project profile — before planning",
+            "What kind of game?",
+            "Which genre?",
+            "Which visual style?",
+            "Primary platform?",
+            "Which engine?",
+            "python3 $RUNNER profile --kind",
             "pass a `/team-*` id to",
             "python3 $RUNNER batch",
             "python3 $RUNNER mark --sector",
@@ -111,6 +118,28 @@ class AiTeamPlanTests(unittest.TestCase):
             text=True,
             timeout=30,
         )
+
+    def test_profile_is_recorded_and_appended_to_the_brief(self):
+        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:
+            root = pathlib.Path(tmp)
+            self.make_project(root, "minimal")
+            prof = self.run_script(
+                root, "profile", "--kind", "game",
+                "--type", "Small / jam game", "--style", "Pixel / retro",
+                "--genre", "Puzzle / strategy", "--platform", "Browser",
+                "--engine", "Web / none yet",
+            )
+            self.assertEqual(prof.returncode, 0, prof.stderr)
+            plan = self.run_script(
+                root, "plan", "--kind", "game", "--brief", "Test brief"
+            )
+            self.assertEqual(plan.returncode, 0, plan.stderr)
+            data = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["profile"]["genre"], "Puzzle / strategy")
+            self.assertEqual(data["profile"]["platform"], "Browser")
+            brief = (root / "production/ai-team/brief.md").read_text(encoding="utf-8")
+            self.assertIn("## AI TEAM profile", brief)
+            self.assertIn("Genre: Puzzle / strategy", brief)
 
     def test_plan_builds_batches_of_two(self):
         with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:
