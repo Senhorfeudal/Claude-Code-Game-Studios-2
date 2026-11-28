@@ -49,14 +49,19 @@ trabalho para fallback em `kilo-free`.
 
 ### AI TEAM (`modes.rigor=full`)
 
-O skill `/ai-team` cria uma sessão OpenCode real por setor e guarda o id da
-sessão principal (`OPENCODE_SESSION_ID`) em `production/ai-team/state.json`.
-Cada sessão carrega uma skill `/team-*` (jogo) ou uma skill de software com seu
-lead agent; nesse modo específico a skill delega cada passe de especialista a
-subagents e devolve decisões e conflitos ao `president`. Fora de uma sessão de
-setor, as skills `/team-*` continuam rigorosamente inline. Os resultados são
-escritos em `production/ai-team/results/` e consolidados pelo `president` no chat
-principal. Mapa de setores: `.opencode/config/ai-team-sectors.json`; runner:
+O skill `/ai-team` cria sessões OpenCode reais apenas para os setores
+necessários e guarda o id da sessão principal (`OPENCODE_SESSION_ID`) em
+`production/ai-team/state.json`. O modo `auto` escolhe o setor sempre
+necessário, o setor central padrão e os setores cujas palavras-chave aparecem no
+brief, com limite de **três** sessões; negociações como "sem combate" são
+respeitadas e os setores ignorados são registrados com motivo. Os setores rodam
+sequencialmente com pausa curta entre eles. Cada sessão carrega uma skill
+`/team-*` (jogo) ou de software com seu lead agent; nesse modo a skill delega
+cada passe de especialista a subagents e devolve decisões e conflitos ao
+`president`, que nunca abre um setor fora de `plan.sectors`. Fora de uma sessão
+de setor, as skills `/team-*` continuam rigorosamente inline. Os resultados são
+escritos em `production/ai-team/results/` e consolidados no chat principal.
+Mapa e regras: `.opencode/config/ai-team-sectors.json`; runner:
 `.opencode/scripts/ai-team.py`.
 
 ## 3. Traduções de runtime
@@ -102,7 +107,7 @@ principal. Mapa de setores: `.opencode/config/ai-team-sectors.json`; runner:
 | Plugins carregados | `/api/plugin` | `ccgs-bridge`, `question-watchdog` e `keyless-no-tools` `active` |
 | Ativação de skill em sessão | `/api/experimental/session/{id}/skill` | HTTP `204`, incluindo aliases ocultos (`changelog`, `story-done`) |
 | Linter estático das skills | `bash .claude/scripts/skill-lint.sh all --root .` | 80 skills × 7 checks processados, sem falha dura |
-| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **135 testes OK, 2 skipped** |
+| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **138 testes OK, 2 skipped** |
 | Sintaxe dos hooks | `find .claude -name '*.sh' -print0 \| xargs -0 -n 1 bash -n` | OK |
 | Smoke dos validators | payloads de exemplo para `validate-commit.sh` e `validate-write.sh` | exit `0` |
 | Verificação de agents | `bash .claude/scripts/agent-check.sh .` | concluído sem erro |

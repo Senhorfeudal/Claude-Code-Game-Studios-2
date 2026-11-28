@@ -2,6 +2,37 @@
   "version": 1,
   "requires_rigor": "full",
   "note": "Sector chats are real OpenCode sessions. Each session loads team_skill with the lead_agent and delegates its specialist passes to subagents. The president consolidates the written results in the main chat.",
+  "selection": {
+    "mode": "auto",
+    "max_sectors": 3,
+    "pause_seconds": 2,
+    "game": {
+      "always": ["qa"],
+      "default_core": ["ui"],
+      "keywords": {
+        "combat": ["combat", "fight", "enemy", "weapon", "boss", "damage", "difficulty"],
+        "narrative": ["story", "narrative", "character", "dialogue", "lore", "world"],
+        "ui": ["ui", "hud", "menu", "interface", "screen", "accessibility"],
+        "audio": ["audio", "sound", "music", "sfx", "voice"],
+        "level": ["level", "map", "area", "environment", "explore", "dungeon"],
+        "live-ops": ["live", "season", "event", "retention", "daily", "update"],
+        "qa": ["test", "qa", "bug", "regression", "smoke", "quality"],
+        "polish": ["performance", "fps", "memory", "polish", "optimization", "lag"],
+        "release": ["release", "store", "ship", "launch", "certification", "itch"]
+      }
+    },
+    "software": {
+      "always": ["quality"],
+      "default_core": ["architecture"],
+      "keywords": {
+        "architecture": ["architecture", "module", "adr", "design", "boundary"],
+        "stories": ["story", "stories", "epic", "backlog", "sprint"],
+        "implementation": ["implement", "code", "feature", "api", "bug fix"],
+        "quality": ["test", "qa", "bug", "regression", "quality"],
+        "release": ["release", "deploy", "store", "ship", "launch", "version"]
+      }
+    }
+  },
   "kinds": {
     "game": {
       "combat": {

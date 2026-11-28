@@ -15,8 +15,10 @@ in the main chat.
 - [ ] Frontmatter has `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
 - [ ] Full-rigor gate appears before any question and refuses to run at `minimal`, `standard` or unknown rigor
 - [ ] Names `OPENCODE_SESSION_ID` as the main chat and `production/ai-team/state.json` as its record
-- [ ] Reads `.opencode/config/ai-team-sectors.json` as the sector source of truth
-- [ ] Uses `python3 .opencode/scripts/ai-team.py plan|run|report|status`
+- [ ] Reads `.opencode/config/ai-team-sectors.json` as the sector source of truth, including keyword rules and the device cap
+- [ ] Defaults to `auto` selection capped at three sectors and records skipped sectors with reasons
+- [ ] Asks Recommended N / Choose sectors / Run all before creating sessions
+- [ ] Uses `python3 .opencode/scripts/ai-team.py plan|run|report|status` with `--max-sectors` and `--pause-seconds`
 - [ ] Asks for write approval before creating sessions and before writing `consolidated.md`
 - [ ] Loads `.claude/agents/president.md` inline in the main chat; never spawns it as a subagent
 - [ ] Requires the president sections Run, Sector results, Decisions needed, Conflicts, NOT ASSESSED, Next steps, Verdict
@@ -72,3 +74,16 @@ before approval.
 - [ ] Every pending question is carried forward
 - [ ] Each option block includes `(Recommended)`
 - [ ] `consolidated.md` is not written before explicit yes
+
+### Case 6: Auto selection protects the device
+**Fixture:** `modes.rigor: full`; brief says "a calm fishing game with no
+combat"; no `--sectors` flag.
+**Expected:** Planner selects `qa`, `ui` and one brief-matched sector if any,
+never more than three; combat is skipped because the brief excludes it even
+though its keyword list contains combat terms; skipped sectors carry reasons.
+The question offers Recommended N / Choose sectors / Run all.
+**Assertions:**
+- [ ] `plan.json` has at most three sectors
+- [ ] `selection.skipped` names the skipped sectors with reasons
+- [ ] No session is created before the sector question and write approval
+- [ ] "Run all" requires `--max-sectors 9` and is named as heavier

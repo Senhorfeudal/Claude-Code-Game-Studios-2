@@ -16,6 +16,7 @@ release decisions; no writes outside `production/ai-team/`.
 - [ ] Returns every pending question to the orchestrator with 2-4 options and a recommendation; never calls the question tool or asks in its own window
 - [ ] Canonical `## Error-Prevention Rules (non-negotiable)` clause is present
 - [ ] Names `plan.json`, `state.json` and `results/<sector>.md` as its inputs
+- [ ] Orchestrates only `plan.sectors`; treats `selection.skipped` as out of scope, never as pending work
 - [ ] Output contract includes Run, Sector results, Decisions needed, Conflicts, NOT ASSESSED, Next steps and Verdict
 - [ ] Does not grant authority to overrule specialists or write game/software files
 
@@ -69,3 +70,14 @@ shared parent; no fake consensus is stated.
 - [ ] Exact path is named
 - [ ] Draft is shown before the write
 - [ ] No write occurs before approval
+
+### Case 6: Skipped sectors stay out of scope
+**Scenario:** `plan.json` lists `ui` and `qa`; `selection.skipped` lists combat,
+audio and release with reasons. All planned results exist.
+**Expected:** President reports only the two planned sectors, names the skipped
+ones as out of scope, and never asks the main chat to open more sessions.
+**Assertions:**
+- [ ] Only sectors present in `plan.sectors` appear in Sector results
+- [ ] Skipped sectors appear with their reason, not as NOT ASSESSED failures
+- [ ] Verdict can be COMPLETE despite skipped sectors
+- [ ] No request for additional sector sessions

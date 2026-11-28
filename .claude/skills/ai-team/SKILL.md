@@ -42,43 +42,57 @@ offer the question so the user can override it.
 ## 2. Brief and sector list
 
 Read `.opencode/config/ai-team-sectors.json`. It is the source of truth for
-sector ids, each sector's lead skill and lead agent. Use existing
-`design/game-brief.md` / `design/software-brief.md` as the brief when present;
-otherwise use the user's `--brief` text or ask for a one-line brief. Never invent
-goals the brief does not contain.
+sector ids, lead skills, lead agents, keyword rules and the device cap. Use
+existing `design/game-brief.md` / `design/software-brief.md` as the brief when
+present; otherwise use the user's `--brief` text or ask for a one-line brief.
+Never invent goals the brief does not contain.
 
-Run the planner (no API calls, no sessions yet):
+Run the planner (no API calls, no sessions yet). The default is `auto`: it
+selects the always-required sector, the default core sector and sectors whose
+keywords appear in the brief, then caps the list at **three** sessions. Skipped
+sectors are recorded with a reason and are not run.
 
 ```bash
 python3 .opencode/scripts/ai-team.py plan --kind <game|software> \
-  [--sectors <comma-separated ids>] --brief <text or @path>
+  [--sectors auto|<ids>|all] [--max-sectors N] --brief <text or @path>
 ```
 
-Show the printed sector → skill → lead agent table and the brief path. Then ask
-for write approval before sessions are created:
+Show the printed sector → skill → lead agent table, the selection reason for
+each, and the skipped-sector list. Then ask with the question tool:
+
+> Which sector chats should run?
+> 1. **Recommended N** — the sectors above (least load on this device).
+> 2. **Choose sectors** — name the ids to include, still capped at N.
+> 3. **Run all** — every sector; needs `--max-sectors 9` and uses more memory.
+
+The question is the last thing in the reply; wait for the answer. If the user
+picks a different set, re-run `plan` with `--sectors <ids>` before the write
+approval. Then ask:
 
 > "May I create these sector sessions and run them? This writes
 > `production/ai-team/plan.json`, `state.json`, `brief.md` and one result file
-> per sector."
+> per selected sector."
 
-Wait for explicit yes. Each sector will be created with its lead agent, loaded
-with the named skill, and told to delegate its specialist passes to subagents
-instead of performing them inline. Sector sessions do not ask questions: they
-return decisions, conflicts and open questions to the president.
+Wait for explicit yes. Each selected sector is created with its lead agent,
+loaded with the named skill, and told to delegate its specialist passes to
+subagents. Sector sessions do not ask questions: they return decisions,
+conflicts and open questions to the president. Skipped sectors stay out of the
+president's report as out-of-scope, not as failures.
 
 ## 3. Run the sector chats
 
 On approval, run:
 
 ```bash
-python3 .opencode/scripts/ai-team.py run
+python3 .opencode/scripts/ai-team.py run [--pause-seconds 2]
 ```
 
-The script creates each session through `/api/session`, runs the sector skill
-with `/api/session/{id}/command`, waits for the session to go idle, and writes
-`production/ai-team/results/<sector>.md`. It runs sectors sequentially to keep
-memory low on mobile. A failed sector is recorded as `FAIL`; it does not stop
-the others. `python3 .opencode/scripts/ai-team.py status` shows the live table.
+The script creates only the planned sessions through `/api/session`, runs each
+sector skill with `/api/session/{id}/command`, waits for the session to go idle,
+and writes `production/ai-team/results/<sector>.md`. Sectors run sequentially
+with a short pause between them to keep memory low on mobile. A failed sector is
+recorded as `FAIL`; it does not stop the others.
+`python3 .opencode/scripts/ai-team.py status` shows the live table.
 
 Do not claim a sector completed unless its result file exists. If the API is
 unavailable, report `NOT ASSESSED` with the exact command; do not fake results.

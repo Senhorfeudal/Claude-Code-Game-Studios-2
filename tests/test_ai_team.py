@@ -27,6 +27,8 @@ class AiTeamStructureTests(unittest.TestCase):
             self.assertIn(token, text)
         for token in ("/api/session", "/command", "/wait", "/message", "OPENCODE_SESSION_ID"):
             self.assertIn(token, text)
+        for token in ("select_sectors", "max_sectors", "pause_seconds", "skipped"):
+            self.assertIn(token, text)
         self.assertIn('modes.rigor=full', text)
 
     def test_skill_is_full_rigor_and_president_led(self):
@@ -65,10 +67,13 @@ class AiTeamStructureTests(unittest.TestCase):
     def test_sector_config_has_both_kinds(self):
         config = json.loads(SECTORS.read_text(encoding="utf-8"))
         self.assertEqual(config["requires_rigor"], "full")
+        self.assertEqual(config["selection"]["max_sectors"], 3)
         self.assertIn("game", config["kinds"])
         self.assertIn("software", config["kinds"])
         self.assertEqual(len(config["kinds"]["game"]), 9)
         self.assertEqual(len(config["kinds"]["software"]), 5)
+        self.assertIn("qa", config["selection"]["game"]["always"])
+        self.assertIn("quality", config["selection"]["software"]["always"])
 
 
 class AiTeamPlanTests(unittest.TestCase):
@@ -116,6 +121,54 @@ class AiTeamPlanTests(unittest.TestCase):
             result = self.run_script(root, "plan", "--kind", "software", "--brief", "x")
             self.assertEqual(result.returncode, 1)
             self.assertIn("modes.rigor=full", result.stderr)
+
+    def test_auto_selection_skips_negated_and_unneeded_sectors(self):
+        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:
+            root = pathlib.Path(tmp)
+            self.make_project(root, "full")
+            result = self.run_script(
+                root, "plan", "--kind", "game",
+                "--brief", "A calm fishing game with no combat and a simple interface",
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
+            selection = plan["selection"]
+            self.assertEqual(selection["mode"], "auto")
+            self.assertLessEqual(len(plan["sectors"]), 3)
+            selected = {s["id"] for s in plan["sectors"]}
+            self.assertIn("qa", selected)
+            self.assertIn("ui", selected)
+            self.assertNotIn("combat", selected)
+            skipped = {s["id"]: s["reason"] for s in selection["skipped"]}
+            self.assertIn("combat", skipped)
+            self.assertIn("not selected", skipped["combat"])
+
+    def test_auto_selection_respects_device_cap(self):
+        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:
+            root = pathlib.Path(tmp)
+            self.make_project(root, "full")
+            result = self.run_script(
+                root, "plan", "--kind", "game",
+                "--brief", "combat story audio level performance release and tests",
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(plan["sectors"]), 3)
+            reasons = " ".join(s["reason"] for s in plan["selection"]["skipped"])
+            self.assertIn("device cap", reasons)
+
+    def test_explicit_all_can_override_the_cap(self):
+        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:
+            root = pathlib.Path(tmp)
+            self.make_project(root, "full")
+            result = self.run_script(
+                root, "plan", "--kind", "software", "--sectors", "all",
+                "--max-sectors", "9", "--brief", "anything",
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(plan["sectors"]), 5)
+            self.assertEqual(plan["selection"]["mode"], "explicit")
 
 
 if __name__ == "__main__":

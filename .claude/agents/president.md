@@ -75,7 +75,9 @@ Read, in this order:
 3. `production/ai-team/results/<sector>.md` — one file per sector.
 
 A missing result is `NOT ASSESSED`, never a pass. A sector marked `FAIL` is a
-blocker, not a footnote.
+blocker, not a footnote. A sector in `selection.skipped` is **out of scope for
+this run**, not a failure: never ask for it to be opened and never add a sector
+that is not in `plan.sectors`. The cap exists to protect the device.
 
 ## Output contract
 
@@ -95,6 +97,8 @@ Return exactly these sections, in this order:
 
 ## Rules
 
+- Orchestrate only the sectors in `plan.sectors`. Skipped sectors are out of
+  scope, not pending work; do not request more sessions to "be complete".
 - Cite each finding with its `production/ai-team/results/<sector>.md` path.
 - Never claim a sector ran a test or write it did not report. Echo its evidence.
 - If a result contains a pending question, carry it forward verbatim in section 3.

@@ -8,7 +8,8 @@ specialist passes to subagents. Results are written to production/ai-team/
 results/ and read back into the main chat by the /ai-team skill.
 
 Set CCGS_PROJECT_DIR to operate on another checkout. Only modes.rigor=full is
-supported. Commands:
+supported. By default the planner selects only the sectors the brief needs,
+capped at three sessions; use --sectors all --max-sectors 9 to override.
 
     python3 .opencode/scripts/ai-team.py plan --kind game --brief @design/game-brief.md
     python3 .opencode/scripts/ai-team.py run
@@ -22,7 +23,9 @@ import argparse
 import base64
 import json
 import os
+import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -102,16 +105,82 @@ def resolve_brief(raw: str | None) -> str:
     return "No written brief found. Work from the project files and mark assumptions UNVERIFIED."
 
 
+def select_sectors(
+    mapping: dict[str, Any], kind: str, brief: str, requested: str | None, limit: int
+) -> tuple[list[str], dict[str, Any]]:
+    """Choose only the sectors the project needs; never default to all sectors."""
+    rules = mapping["selection"]
+    available = mapping["kinds"][kind]
+    reasons: dict[str, str] = {}
+    explicit = requested and requested != "auto"
+    if explicit:
+        wanted = [s.strip() for s in requested.split(",") if s.strip()]
+        if requested == "all":
+            wanted = list(available)
+        unknown = [s for s in wanted if s not in available]
+        if unknown:
+            raise SystemExit(f"unknown sectors: {unknown}; available: {list(available)}")
+        for sector in wanted:
+            reasons[sector] = "explicit"
+        mode = "explicit"
+    else:
+        wanted = []
+        for sector in rules[kind]["always"]:
+            if sector in available and sector not in wanted:
+                wanted.append(sector)
+                reasons[sector] = "always required"
+        for sector in rules[kind]["default_core"]:
+            if sector in available and sector not in wanted:
+                wanted.append(sector)
+                reasons[sector] = "default core"
+        lowered = brief.lower()
+        for sector, words in rules[kind]["keywords"].items():
+            if sector in wanted:
+                continue
+            matched = []
+            for word in words:
+                if re.search(rf"\b(?:no|not|without)\s+{re.escape(word)}\b", lowered):
+                    continue
+                if word in lowered:
+                    matched.append(word)
+            if matched:
+                reasons[sector] = f"brief keyword: {matched[0]}"
+                if len(wanted) < limit:
+                    wanted.append(sector)
+                else:
+                    reasons[sector] = "brief keyword, skipped by device cap"
+        mode = "auto"
+
+    if len(wanted) > limit:
+        for sector in wanted[limit:]:
+            reasons[sector] = "skipped by device cap"
+        wanted = wanted[:limit]
+
+    skipped = [
+        {"id": sector, "reason": reasons.get(sector, "not selected")}
+        for sector in available
+        if sector not in wanted
+    ]
+    selection = {
+        "mode": mode,
+        "maxSectors": limit,
+        "selectedReasons": {sector: reasons.get(sector, "selected") for sector in wanted},
+        "skipped": skipped,
+    }
+    return wanted, selection
+
+
 def cmd_plan(args: argparse.Namespace) -> None:
     require_full()
     mapping = sector_map()
     if args.kind not in mapping["kinds"]:
         raise SystemExit(f"unknown kind {args.kind!r}; use game or software")
     available = mapping["kinds"][args.kind]
-    wanted = [s.strip() for s in args.sectors.split(",")] if args.sectors else list(available)
-    unknown = [s for s in wanted if s not in available]
-    if unknown:
-        raise SystemExit(f"unknown sectors: {unknown}; available: {list(available)}")
+    brief = resolve_brief(args.brief)
+    limit = args.max_sectors or int(mapping["selection"]["max_sectors"])
+    if limit < 1:
+        raise SystemExit("--max-sectors must be at least 1")
+    wanted, selection = select_sectors(mapping, args.kind, brief, args.sectors, limit)
     for sector in wanted:
         skill = available[sector]["team_skill"]
         agent = available[sector]["lead_agent"]
@@ -119,13 +188,13 @@ def cmd_plan(args: argparse.Namespace) -> None:
             raise SystemExit(f"sector {sector}: missing command {skill}")
         if not (ROOT / ".opencode/agents" / f"{agent}.md").is_file():
             raise SystemExit(f"sector {sector}: missing agent {agent}")
-    brief = resolve_brief(args.brief)
     plan = {
         "runID": datetime.now(timezone.utc).strftime("ai-team-%Y%m%dT%H%M%SZ"),
         "kind": args.kind,
         "rigor": rigor(),
         "projectDirectory": str(ROOT),
         "mainSessionID": os.environ.get("OPENCODE_SESSION_ID"),
+        "selection": selection,
         "sectors": [{"id": s, **available[s]} for s in wanted],
         "createdAt": datetime.now(timezone.utc).isoformat(),
     }
@@ -137,9 +206,20 @@ def cmd_plan(args: argparse.Namespace) -> None:
         "mainSessionID": plan["mainSessionID"],
         "sessions": {},
     })
-    print(f"PLAN {plan['runID']} — {args.kind}, {len(wanted)} sectors")
+    print(
+        f"PLAN {plan['runID']} — {args.kind}, {len(wanted)} sectors "
+        f"(mode {selection['mode']}, cap {limit})"
+    )
     for sector in plan["sectors"]:
-        print(f"  {sector['id']}: /{sector['team_skill']} (lead {sector['lead_agent']})")
+        reason = selection["selectedReasons"][sector["id"]]
+        print(
+            f"  {sector['id']}: /{sector['team_skill']} "
+            f"(lead {sector['lead_agent']}, {reason})"
+        )
+    if selection["skipped"]:
+        print("skipped:")
+        for item in selection["skipped"]:
+            print(f"  {item['id']}: {item['reason']}")
     print(f"brief: {BRIEF.relative_to(ROOT)}")
 
 
@@ -185,8 +265,14 @@ def cmd_run(args: argparse.Namespace) -> None:
     plan = read_json(PLAN)
     state = read_json(STATE)
     brief = BRIEF.read_text(encoding="utf-8") if BRIEF.is_file() else resolve_brief(None)
+    pause = args.pause_seconds
+    if pause is None:
+        pause = float(sector_map()["selection"]["pause_seconds"])
     failures: list[str] = []
-    for sector in plan["sectors"]:
+    print(f"RUN {plan['runID']} — {len(plan['sectors'])} sectors, pause {pause}s")
+    for index, sector in enumerate(plan["sectors"]):
+        if index and pause > 0 and not args.dry_run:
+            time.sleep(pause)
         sid = sector["id"]
         entry = state["sessions"].get(sid, {})
         session_id = entry.get("sessionID")
@@ -250,6 +336,10 @@ def cmd_report(_: argparse.Namespace) -> None:
         f"Kind: {plan['kind']} · Rigor: {plan['rigor']} · Main session: "
         f"`{state.get('mainSessionID') or 'UNKNOWN'}`",
         "",
+        f"Sectors run: {len(plan['sectors'])} · Mode: "
+        f"{plan.get('selection', {}).get('mode', 'explicit')} · Cap: "
+        f"{plan.get('selection', {}).get('maxSectors', 'n/a')}",
+        "",
         "| Sector | Team skill | Status | Result |",
         "|---|---|---|---|",
     ]
@@ -260,6 +350,11 @@ def cmd_report(_: argparse.Namespace) -> None:
             f"| {sid} | /{sector['team_skill']} | {entry.get('status', 'NOT ASSESSED')} "
             f"| `{entry.get('result', 'NOT ASSESSED')}` |"
         )
+    skipped = plan.get("selection", {}).get("skipped", [])
+    if skipped:
+        lines.extend(["", "Skipped sectors (not orchestrated):", ""])
+        for item in skipped:
+            lines.append(f"- `{item['id']}` — {item['reason']}")
     lines.extend(["", "Read each result file before answering questions or approving writes.", ""])
     print("\n".join(lines))
 
@@ -279,11 +374,25 @@ def main() -> None:
     plan = sub.add_parser("plan")
     plan.add_argument("--kind", choices=("game", "software"), required=True)
     plan.add_argument("--brief", help="brief text or @path; defaults to existing design brief")
-    plan.add_argument("--sectors", help="comma-separated sector ids; default: all for the kind")
+    plan.add_argument(
+        "--sectors",
+        default="auto",
+        help="auto (default), 'all', or comma-separated sector ids",
+    )
+    plan.add_argument(
+        "--max-sectors",
+        type=int,
+        help="device cap; default from ai-team-sectors.json (3)",
+    )
     plan.set_defaults(func=cmd_plan)
 
     run = sub.add_parser("run")
     run.add_argument("--dry-run", action="store_true")
+    run.add_argument(
+        "--pause-seconds",
+        type=float,
+        help="pause between sectors; default from ai-team-sectors.json (2)",
+    )
     run.set_defaults(func=cmd_run)
 
     for name, func in (("report", cmd_report), ("status", cmd_status)):

@@ -20,7 +20,7 @@
 > **Current state — 2026-11-28:** 91 agents (90 specialists + `president`), 81 skills
 > and 81 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **135 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> **138 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
 > browser is installed. Current release: **v1.5.0** (2026-11-28).
 
@@ -596,7 +596,10 @@ auto mode.
 
 At `modes.rigor=full`, `/ai-team` turns the studio into a set of real sector
 chats. The first session opened in the project is the main chat; its id is stored
-in `production/ai-team/state.json`. Each sector gets its own OpenCode session:
+in `production/ai-team/state.json`. The available sector map is below, but a
+default run opens **at most three** sessions: the planner selects what the brief
+actually needs, records skipped sectors with reasons, and runs them sequentially
+with a short pause so the device is not overloaded.
 
 - **Game** — nine chats led by `/team-combat`, `/team-narrative`, `/team-ui`,
   `/team-audio`, `/team-level`, `/team-live-ops`, `/team-qa`, `/team-polish` and

@@ -52,10 +52,12 @@ python3 .opencode/scripts/generate-opencode-layer.py
   branch loads `references/software-concept.md`, writes `design/software-brief.md`
   and selects one of the 38 `sw-*` roles from `docs/software-agents.md`; it never
   loads game director gates. Those roles are ported like any other agent.
-- **AI TEAM.** At `modes.rigor=full`, `/ai-team` uses `/api/session` to open one
-  session per sector, loads its team skill with a lead agent, delegates
-  specialist passes to subagents in those sessions, and consolidates the written
-  results through `president` in the main chat. Sector map:
+- **AI TEAM.** At `modes.rigor=full`, `/ai-team` uses `/api/session` to open only
+  the sectors the project needs (default cap: 3, sequential with a short pause),
+  loads each team skill with a lead agent, delegates specialist passes to
+  subagents in those sessions, and consolidates the written results through
+  `president` in the main chat. Skipped sectors are recorded with reasons and
+  the president never opens them. Sector map and selection rules:
   `.opencode/config/ai-team-sectors.json`; runner: `.opencode/scripts/ai-team.py`.
   Outside a sector session, `/team-*` skills still run inline.
 - **Agents.** All 91 (90 specialists + `president`) are subagents with permissions derived from their original

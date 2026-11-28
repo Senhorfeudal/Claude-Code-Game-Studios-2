@@ -47,10 +47,11 @@ or the general programmers for a Web project.
   After editing agents, skills, commands or plugins, regenerate with
   `python3 .opencode/scripts/generate-opencode-layer.py` and mirror it with
   `python3 .opencode/scripts/sync-system-layer.py`.
-- At `modes.rigor=full`, `/ai-team` creates real sector chats, lets team skills
-  delegate specialist subagents, and consolidates their results through the
-  `president` agent into this main chat. Sector map:
-  `.opencode/config/ai-team-sectors.json`.
+- At `modes.rigor=full`, `/ai-team` creates only the real sector chats the
+  project needs (default cap: 3, sequential with a short pause), lets team
+  skills delegate specialist subagents, and consolidates their results through
+  the `president` agent into this main chat. Skipped sectors stay out of scope.
+  Sector map and selection rules: `.opencode/config/ai-team-sectors.json`.
 
 See `.opencode/OPENCODE-PORT.md` for the full mapping, verification commands and
 known gaps.

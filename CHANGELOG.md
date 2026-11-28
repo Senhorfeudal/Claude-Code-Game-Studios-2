@@ -21,6 +21,15 @@ existing project on the older config files.
   `.opencode/scripts/ai-team.py`. Outside AI TEAM sector sessions, `/team-*`
   skills still run inline.
 
+**Changed**
+
+- **AI TEAM now orchestrates only the sectors the project needs.** The planner
+  defaults to `auto`: always-required + default-core + brief keyword matches,
+  capped at **three** sessions. Negated keywords ("no combat") are skipped,
+  skipped sectors are recorded with reasons, sectors run sequentially with a
+  two-second pause, and the president never opens a sector outside `plan.sectors`.
+  Use `--sectors all --max-sectors 9` only when the device can take the load.
+
 **Fixed**
 
 - **`/brainstorm` now detects a project already in progress.** It reads
