@@ -42,6 +42,19 @@ after it runs `project.yaml` holds the real values.
 
 @.claude/docs/coordination-rules.md
 
+## Language Matching
+
+Detect the user's language from their current message before replying, and use
+that same language for every prose reply, status update, question, question
+option, option description, report and write-approval ask. Keep code, commands,
+file paths, agent/skill ids, engine/API names and verdict keywords (`PROCEED`,
+`PIVOT`, `KILL`, `COMPLETE`, `NOT ASSESSED`) unchanged; translate only the
+surrounding prose. Mixed-language messages follow the language used for requests
+and decisions; with no signal, use Portuguese (the template default). Keep the
+language for the run and switch when the user switches. This applies to every
+agent and skill, including subagents that return pending questions to the
+orchestrator. It adds to the question-delivery rule below; it never weakens it.
+
 ## Collaboration Protocol
 
 **User-driven collaboration, not autonomous execution.**

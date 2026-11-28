@@ -79,6 +79,17 @@ TOOL_MAPPING = """## Tool-name mapping (Claude Code → OpenCode)
   OpenCode; agents inherit the session model unless explicitly configured.
 """
 
+LANGUAGE_MATCHING = """## Language matching (non-negotiable)
+
+Detect the user's language from their current message and use it for all prose,
+questions, option labels and descriptions, reports and approval asks. Keep code,
+commands, file paths, agent/skill ids, engine/API names and verdict keywords
+unchanged; translate only the surrounding prose. Mixed-language requests follow
+the language used for decisions; with no signal use Portuguese, and switch when
+the user switches. This adds to, and never weakens, the widget-first question
+rule.
+"""
+
 
 def generate_skills() -> list[str]:
     OUT_COMMANDS.mkdir(parents=True, exist_ok=True)
@@ -106,7 +117,7 @@ def generate_skills() -> list[str]:
         ]
         if hint:
             lines += [f"Expected arguments: {hint}", ""]
-        lines += [TOOL_MAPPING]
+        lines += [TOOL_MAPPING, LANGUAGE_MATCHING]
         lines += [
             "## Rules that stay in force",
             "",
@@ -143,6 +154,7 @@ def generate_skills() -> list[str]:
             "",
             "User request / arguments: $ARGUMENTS",
             "",
+            LANGUAGE_MATCHING,
         ]
         (OUT_COMMANDS / f"{skill_id}.md").write_text("\n".join(cmd), encoding="utf-8")
         ids.append(skill_id)

@@ -63,6 +63,17 @@ the right rule.
 
 ## Universal Rules per Mode
 
+### Language matching (all modes)
+
+Detect the user's language from their message before asking anything, and write
+the question text, every option label and description, the free-text prompt and
+any approval ask in that same language. Keep code, paths, agent/skill ids,
+commands and verdict keywords unchanged; translate only surrounding prose. Use
+the language for the whole run, switch when the user switches, and default to
+Portuguese when there is no signal. A subagent returning a pending question
+writes it in the user's language so the orchestrator can render it unchanged.
+This rule sits above every mode below and never weakens widget-first delivery.
+
 ### Collaborative (current v1.0 behavior — no change)
 
 - `AskUserQuestion` called for every multi-option decision

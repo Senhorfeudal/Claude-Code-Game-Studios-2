@@ -45,11 +45,25 @@ class QuestionWatchdogTests(unittest.TestCase):
         self.assertIn('lastPublished', text, 'duplicate fallbacks must be suppressed')
         self.assertIn('clearSession(sessionID)', text)
 
+    def test_fallback_follows_the_question_language(self):
+        text = PLUGIN.read_text(encoding='utf-8')
+        for token in (
+            'const detectLanguage',
+            'const FALLBACK_TEXT',
+            "Question (widget not shown)",
+            'Pregunta (widget no visible)',
+            'Question (widget non affiché)',
+            'prefixOption ?? strings.prefix',
+            'Language matching:',
+        ):
+            self.assertIn(token, text)
+
     def test_readme_documents_load_and_verification(self):
         text = README.read_text(encoding='utf-8')
         self.assertIn('opencode.jsonc', text)
         self.assertIn('waitMs', text)
         self.assertIn('verification', text.lower())
+        self.assertIn('language-matching rule', text)
 
     @unittest.skipUnless(RUNTIME_CONFIG.is_file(), 'runtime config not present on this machine')
     def test_runtime_registers_the_plugin(self):

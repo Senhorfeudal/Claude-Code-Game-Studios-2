@@ -20,7 +20,7 @@
 > **Current state — 2026-11-28:** 91 agents (90 specialists + `president`), 81 skills
 > and 81 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **148 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> **157 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
 > browser is installed. Current release: **v1.5.0** (2026-11-28).
 
@@ -50,6 +50,19 @@ known gaps, and [docs/OPENCODE-PORT-REPORT.md](docs/OPENCODE-PORT-REPORT.md)
 for the full change list and test evidence. The same layer is also installed in
 `$OPENCODE_CONFIG_DIR`, so it works in every project. The original Claude Code
 template files remain in `.claude/` and `CLAUDE.md` for compatibility.
+
+### Idioma do usuário
+
+Todo agente e toda skill detectam o idioma da mensagem atual do usuário e o
+usam em **todas** as respostas, explicações, relatórios, perguntas, opções,
+descrições de opção e pedidos de aprovação ("Posso gravar em…?"). Código,
+comandos, caminhos, ids de agent/skill, nomes de engine/API e palavras-chave de
+veredito (`PROCEED`, `PIVOT`, `KILL`, `COMPLETE`, `NOT ASSESSED`) permanecem
+intactos — apenas o texto ao redor é traduzido. Em mensagens mistas, vale o
+idioma usado para pedidos e decisões; sem sinal, o padrão é português. O idioma
+é mantido durante a execução e mudado se o usuário mudar. Isso se soma à regra
+de widget de pergunta e nunca a enfraquece. O `question-watchdog` também
+localiza o texto de fallback (pt/en/es/fr) quando o widget não aparece.
 
 ---
 

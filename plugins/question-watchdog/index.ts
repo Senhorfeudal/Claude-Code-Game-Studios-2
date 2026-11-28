@@ -9,12 +9,52 @@ type Pending = {
   timer: ReturnType<typeof setTimeout>
 }
 
+type Lang = 'pt' | 'en' | 'es' | 'fr'
+
+const FALLBACK_TEXT: Record<Lang, { prefix: string; answer: string }> = {
+  pt: {
+    prefix: 'Pergunta (widget não exibido)',
+    answer: 'Responda com o número da opção ou escreva sua resposta.',
+  },
+  en: {
+    prefix: 'Question (widget not shown)',
+    answer: 'Reply with the option number or type your answer.',
+  },
+  es: {
+    prefix: 'Pregunta (widget no visible)',
+    answer: 'Responde con el número de la opción o escribe tu respuesta.',
+  },
+  fr: {
+    prefix: 'Question (widget non affiché)',
+    answer: 'Répondez avec le numéro de l’option ou écrivez votre réponse.',
+  },
+}
+
+const LANGUAGE_MARKERS: Record<Lang, string[]> = {
+  pt: ['você', 'voce', 'pergunta', 'resposta', 'opção', 'opcao', 'escreva', 'número', 'numero', 'qual', 'quer', 'pode', 'por favor', 'não', 'sim'],
+  en: ['please', 'question', 'answer', 'option', 'write', 'number', 'what', 'which', 'want', 'can', 'choose', 'select', 'yes', 'no'],
+  es: ['usted', 'pregunta', 'respuesta', 'opción', 'opcion', 'escriba', 'número', 'numero', 'cuál', 'cual', 'quiere', 'puede', 'por favor', 'sí', 'no'],
+  fr: ['vous', 'question', 'réponse', 'reponse', 'option', 'écrivez', 'ecrivez', 'numéro', 'numero', 'quel', 'quelle', 'voulez', 'peut', 's il vous plaît', 'oui', 'non'],
+}
+
+const detectLanguage = (text: string): Lang => {
+  const lower = text.toLowerCase()
+  const score: Record<Lang, number> = { pt: 0, en: 0, es: 0, fr: 0 }
+  for (const lang of Object.keys(LANGUAGE_MARKERS) as Lang[]) {
+    for (const marker of LANGUAGE_MARKERS[lang]) {
+      if (lower.includes(marker)) score[lang] += 1
+    }
+  }
+  const ranked = (Object.entries(score) as [Lang, number][]).sort((a, b) => b[1] - a[1])
+  return ranked[0][1] > 0 ? ranked[0][0] : 'pt'
+}
+
 export default {
   id: 'question-watchdog',
 
   async setup(ctx: any) {
     const waitMs = Number(ctx.options?.waitMs ?? 4000)
-    const prefix = String(ctx.options?.prefix ?? 'Pergunta (widget não exibido)')
+    const prefixOption = ctx.options?.prefix != null ? String(ctx.options.prefix) : null
     const pending = new Map<string, Pending>()
     const lastPublished = new Map<string, { text: string; at: number }>()
     const seenErrors = new Set<string>()
@@ -47,18 +87,26 @@ export default {
 
     const format = (input: any): string => {
       const questions = Array.isArray(input?.questions) ? input.questions : []
+      const sourceText = questions.map((question: any) => {
+        const options = Array.isArray(question.options) ? question.options : []
+        return [question.question, question.header,
+          ...options.flatMap((option: any) => [option.label, option.description])]
+          .filter((part: any) => part != null).join(' ')
+      }).join(' ')
+      const lang = detectLanguage(sourceText)
+      const strings = FALLBACK_TEXT[lang]
       const blocks = questions.map((question: any, index: number) => {
-        const lines = [`${index + 1}. ${question.question ?? question.header ?? 'Pergunta'}`]
+        const lines = [`${index + 1}. ${question.question ?? question.header ?? strings.prefix}`]
         const options = Array.isArray(question.options) ? question.options : []
         options.forEach((option: any, optionIndex: number) => {
           const label = String(option.label ?? '').trim()
           const description = String(option.description ?? '').trim()
           lines.push(`   ${optionIndex + 1}) ${label}${description ? ` — ${description}` : ''}`)
         })
-        lines.push('   Responda com o número da opção ou escreva sua resposta.')
+        lines.push(`   ${strings.answer}`)
         return lines.join('\n')
       })
-      return [prefix, '', ...blocks].join('\n').trim()
+      return [prefixOption ?? strings.prefix, '', ...blocks].join('\n').trim()
     }
 
     // A question aborted before execution never reaches execute.before/after,
@@ -123,7 +171,7 @@ export default {
     await ctx.session.hook('context', (event: any) => {
       event.system.push({
         type: 'text',
-        text: 'Question delivery: call the question tool directly, with no reasoning before the call. If that call errors, is interrupted, or no widget is visible to the user, immediately restate the same question as short numbered text in your visible reply, keep a free-text answer option, and wait for the answer before writing or committing anything. Never leave the question only in reasoning.',
+        text: 'Question delivery: call the question tool directly, with no reasoning before the call. If that call errors, is interrupted, or no widget is visible to the user, immediately restate the same question as short numbered text in your visible reply, keep a free-text answer option, and wait for the answer before writing or committing anything. Never leave the question only in reasoning. Language matching: detect the user\'s language from their message and use it for all prose, questions, option labels and descriptions, reports and approval asks; keep code, commands, paths, ids and verdict keywords unchanged, default to Portuguese when there is no signal, and switch when the user switches. This never weakens widget-first delivery.',
       })
     })
 

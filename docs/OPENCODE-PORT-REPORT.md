@@ -26,7 +26,8 @@ faz a ponte dos validators bash existentes. O `CLAUDE.md` original foi mantido;
 | Comandos | `.opencode/commands/<id>.md` (80) | `/prototype`, `/start`, `/skill-test`, … — cada comando carrega a skill correspondente e repassa `$ARGUMENTS`. |
 | Agents | `.opencode/agents/<id>.md` (91: 52 jogo + 38 software + `president`, incluindo `web-android-specialist`) | `mode: subagent`, `steps` a partir de `maxTurns`, permissões derivadas de `tools`/`disallowedTools` e nota sobre o tier original. |
 | Hooks | `.opencode/plugins/ccgs-bridge/index.js` | Encaminha `validate-commit.sh`, `validate-push.sh`, `validate-write.sh`, `validate-registry.sh`, `validate-assets.sh` e `validate-skill-change.sh` para os hooks de ferramenta do OpenCode, com fail-open. |
-| Question fallback | `plugins/question-watchdog/index.ts` | Plugin já existente no upstream, agora ativado pela config do projeto. |
+| Question fallback | `plugins/question-watchdog/index.ts` | Plugin já existente no upstream, agora ativado pela config do projeto. Também injeta a regra de idioma e localiza o fallback para pt/en/es/fr. |
+| Idioma do usuário | `CLAUDE.md`, `AGENTS.md`, 91 agents, 81 skills, gerador e plugin | Detecta o idioma da mensagem e o usa em respostas, perguntas, opções, relatórios e aprovações; código, caminhos, ids e vereditos ficam intactos. |
 | Lanes keyless | `plugins/keyless-no-tools/index.ts` | Remove ferramentas de lanes sem suporte, bloqueia delegação e trata HTTP 429 do OVH com retry e fallback para `kilo-free`. |
 | Ferramentas | `.opencode/scripts/generate-opencode-layer.py`, `.opencode/scripts/sync-system-layer.py`, `.opencode/scripts/verify-port.py`, `.opencode/scripts/smoke-web-android.py`, `.opencode/scripts/ai-team.py` | Regeneração determinística da camada, sincronização com `/etc/opencode`, verificação de arquivos + API + ativação de skill, smoke web/Android e orquestração inline do AI TEAM em lotes de duas skills. |
 | Documentação | `README.md`, `CHANGELOG.md`, este relatório | README apresenta o port para OpenCode V2, linka os detalhes e traz o manual completo do AI TEAM (fluxo, opções, setores, arquivos e veredictos). |
@@ -124,7 +125,7 @@ pertence a outra fase. Após `/brainstorm` escrever o brief, a skill oferece
 | Plugins carregados | `/api/plugin` | `ccgs-bridge`, `question-watchdog` e `keyless-no-tools` `active` |
 | Ativação de skill em sessão | `/api/experimental/session/{id}/skill` | HTTP `204`, incluindo aliases ocultos (`changelog`, `story-done`) |
 | Linter estático das skills | `bash .claude/scripts/skill-lint.sh all --root .` | 80 skills × 7 checks processados, sem falha dura |
-| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **148 testes OK, 2 skipped** |
+| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **157 testes OK, 2 skipped** |
 | Sintaxe dos hooks | `find .claude -name '*.sh' -print0 \| xargs -0 -n 1 bash -n` | OK |
 | Smoke dos validators | payloads de exemplo para `validate-commit.sh` e `validate-write.sh` | exit `0` |
 | Verificação de agents | `bash .claude/scripts/agent-check.sh .` | concluído sem erro |

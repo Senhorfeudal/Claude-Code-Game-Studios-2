@@ -36,6 +36,10 @@ python3 .opencode/scripts/generate-opencode-layer.py
 - **Tool names.** `AskUserQuestion` → `question`; `Agent`/`Task` → `subagent`;
   `Bash` → `shell`; `Write`/`Edit` → `write`/`edit`; `WebFetch`/`WebSearch` →
   `webfetch`/`websearch`; `TaskCreate`/`TaskUpdate` → `todowrite` if available.
+- **Language matching.** Every agent and skill detects the user's language and
+  uses it for prose, questions, options, reports and approval asks. Code, paths,
+  ids and verdict keywords stay unchanged; no signal → Portuguese. The native
+  wrappers and `question-watchdog` carry the same rule.
 - **Frontmatter.** `allowed-tools`, `user-invocable`, `argument-hint`, `model`
   tiers and `maxTurns` are Claude Code metadata. OpenCode uses `permissions`,
   `metadata.opencode/autoinvoke`, command arguments and `steps`. Eight skills

@@ -29,6 +29,9 @@ question.
    `### Question Delivery (all runtimes)` clause. Agent rules are appended after
    global rules, and the generated `opencode.jsonc` does not preserve this
    frontmatter, so the transform is reapplied whenever the plugin loads.
+5. Injects the language-matching rule into every model request and localizes the
+   fallback prefix and answer line (Portuguese, English, Spanish or French) from
+   the question text, so a failed widget stays in the user's language.
 
 The plugin does not create or cancel forms and does not modify session state
 beyond publishing the fallback. It only enforces delivery.

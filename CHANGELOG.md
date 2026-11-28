@@ -12,6 +12,14 @@ existing project on the older config files.
 
 **Added**
 
+- **Project-wide language matching.** Every agent and skill now carries the
+  canonical `### Language Matching (non-negotiable)` clause: detect the user's
+  language from their message and use it for all prose, questions, options,
+  reports and approval asks. Code, commands, paths, ids and verdict keywords stay
+  unchanged; Portuguese is the no-signal default and a user language switch is
+  followed. `CLAUDE.md`, `AGENTS.md`, automation modes, generated OpenCode
+  wrappers/commands and the `question-watchdog` plugin carry the same rule; the
+  plugin also localizes its fallback prefix and answer line to pt/en/es/fr.
 - **Phase-aware AI TEAM work map.** `.opencode/config/ai-team-work-map.json`
   defines the goal, suitable Team skills, suitable direct subagents and skills to
   avoid for each of the seven project phases. `$RUNNER phase` detects the phase;

@@ -30,6 +30,16 @@ Expected arguments: [research brief: engine, platform, feature and decision]
 - `model: opus|sonnet|haiku` frontmatter in the original files is ignored by
   OpenCode; agents inherit the session model unless explicitly configured.
 
+## Language matching (non-negotiable)
+
+Detect the user's language from their current message and use it for all prose,
+questions, option labels and descriptions, reports and approval asks. Keep code,
+commands, file paths, agent/skill ids, engine/API names and verdict keywords
+unchanged; translate only the surrounding prose. Mixed-language requests follow
+the language used for decisions; with no signal use Portuguese, and switch when
+the user switches. This adds to, and never weakens, the widget-first question
+rule.
+
 ## Rules that stay in force
 
 - Keep the ask-first protocol: show options, get a decision, draft, then ask “May I write this to [path]?” before writing.

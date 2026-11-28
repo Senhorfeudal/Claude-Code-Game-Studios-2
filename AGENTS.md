@@ -29,6 +29,11 @@ or the general programmers for a Web project.
 - **Question tool**: use `question` for every user decision — no reasoning before
   the call, context and options in the tool input. If the widget fails or is not
   visible, immediately restate the question as numbered text and wait.
+- **Language matching**: detect the user's language from their message and use it
+  for all prose, explanations, questions, options, reports and approval asks.
+  Keep code, paths, ids, commands and verdict keywords unchanged; with no signal
+  use Portuguese, and switch when the user switches. This adds to, and never
+  weakens, the question-delivery rule.
 - **Inline `!`shell`` blocks** in upstream skills are Claude Code prompt
   expansions. OpenCode does not run them: execute the enclosed command with the
   `shell` tool. `${CLAUDE_SKILL_DIR}` means `.claude/skills/<id>` and
