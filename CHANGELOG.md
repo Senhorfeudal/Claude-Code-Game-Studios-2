@@ -12,6 +12,12 @@ existing project on the older config files.
 
 **Added**
 
+- **Phase-aware AI TEAM work map.** `.opencode/config/ai-team-work-map.json`
+  defines the goal, suitable Team skills, suitable direct subagents and skills to
+  avoid for each of the seven project phases. `$RUNNER phase` detects the phase;
+  `plan` records `phase`, `phaseGoal` and `phaseWarnings`. The president confirms
+  a phase mismatch with the user before orchestrating it. Team skills own
+  multi-role pipelines; bounded single-domain work goes to a direct subagent.
 - **AI TEAM at any rigor.** `/ai-team` runs entirely in the main chat, with the
   `president` orchestrating at most two team skills per batch inline. Each team
   skill delegates its specialist passes to subagents. Sector results are written

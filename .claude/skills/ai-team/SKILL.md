@@ -124,7 +124,31 @@ python3 $RUNNER profile --kind <game|software> \\
 The runner writes `production/ai-team/profile.md` and `profile.json`; `plan`
 appends the profile to the brief and passes it into every team-skill batch.
 
-## 3. Brief, sectors and batches
+## 3. Phase and work queue — before sector selection
+
+Run `python3 $RUNNER phase`. It reads project artifacts and reports the detected
+phase, its goal, the team skills that fit, the direct subagents that fit and the
+skills to avoid. The source of truth is
+`.opencode/config/ai-team-work-map.json`.
+
+State the phase in one line and ask with the question tool: `Keep this phase` /
+`Choose another phase` / `Describe the current goal`. If the user overrides, pass
+`--phase <id>` to `plan`. Never select a team skill just because its keyword
+appeared when its `phases` do not include the current phase — `plan` prints a
+`PHASE-WARN` for that case and the president must confirm with the user before
+orchestrating it.
+
+Choose the owner with these rules:
+
+- **Team skill** when the work spans two or more specialist roles and needs a
+  pipeline with decisions or gates (design → implementation → review).
+- **Direct subagent** when one specialist can return a scoped decision, audit or
+  document without a multi-role pipeline. The fallback `sa-*` sectors cover
+  these cases.
+- Never pass a `/team-*` id to `subagent`; a team skill is an orchestrator.
+- Never replace a cross-discipline pipeline with a single subagent to save time.
+
+## 4. Brief, sectors and batches
 
 Read `.opencode/config/ai-team-sectors.json` when it exists; if it does not, use
 the packaged copy in the installed studio. It is the source of truth for sector
@@ -146,7 +170,8 @@ batches of **two** team skills. Skipped sectors are recorded with a reason.
 
 ```bash
 python3 $RUNNER plan --kind <game|software> \
-  [--sectors auto|<ids>|all] [--max-sectors N] [--batch-size 2] --brief <text or @path>
+  [--sectors auto|<ids>|all] [--max-sectors N] [--batch-size 2] \
+  [--phase <id>] --brief <text or @path>
 ```
 
 Show the printed batches, sector → skill → lead agent table, the selection reason
@@ -167,7 +192,7 @@ approval. Then ask:
 
 Wait for explicit yes. Everything from here happens **in this main chat**.
 
-## 4. Orchestrate two team skills at a time
+## 5. Orchestrate two team skills at a time
 
 Do **not** create sector sessions and do **not** pass a `/team-*` id to
 `subagent`. The team skills are orchestrators themselves: they run inline here
@@ -197,7 +222,7 @@ For each batch shown by `python3 $RUNNER status`:
 Never claim a sector completed unless its result file exists. If a tool is
 unavailable, report `NOT ASSESSED` with the exact command; never fake results.
 
-## 5. President consolidation
+## 6. President consolidation
 
 After the last batch, run:
 
@@ -223,7 +248,7 @@ subagent for the team skill itself.
 Write `production/ai-team/consolidated.md` only after "May I write this to
 `production/ai-team/consolidated.md`?" is answered yes.
 
-## 6. Verdict
+## 7. Verdict
 
 End with `Verdict: COMPLETE` only when every planned sector has a result and no
 decision is open. Use `CONCERNS` when results exist but need user decisions, and

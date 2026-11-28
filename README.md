@@ -20,7 +20,7 @@
 > **Current state — 2026-11-28:** 91 agents (90 specialists + `president`), 81 skills
 > and 81 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **142 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> **144 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
 > browser is installed. Current release: **v1.5.0** (2026-11-28).
 
@@ -662,7 +662,16 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
    "suas palavras exatas" --orientation <horizontal|vertical|both> --type ...
    --style ... --genre ... --platform ... --engine ...`. Se um brief ou
    `project.yaml` já responder a um item, ele aparece como `(Recommended)`.
-5. **Brief e planejamento.** O runner junta o perfil ao brief, seleciona os
+5. **Fila de trabalho por fase.** Rode `python3 $RUNNER phase`. Ele detecta a
+   fase (`concept`, `systems-design`, `technical-setup`, `pre-production`,
+   `production`, `polish` ou `release`) e mostra objetivo, skills Team adequadas,
+   subagentes adequados e o que evitar. Você pode confirmar ou trocar a fase.
+   Regra: **skill Team** para pipeline de vários papéis com decisões/gates;
+   **subagente direto** para tarefa delimitada de um domínio. Nunca coloque
+   `/team-*` em `subagent`, nunca substitua um pipeline multidisciplinar por um
+   único subagent. O mapa completo está em
+   `.opencode/config/ai-team-work-map.json`.
+6. **Brief e planejamento.** O runner junta o perfil ao brief, seleciona os
    setores necessários, aplica o teto de três e reparte em lotes de **duas**
    skills:
 
@@ -671,10 +680,10 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
      [--sectors auto|<ids>|all] [--max-sectors N] [--batch-size 2] --brief <texto ou @arquivo>
    ```
 
-6. **Quais setores:** `Recommended N` / `Choose sectors` / `Run all`. Depois vem
+7. **Quais setores:** `Recommended N` / `Choose sectors` / `Run all`. Depois vem
    a aprovação para gravar `plan.json`, `state.json`, `profile.md`, `brief.md` e
    os resultados.
-7. **Lotes de duas skills.** Para cada lote mostrado por `python3 $RUNNER status`:
+8. **Lotes de duas skills.** Para cada lote mostrado por `python3 $RUNNER status`:
    - `python3 $RUNNER batch` imprime as instruções das duas skills e marca o lote
      `IN_PROGRESS`;
    - você carrega cada skill **inline neste chat** com a tool `skill` — nunca com
@@ -682,14 +691,14 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
    - após o relatório de cada skill, peça aprovação para gravar
      `production/ai-team/results/<setor>.md`;
    - `python3 $RUNNER mark --sector <id> --status COMPLETE --result <caminho>`.
-8. **Perguntas entre lotes.** O presidente pergunta a você em **todos** os
+9. **Perguntas entre lotes.** O presidente pergunta a você em **todos** os
    rigores, independente de `automation`, e repassa a resposta ao próximo lote,
    citando setor e decisão. Nenhuma skill de time é spawnada para isso — exceto
    quando **nenhuma palavra-chave de team skill corresponde**: nesse caso o
    presidente chama diretamente o subagent adequado (por exemplo
    `localization-lead`), lê o arquivo do agente e registra o resultado no setor
    `sa-*`. Nunca inventa uma `/team-*` para essa função.
-9. **Relatório final.** `python3 $RUNNER report` + o passe do presidente:
+10. **Relatório final.** `python3 $RUNNER report` + o passe do presidente:
    Run, Sector results, Decisions needed, Conflicts, NOT ASSESSED, Next steps e
    Verdict. `consolidated.md` só após outro "May I write…?".
 
@@ -699,6 +708,8 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
 |---|---|---|
 | `game` / `software` | Define o tipo sem perguntar | pergunta |
 | `detect` | Identifica projeto em andamento e seus sinais | sempre antes do tipo |
+| `phase` | Mostra fase detectada, objetivo, skills/subagentes adequados e o que evitar | sempre antes do `plan` |
+| `--phase` | Sobrescreve a fase detectada no `plan` | fase detectada |
 | `profile` | Grava descrição, orientação, tipo, gênero/domínio, estilo, plataforma e engine/stack | obrigatório antes do `plan` |
 | `--sectors` | `auto`, `all` ou ids separados por vírgula | `auto` |
 | `--max-sectors` | Teto de setores | `3` |
@@ -713,6 +724,22 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
 | **Software** | `architecture`, `stories`, `implementation`, `quality`, `release` | `/create-architecture`, `/create-stories`, `/dev-story`, `/qa-plan`, `/release-checklist` |
 
 Mapa completo, palavras-chave e regras: `.opencode/config/ai-team-sectors.json`.
+
+### Fila de trabalho por fase
+
+| Fase | Objetivo | Skills Team | Subagentes típicos | Evitar |
+|---|---|---|---|---|
+| `concept` | Decidir o que é o projeto | `team-narrative`, `team-ui` | `game-designer`, `writer`, `ux-designer` | release, live-ops, polish |
+| `systems-design` | Decompor em sistemas e GDDs | `team-combat`, `team-narrative`, `team-level` | `systems-designer`, `economy-designer` | release, live-ops |
+| `technical-setup` | Fixar engine e arquitetura | `team-ui` | `technical-director`, `lead-programmer`, `devops-engineer` | live-ops, polish |
+| `pre-production` | Preparar o primeiro slice | `team-ui`, `team-level`, `team-audio`, `team-narrative` | `art-director`, `audio-director`, `accessibility-specialist` | release, live-ops |
+| `production` | Implementar em ordem de build | `team-combat`, `team-ui`, `team-audio`, `team-level`, `team-qa` | `gameplay-programmer`, `ai-programmer`, `localization-lead` | release, live-ops |
+| `polish` | Perfilar, endurecer, fechar QA | `team-polish`, `team-ui`, `team-audio`, `team-qa` | `performance-analyst`, `security-engineer` | narrative, level |
+| `release` | Certificar, publicar, lançar | `team-release`, `team-qa`, `team-live-ops` | `release-manager`, `devops-engineer`, `analytics-engineer` | combat, level |
+
+Fonte: `.opencode/config/ai-team-work-map.json`. Um `PHASE-WARN` no `plan`
+significa que a skill escolhida pertence a outra fase; o presidente pergunta
+antes de executar.
 
 ### Arquivos criados
 

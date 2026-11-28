@@ -23,11 +23,11 @@ TEAM_SKILLS = sorted((ROOT / ".claude/skills").glob("team-*/SKILL.md"))
 class AiTeamStructureTests(unittest.TestCase):
     def test_script_runs_inline_without_sector_sessions(self):
         text = SCRIPT.read_text(encoding="utf-8")
-        for token in ("def cmd_plan", "def cmd_profile", "def cmd_detect", "def cmd_batch", "def cmd_mark", "def cmd_status", "def cmd_report"):
+        for token in ("def cmd_plan", "def cmd_profile", "def cmd_detect", "def cmd_phase", "def cmd_batch", "def cmd_mark", "def cmd_status", "def cmd_report"):
             self.assertIn(token, text)
         self.assertNotIn("/api/session", text)
         self.assertNotIn("urllib.request", text)
-        for token in ("inline-main-chat", "make_batches", "batch_size", "IN_PROGRESS"):
+        for token in ("inline-main-chat", "make_batches", "batch_size", "phaseWarnings", "ai-team-work-map.json", "IN_PROGRESS"):
             self.assertIn(token, text)
 
     def test_sync_script_installs_runner_and_sector_map(self):
@@ -42,6 +42,9 @@ class AiTeamStructureTests(unittest.TestCase):
             "Everything from here happens **in this main chat**",
             "batches of **two**",
             "Project profile — before planning",
+            "Phase and work queue — before sector selection",
+            "ai-team-work-map.json",
+            "PHASE-WARN",
             "Existing-project gate",
             "Suggest improvements",
             "What do you want to develop? Describe it in one sentence.",
@@ -69,6 +72,8 @@ class AiTeamStructureTests(unittest.TestCase):
             "at most **two**",
             "inline here — never as subagents",
             "Never call `subagent` with a `/team-*` id",
+            "plan.phaseWarnings",
+            "ai-team-work-map.json",
             "When a sector has **no team skill**",
             "direct `subagent` call",
             "at **every** rigor level",
@@ -98,6 +103,20 @@ class AiTeamStructureTests(unittest.TestCase):
         agents = {entry["name"] for entry in catalog["agents"]}
         self.assertIn("ai-team", skills)
         self.assertIn("president", agents)
+
+    def test_work_map_organizes_the_project_queue(self):
+        path = ROOT / ".opencode/config/ai-team-work-map.json"
+        self.assertTrue(path.is_file())
+        mapping = json.loads(path.read_text(encoding="utf-8"))
+        phases = [item["id"] for item in mapping["phases"]]
+        self.assertEqual(
+            phases,
+            ["concept", "systems-design", "technical-setup", "pre-production", "production", "polish", "release"],
+        )
+        self.assertEqual(len(mapping["team_skills"]), 9)
+        self.assertEqual(mapping["team_skills"]["team-release"]["phases"], ["release"])
+        self.assertIn("multi-role", " ".join(mapping["choice_rules"]))
+        self.assertIn("direct subagent", " ".join(mapping["choice_rules"]))
 
     def test_sector_config_uses_batches_of_two(self):
         config = json.loads(SECTORS.read_text(encoding="utf-8"))
@@ -129,6 +148,21 @@ class AiTeamPlanTests(unittest.TestCase):
             text=True,
             timeout=30,
         )
+
+    def test_phase_command_reports_the_queue(self):
+        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-phase-") as tmp:
+            root = pathlib.Path(tmp)
+            self.make_project(root, "minimal")
+            result = self.run_script(root, "phase")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("PHASE concept", result.stdout)
+            self.assertIn("TEAM team-narrative, team-ui", result.stdout)
+            self.assertIn("RULE", result.stdout)
+            planned = self.run_script(root, "plan", "--kind", "game", "--brief", "x")
+            self.assertEqual(planned.returncode, 0, planned.stderr)
+            data = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["phase"], "concept")
+            self.assertIn("phaseWarnings", data)
 
     def test_detect_reports_existing_project_and_empty_workspace(self):
         with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-detect-") as tmp:

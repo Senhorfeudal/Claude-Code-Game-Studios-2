@@ -17,6 +17,8 @@ president in the main chat.
 - [ ] Configuration gate uses resolved defaults and never blocks on rigor; an empty workspace with no `project.yaml` is accepted
 - [ ] Names `OPENCODE_SESSION_ID` as the main chat and `production/ai-team/state.json` as its record
 - [ ] Runs `python3 $RUNNER detect` first; on an existing project it offers suggestions/refine/document/separate and never treats the project as blank
+- [ ] Runs `python3 $RUNNER phase` and uses `.opencode/config/ai-team-work-map.json` to choose phase-appropriate owners; a `PHASE-WARN` is confirmed with the user, not silently ignored
+- [ ] Chooses a Team skill for multi-role pipelines and a direct subagent for bounded single-domain work; never passes a `/team-*` id to `subagent`
 - [ ] Asks for a one-sentence description in the user's exact words, then orientation (horizontal / vertical / both), game/app type, genre/domain, style, platform and engine/stack, before planning; runs `python3 $RUNNER profile --kind ... --idea ... --orientation ...`
 - [ ] Reads `.opencode/config/ai-team-sectors.json` (or the packaged copy) as the source of truth, including keyword rules, cap and batch size
 - [ ] Defaults to `auto` selection capped at three sectors, split into batches of two, and records skipped sectors with reasons
@@ -96,15 +98,15 @@ team skills each.
 ### Case 7: Project profile is captured before orchestration
 **Fixture:** user types `/ai-team game`; no brief yet.
 **Expected:** Before the planner, a first question asks for the project
-description in the user's exact words, then five questions ask game type, genre,
-style, platform and engine. Answers are written with `$RUNNER profile`, `plan`
+description in the user's exact words, then six questions ask orientation,
+game type, genre, style, platform and engine. Answers are written with `$RUNNER profile`, `plan`
 appends them to `brief.md` and stores them in `plan.json`, and every batch
 instruction shows the profile.
 **Assertions:**
 - [ ] No sector is planned before the description and profile are recorded
 - [ ] `Description:` in `brief.md` matches the user's words, not a summary
 - [ ] `profile.md` and `profile.json` exist
-- [ ] `plan.json` contains the five answers and `brief.md` has the profile section
+- [ ] `plan.json` contains the six answers (including orientation) and `brief.md` has the profile section
 - [ ] Batch output repeats the profile for the team skills
 
 ### Case 8: Existing project gets improvement suggestions
@@ -134,3 +136,17 @@ and tells the president to call that subagent directly. Output marks the owner a
 - [ ] No `/team-*` id is passed to `subagent`
 - [ ] The subagent's agent file is read before delegation
 - [ ] Result is recorded under the fallback sector
+
+### Case 10: Phase-aware queue
+**Fixture:** `design/game-brief.md` and no ADRs, stories or code; user types
+`/ai-team game`.
+**Expected:** `phase` detects `concept`, lists narrative/UI team skills plus
+game-designer/writer/UX subagents, and avoids release/live-ops/polish. The user
+confirms or changes the phase; `plan` records `phase`, `phaseGoal` and
+`phaseWarnings`. If a keyword selects a team skill from another phase, the
+president asks before orchestrating it.
+**Assertions:**
+- [ ] No release or polish team is opened during `concept`
+- [ ] `plan.json` has a phase and a warnings list
+- [ ] A `PHASE-WARN` becomes a user question, not a silent run
+- [ ] Batch instructions name the owner objective from the work map

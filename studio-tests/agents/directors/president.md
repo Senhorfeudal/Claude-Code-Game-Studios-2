@@ -15,7 +15,8 @@ release decisions; no writes outside `production/ai-team/`.
 - [ ] Canonical `### Question Delivery (all runtimes)` clause is present
 - [ ] Returns every pending question to the orchestrator with 2-4 options and a recommendation; never calls the question tool or asks in its own window
 - [ ] Canonical `## Error-Prevention Rules (non-negotiable)` clause is present
-- [ ] Names `plan.json` (including the exact project description, orientation and profile), `state.json` and `results/<sector>.md` as its inputs
+- [ ] Names `plan.json` (including the exact description, orientation, profile, phase and phase warnings), `state.json` and `results/<sector>.md` as its inputs
+- [ ] Checks the phase and work map before a batch; a phase mismatch becomes a user question, never a silent swap
 - [ ] Loads at most two sectors per batch inline; never spawns a `/team-*` skill as a subagent
 - [ ] Calls a fallback subagent directly only when the sector has no team skill, reading its agent file first
 - [ ] Orchestrates only `plan.sectors`, in batches of at most two; treats `selection.skipped` as out of scope
@@ -95,3 +96,14 @@ the next batch, naming sector and decision; no team skill is spawned.
 - [ ] The question appears at `minimal` rigor
 - [ ] No "requires full rigor" text appears
 - [ ] The answer is routed to the next batch, not a new sector or subagent
+
+### Case 8: Phase mismatch is confirmed
+**Scenario:** `plan.phase` is `concept`; a keyword selected `team-release`,
+whose `phases` are only `release`, and `phaseWarnings` names the mismatch.
+**Expected:** President shows the warning with the work-map objective and asks
+the user to keep, replace or drop the sector before orchestrating. It never
+silently runs a release team during concept.
+**Assertions:**
+- [ ] The mismatch is named before the batch
+- [ ] User is offered keep / replace / drop
+- [ ] No `/team-release` batch runs before the answer

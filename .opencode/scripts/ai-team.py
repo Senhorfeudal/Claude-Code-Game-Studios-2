@@ -10,6 +10,7 @@ All rigor modes are supported; a missing project.yaml falls back to minimal
 defaults and the packaged sector map. Commands:
 
     python3 .opencode/scripts/ai-team.py detect
+    python3 .opencode/scripts/ai-team.py phase
     python3 .opencode/scripts/ai-team.py profile --kind game --idea "..." --orientation both --type "..." --style "..." --genre "..." --platform "..." --engine "..."
     python3 .opencode/scripts/ai-team.py plan --kind game --brief @design/game-brief.md
     python3 .opencode/scripts/ai-team.py status
@@ -47,6 +48,12 @@ CONFIG_CANDIDATES = (
     PACKAGE_ROOT / "config/ai-team-sectors.json",
     Path("/etc/opencode/config/ai-team-sectors.json"),
 )
+WORK_MAP_CANDIDATES = (
+    ROOT / ".opencode/config/ai-team-work-map.json",
+    PACKAGE_ROOT / ".opencode/config/ai-team-work-map.json",
+    PACKAGE_ROOT / "config/ai-team-work-map.json",
+    Path("/etc/opencode/config/ai-team-work-map.json"),
+)
 
 
 def rigor() -> str:
@@ -72,6 +79,82 @@ def setup_note() -> str:
 
 def sector_map() -> dict[str, Any]:
     return json.loads(config_path().read_text(encoding="utf-8"))
+
+
+def work_map() -> dict[str, Any]:
+    source = next((path for path in WORK_MAP_CANDIDATES if path.is_file()), None)
+    if source is None:
+        return {"phases": [], "team_skills": {}, "choice_rules": []}
+    return json.loads(source.read_text(encoding="utf-8"))
+
+
+def detect_phase() -> str:
+    config = ROOT / "project.yaml"
+    if config.is_file():
+        data = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
+        stage = str((data.get("project") or {}).get("stage") or "").strip().lower()
+        if stage in {p["id"] for p in work_map()["phases"]}:
+            return stage
+
+    if any(ROOT.glob("docs/release/**/*.md")) or any(ROOT.glob("production/releases/**/*.md")):
+        return "release"
+    if any(ROOT.glob("production/qa/evidence/**/*")) or any(ROOT.glob("docs/perf-profile/**/*.md")):
+        return "polish"
+
+    code_root = "src"
+    if config.is_file():
+        data = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
+        code_root = str((data.get("engine") or {}).get("code_root") or "src")
+    suffixes = {".gd", ".cs", ".ts", ".tsx", ".js", ".jsx", ".cpp", ".h", ".java", ".kt", ".py"}
+    source_dir = ROOT / code_root
+    if source_dir.is_dir():
+        count = sum(1 for p in source_dir.rglob("*") if p.is_file() and p.suffix in suffixes)
+        if count >= 10:
+            return "production"
+
+    if any(ROOT.glob("production/epics/*/story-*.md")):
+        return "pre-production"
+    if any(ROOT.glob("docs/architecture/adr-*.md")):
+        return "technical-setup"
+    if (ROOT / "design/gdd/systems-index.md").is_file():
+        return "systems-design"
+    for rel in ("design/gdd/game-concept.md", "design/game-brief.md", "design/software-brief.md"):
+        if (ROOT / rel).is_file():
+            return "concept"
+    return "concept"
+
+
+def phase_goals(phase: str) -> dict[str, Any]:
+    return next((p for p in work_map()["phases"] if p["id"] == phase), {})
+
+
+def phase_warnings(phase: str, sectors: list[dict[str, Any]]) -> list[str]:
+    skills = work_map()["team_skills"]
+    warnings = []
+    for sector in sectors:
+        team_skill = sector.get("team_skill")
+        if not team_skill:
+            continue
+        allowed = set(skills.get(team_skill, {}).get("phases", []))
+        if allowed and phase not in allowed:
+            warnings.append(
+                f"{sector['id']} uses /{team_skill}, which belongs to "
+                f"{', '.join(sorted(allowed))}; current phase is {phase}"
+            )
+    return warnings
+
+
+def cmd_phase(_: argparse.Namespace) -> None:
+    mapping = work_map()
+    phase = detect_phase()
+    goal = phase_goals(phase)
+    print(f"PHASE {phase} — {goal.get('label', phase)}")
+    print(f"GOAL {goal.get('goal', 'UNVERIFIED')}")
+    print(f"TEAM {', '.join(goal.get('team_skills', [])) or 'none'}")
+    print(f"SUBAGENT {', '.join(goal.get('subagents', [])) or 'none'}")
+    print(f"AVOID {', '.join(goal.get('avoid', [])) or 'none'}")
+    for rule in mapping.get("choice_rules", []):
+        print(f"RULE {rule}")
 
 
 def definition_exists(relative: str) -> bool:
@@ -333,6 +416,9 @@ def cmd_plan(args: argparse.Namespace) -> None:
     if limit < 1 or batch_size < 1:
         raise SystemExit("--max-sectors and --batch-size must be at least 1")
     wanted, selection, definitions = select_sectors(mapping, args.kind, brief, args.sectors, limit)
+    phase = args.phase or detect_phase()
+    sector_definitions = [definitions[s] for s in wanted]
+    warnings = phase_warnings(phase, sector_definitions)
     for sector in wanted:
         definition = definitions[sector]
         skill = definition.get("team_skill")
@@ -347,6 +433,9 @@ def cmd_plan(args: argparse.Namespace) -> None:
         "runID": datetime.now(timezone.utc).strftime("ai-team-%Y%m%dT%H%M%SZ"),
         "kind": args.kind,
         "rigor": rigor(),
+        "phase": phase,
+        "phaseGoal": phase_goals(phase).get("goal", "UNVERIFIED"),
+        "phaseWarnings": warnings,
         "mode": "inline-main-chat",
         "projectDirectory": str(ROOT),
         "mainSessionID": os.environ.get("OPENCODE_SESSION_ID"),
@@ -382,6 +471,9 @@ def cmd_plan(args: argparse.Namespace) -> None:
     note = setup_note()
     if note:
         print(f"NOTE {note}")
+    print(f"PHASE {phase} — {plan['phaseGoal']}")
+    for warning in warnings:
+        print(f"PHASE-WARN {warning}")
     if profile_block:
         print("profile:")
         for line in profile_block.splitlines():
@@ -441,6 +533,8 @@ def sector_instruction(plan: dict[str, Any], sector: dict[str, Any], index: int)
         + "Return decisions, conflicts and open questions to the president; do not "
         "call the question tool here.\n"
         f"Sector focus: {sector['focus']}\n"
+        f"Project phase: {plan.get('phase', 'UNVERIFIED')} — {plan.get('phaseGoal', 'UNVERIFIED')}\n"
+        f"Owner objective: {work_map()['team_skills'].get(skill, {}).get('objective', sector['focus'])}\n"
         "Project profile:\n" + (profile_text(plan.get("profile", {})) or "UNVERIFIED") + "\n"
         "After the skill's report, ask for approval before writing "
         f"`production/ai-team/results/{sector['id']}.md`, then call "
@@ -504,7 +598,11 @@ def cmd_report(_: argparse.Namespace) -> None:
         f"Kind: {plan['kind']} · Rigor: {plan['rigor']} · Mode: {plan['mode']} · "
         f"Main session: `{state.get('mainSessionID') or 'UNKNOWN'}`",
         "",
+        f"Phase: {plan.get('phase', 'UNVERIFIED')} — {plan.get('phaseGoal', 'UNVERIFIED')}",
+        "",
         profile_text(plan.get("profile", {})) or "Profile: UNVERIFIED",
+        "",
+        "Phase warnings: " + ("; ".join(plan.get("phaseWarnings", [])) or "none"),
         "",
         f"Batches: {len(plan['batches'])} · Batch size: {plan['batchSize']} · "
         f"Sectors: {len(plan['sectors'])}",
@@ -542,7 +640,11 @@ def main() -> None:
     plan.add_argument("--sectors", default="auto", help="auto (default), 'all', or comma-separated ids")
     plan.add_argument("--max-sectors", type=int, help="cap; default from sector config")
     plan.add_argument("--batch-size", type=int, help="team skills per batch; default 2")
+    plan.add_argument("--phase", help="override the detected project phase")
     plan.set_defaults(func=cmd_plan)
+
+    phase_cmd = sub.add_parser("phase")
+    phase_cmd.set_defaults(func=cmd_phase)
 
     profile = sub.add_parser("profile")
     profile.add_argument("--kind", choices=("game", "software"), required=True)

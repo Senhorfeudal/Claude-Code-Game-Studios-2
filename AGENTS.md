@@ -57,8 +57,10 @@ or the general programmers for a Web project.
   It first runs `$RUNNER detect`: an existing project gets improvement
   suggestions, not a blank-project questionnaire. Then it captures the exact
   description and a profile (orientation, type, genre/domain, style, platform,
-  engine/stack) in `production/ai-team/profile.md`. Empty workspaces use defaults
-  and the packaged sector map. Map and rules:
+  engine/stack) in `production/ai-team/profile.md`. `$RUNNER phase` then picks a
+  phase-aware queue from `.opencode/config/ai-team-work-map.json`: Team skills for
+  multi-role pipelines, direct subagents for bounded work. Empty workspaces use
+  defaults and the packaged maps. Sector rules:
   `.opencode/config/ai-team-sectors.json`.
 
 See `.opencode/OPENCODE-PORT.md` for the full mapping, verification commands and

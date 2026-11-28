@@ -81,9 +81,9 @@ Read, in this order:
 
 1. `production/ai-team/plan.json` — run id, project kind, the user's exact
    project description, orientation (horizontal / vertical / both), profile
-   (game/app type, genre/domain, style, platform, engine/stack), sector list and
-   batches. For an existing project, also read
-   `production/ai-team/improvements.md`.
+   (game/app type, genre/domain, style, platform, engine/stack), detected phase,
+   phase goal, phase warnings, sector list and batches. For an existing project,
+   also read `production/ai-team/improvements.md`.
 2. `production/ai-team/state.json` — batch status and per-sector status.
 3. `production/ai-team/results/<sector>.md` — one file per sector.
 
@@ -115,6 +115,11 @@ Return exactly these sections, in this order:
   run; team skills return their decisions to you. After an answer, hand it to
   the next batch, naming the sector and decision. Never ask the user to lower
   the number of batches just to finish faster.
+- Check `plan.phase` and `plan.phaseWarnings` before a batch. A team skill that
+  belongs to another phase is a question for the user, never a silent swap. Use
+  `.opencode/config/ai-team-work-map.json` to explain why an owner fits or does
+  not fit. A multi-role pipeline goes to a team skill; a bounded single-domain
+  task goes to a direct subagent.
 - Orchestrate at most two sectors per batch and only sectors in `plan.sectors`.
   Never call `subagent` with a `/team-*` id: load team skills inline here and
   let them delegate their own specialists. When a sector has **no team skill**

@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "note": "Phase-aware orchestration map. Team skills own multi-role pipelines; direct subagents own bounded single-domain work. The president uses this map before opening a batch.",
+  "choice_rules": [
+    "Use a Team skill when the work spans two or more specialist roles and needs a pipeline with decisions/gates (design, implementation, review).",
+    "Use a direct subagent when one specialist can return a scoped decision, audit or document without a multi-role pipeline.",
+    "Never pass a /team-* id to the subagent tool; team skills are orchestrators, not subagents.",
+    "Never replace a cross-discipline pipeline with a single subagent just because it is faster.",
+    "Cap every batch at two sectors and prefer sectors whose phase matches the detected project phase.",
+    "A phase mismatch is a warning for the president to confirm with the user, not a silent skip."
+  ],
+  "phase_detection": {
+    "release": ["docs/release/**/*.md", "production/releases/**/*.md"],
+    "polish": ["production/qa/evidence/**/*", "docs/perf-profile/**/*.md"],
+    "production": "code root with 10 or more source files",
+    "pre-production": ["production/epics/*/story-*.md"],
+    "technical-setup": ["docs/architecture/adr-*.md"],
+    "systems-design": ["design/gdd/systems-index.md"],
+    "concept": ["design/gdd/game-concept.md", "design/game-brief.md", "design/software-brief.md"]
+  },
+  "phases": [
+    {
+      "id": "concept",
+      "label": "Concept",
+      "goal": "Decide what the project is: pitch, pillars, audience, platform and the first slice.",
+      "team_skills": ["team-narrative", "team-ui"],
+      "subagents": ["game-designer", "writer", "world-builder", "ux-designer"],
+      "avoid": ["team-release", "team-live-ops", "team-polish"]
+    },
+    {
+      "id": "systems-design",
+      "label": "Systems Design",
+      "goal": "Decompose the concept into systems, dependencies and per-system GDDs.",
+      "team_skills": ["team-combat", "team-narrative", "team-level"],
+      "subagents": ["systems-designer", "economy-designer", "game-designer"],
+      "avoid": ["team-release", "team-live-ops"]
+    },
+    {
+      "id": "technical-setup",
+      "label": "Technical Setup",
+      "goal": "Pin the engine, decide architecture and record ADRs.",
+      "team_skills": ["team-ui"],
+      "subagents": ["technical-director", "lead-programmer", "devops-engineer", "security-engineer"],
+      "avoid": ["team-live-ops", "team-polish"]
+    },
+    {
+      "id": "pre-production",
+      "label": "Pre-Production",
+      "goal": "Prepare the first buildable slice: UX, art bible, levels, audio identity, stories.",
+      "team_skills": ["team-ui", "team-level", "team-audio", "team-narrative"],
+      "subagents": ["art-director", "audio-director", "writer", "accessibility-specialist"],
+      "avoid": ["team-release", "team-live-ops"]
+    },
+    {
+      "id": "production",
+      "label": "Production",
+      "goal": "Implement stories in build order and keep combat, UI, audio and QA moving together.",
+      "team_skills": ["team-combat", "team-ui", "team-audio", "team-level", "team-qa"],
+      "subagents": ["gameplay-programmer", "ai-programmer", "tools-programmer", "localization-lead"],
+      "avoid": ["team-release", "team-live-ops"]
+    },
+    {
+      "id": "polish",
+      "label": "Polish",
+      "goal": "Profile, harden, tighten UX/audio and close QA findings before a candidate.",
+      "team_skills": ["team-polish", "team-ui", "team-audio", "team-qa"],
+      "subagents": ["performance-analyst", "accessibility-specialist", "security-engineer"],
+      "avoid": ["team-narrative", "team-level"]
+    },
+    {
+      "id": "release",
+      "label": "Release",
+      "goal": "Certify, package, submit, launch and prepare the first live season.",
+      "team_skills": ["team-release", "team-qa", "team-live-ops"],
+      "subagents": ["release-manager", "devops-engineer", "analytics-engineer", "community-manager"],
+      "avoid": ["team-combat", "team-level"]
+    }
+  ],
+  "team_skills": {
+    "team-combat": {
+      "objective": "Design, implement and validate combat: rules, formulas, AI, VFX, audio and tests.",
+      "phases": ["systems-design", "pre-production", "production"],
+      "use_when": "The request changes how combat plays or is validated.",
+      "do_not_use_when": "The request is only documentation, release or a single audit."
+    },
+    "team-narrative": {
+      "objective": "Own story architecture, world rules, characters, dialogue and narrative levels.",
+      "phases": ["concept", "systems-design", "pre-production"],
+      "use_when": "The concept, lore or dialogue needs a multi-role pass.",
+      "do_not_use_when": "The project is in production polish or release."
+    },
+    "team-ui": {
+      "objective": "Run the UX pipeline: spec, visual design, implementation, review and polish.",
+      "phases": ["concept", "technical-setup", "pre-production", "production", "polish"],
+      "use_when": "A screen, flow, HUD or accessibility pass spans design and implementation.",
+      "do_not_use_when": "A one-line copy tweak or a backend-only change."
+    },
+    "team-audio": {
+      "objective": "Set sonic identity, define sound events, implement audio and check the mix.",
+      "phases": ["pre-production", "production", "polish"],
+      "use_when": "Audio direction and implementation must move together.",
+      "do_not_use_when": "The project has no audio scope yet."
+    },
+    "team-level": {
+      "objective": "Create a playable area: layout, pacing, environmental story and validation.",
+      "phases": ["systems-design", "pre-production", "production"],
+      "use_when": "An area or level needs spatial and narrative work together.",
+      "do_not_use_when": "The request is a single props list or a release task."
+    },
+    "team-live-ops": {
+      "objective": "Plan seasons, events, retention and economy impact after launch.",
+      "phases": ["release"],
+      "use_when": "The project has a live service or post-launch cadence.",
+      "do_not_use_when": "The game has not shipped and has no live audience."
+    },
+    "team-qa": {
+      "objective": "Run the test cycle: strategy, plan, cases, execution and sign-off.",
+      "phases": ["production", "polish", "release"],
+      "use_when": "Acceptance criteria need a full test cycle or a release gate.",
+      "do_not_use_when": "The work is concept-only or a single test script."
+    },
+    "team-polish": {
+      "objective": "Profile and harden a feature: frame time, memory, technical art, sound and QA closure.",
+      "phases": ["polish"],
+      "use_when": "A candidate build exists and needs optimization or hardening.",
+      "do_not_use_when": "The feature is still being designed."
+    },
+    "team-release": {
+      "objective": "Move a release candidate through certification, store metadata and launch.",
+      "phases": ["release"],
+      "use_when": "There is a version to ship.",
+      "do_not_use_when": "The project has no candidate build."
+    }
+  }
+}
