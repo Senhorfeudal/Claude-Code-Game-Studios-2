@@ -206,6 +206,12 @@ of starting over; its In your words section is never rewritten, only added to.
      Then one line: "`/prototype --path html` makes a browser sketch first; not recommended, since
      the game is rebuilt in [engine]."
 
+   **AI TEAM option.** After the written brief exists, ask with the question tool:
+   "Use `/ai-team` on this brief?" with `Yes — game team pass` / `No — continue
+   with the steps above`. If yes, name `/ai-team game --brief
+   @design/game-brief.md` and stop — do not start it yourself. The president
+   will run two team skills at a time in this chat and ask you between batches.
+
    Then one summary line: the pitch, the number of Features, and `design/game-brief.md`. End with
    the line `Verdict: COMPLETE — game brief written; next stop is code.`
 

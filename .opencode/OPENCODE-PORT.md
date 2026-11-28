@@ -52,16 +52,15 @@ python3 .opencode/scripts/generate-opencode-layer.py
   branch loads `references/software-concept.md`, writes `design/software-brief.md`
   and selects one of the 38 `sw-*` roles from `docs/software-agents.md`; it never
   loads game director gates. Those roles are ported like any other agent.
-- **AI TEAM.** At any rigor (`minimal`, `standard`, `full`), `/ai-team` uses
-  `/api/session` to open only the sectors the project needs (default cap: 3,
-  sequential with a short pause), loads each team skill with a lead agent,
-  delegates specialist passes to subagents in those sessions, and consolidates
-  the written results through `president` in the main chat. The president asks
-  the user at every rigor and relays the answer to the orchestrated team skills;
-  empty workspaces fall back to defaults and the packaged sector map. Skipped
-  sectors are recorded with reasons and never opened. Map and rules:
+- **AI TEAM.** At any rigor (`minimal`, `standard`, `full`), `/ai-team` runs in
+  the main chat: no sector sessions, no `/team-*` subagent. The president loads
+  at most **two** team skills per batch inline; each team skill delegates its
+  specialist passes to subagents and returns decisions to the president, which
+  asks the user between batches at every rigor and relays answers forward.
+  Results go to `production/ai-team/results/` and are consolidated here. Empty
+  workspaces use defaults and the packaged sector map. Map and rules:
   `.opencode/config/ai-team-sectors.json`; runner: `.opencode/scripts/ai-team.py`.
-  Outside a sector session, `/team-*` skills still run inline.
+  Outside an AI TEAM batch, `/team-*` skills still run inline.
 - **Agents.** All 91 (90 specialists + `president`) are subagents with permissions derived from their original
   `tools`/`disallowedTools`. Every agent carries the shared "Error-Prevention Rules"
   contract (`UNVERIFIED`, `NOT ASSESSED`, no silent guesses, no writes before approval). Agents with the “Question Delivery (all runtimes)”

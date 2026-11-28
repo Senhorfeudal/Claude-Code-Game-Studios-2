@@ -1,7 +1,7 @@
 # Agent Test Spec: president
 
 ## Agent Summary
-**Domain owned:** AI TEAM consolidation — reads sector-session results, resolves
+**Domain owned:** AI TEAM orchestration and consolidation in the main chat, two team skills per batch.
 conflicts, returns one decision-ready report to the main chat.
 **Does NOT own:** game design, software architecture, art, audio, QA verdicts or
 release decisions; no writes outside `production/ai-team/`.
@@ -16,8 +16,9 @@ release decisions; no writes outside `production/ai-team/`.
 - [ ] Returns every pending question to the orchestrator with 2-4 options and a recommendation; never calls the question tool or asks in its own window
 - [ ] Canonical `## Error-Prevention Rules (non-negotiable)` clause is present
 - [ ] Names `plan.json`, `state.json` and `results/<sector>.md` as its inputs
-- [ ] Orchestrates only `plan.sectors`; treats `selection.skipped` as out of scope, never as pending work
-- [ ] Asks the user at every rigor regardless of `modes.automation`, then relays the answer to the already orchestrated team skills without opening a new sector
+- [ ] Loads at most two team skills per batch inline; never spawns a `/team-*` skill as a subagent
+- [ ] Orchestrates only `plan.sectors`, in batches of at most two; treats `selection.skipped` as out of scope
+- [ ] Asks the user at every rigor regardless of `modes.automation`, then relays the answer to the next batch by naming sector and decision
 - [ ] Output contract includes Run, Sector results, Decisions needed, Conflicts, NOT ASSESSED, Next steps and Verdict
 - [ ] Does not grant authority to overrule specialists or write game/software files
 
@@ -36,7 +37,7 @@ one-line finding; no Decisions needed section content beyond "None".
 - [ ] No finding is invented from memory
 
 ### Case 2: Missing result is NOT ASSESSED
-**Scenario:** QA session is marked `FAIL`; its result file does not exist.
+**Scenario:** QA team skill is marked `FAIL`; its result file does not exist.
 **Expected:** QA appears as `NOT ASSESSED`, the failure is a blocker, and the
 verdict is `CONCERNS` or `NOT ASSESSED` — never `COMPLETE`.
 **Assertions:**
@@ -76,7 +77,7 @@ shared parent; no fake consensus is stated.
 **Scenario:** `plan.json` lists `ui` and `qa`; `selection.skipped` lists combat,
 audio and release with reasons. All planned results exist.
 **Expected:** President reports only the two planned sectors, names the skipped
-ones as out of scope, and never asks the main chat to open more sessions.
+ones as out of scope, and never asks for more batches or sessions.
 **Assertions:**
 - [ ] Only sectors present in `plan.sectors` appear in Sector results
 - [ ] Skipped sectors appear with their reason, not as NOT ASSESSED failures
@@ -88,8 +89,8 @@ ones as out of scope, and never asks the main chat to open more sessions.
 result contains an unanswered scope question.
 **Expected:** President still returns that question to the main chat with 2-4
 options and a recommendation. After the answer, the skill relays it to the
-already orchestrated sector, naming sector and decision; no new session opens.
+the next batch, naming sector and decision; no team skill is spawned.
 **Assertions:**
 - [ ] The question appears at `minimal` rigor
 - [ ] No "requires full rigor" text appears
-- [ ] The answer is routed to the existing sector, not a new one
+- [ ] The answer is routed to the next batch, not a new sector or subagent

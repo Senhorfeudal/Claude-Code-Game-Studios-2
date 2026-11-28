@@ -80,6 +80,10 @@ End with:
 
 - one line: title, primary `sw-*` agent, first generic skill;
 - `Type /next-step to continue.`;
+- one question: "Use `/ai-team` on this software brief?" with `Yes — software
+  team pass` / `No — continue`. If yes, name `/ai-team software --brief
+  @design/software-brief.md` and stop; the president will run two sector skills
+  at a time in this chat.
 - `Verdict: COMPLETE — software brief written; next stop is code.`
 
 If the user stops before the write, say the brief was not written and lives only

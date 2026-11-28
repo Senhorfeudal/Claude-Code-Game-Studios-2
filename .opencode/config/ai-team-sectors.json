@@ -1,10 +1,11 @@
 {
   "version": 1,
   "supported_rigor": ["minimal", "standard", "full"],
-  "note": "Works at minimal, standard and full rigor. Sector chats are real OpenCode sessions. Each session loads team_skill with the lead_agent and delegates its specialist passes to subagents. The president asks the user in the main chat at every rigor and consolidates the written results there.",
+  "note": "Works at minimal, standard and full rigor. Everything runs in the main chat: the president loads at most batch_size team skills at a time, each team skill delegates its specialist passes to subagents, and the president asks the user between batches at every rigor.",
   "selection": {
     "mode": "auto",
     "max_sectors": 3,
+    "batch_size": 2,
     "pause_seconds": 2,
     "game": {
       "always": ["qa"],

@@ -23,6 +23,13 @@ existing project on the older config files.
 
 **Changed**
 
+- **AI TEAM now runs entirely in the main chat, two team skills at a time.**
+  No sector sessions are created and no `/team-*` skill is spawned as a subagent.
+  The president loads up to two team skills inline per batch; each team skill
+  delegates its own specialist subagents. The president asks the user between
+  batches at every rigor and relays the answer to the next batch.
+- **`/brainstorm` now offers `/ai-team` after a written brief**, with
+  `--brief @design/game-brief.md` or `@design/software-brief.md`.
 - **AI TEAM no longer requires `modes.rigor=full`.** It runs at `minimal`,
   `standard` and `full`; the template default stays `minimal`. An empty helper
   result or an empty workspace falls back to defaults and the packaged sector

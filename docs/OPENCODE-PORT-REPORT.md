@@ -28,7 +28,7 @@ faz a ponte dos validators bash existentes. O `CLAUDE.md` original foi mantido;
 | Hooks | `.opencode/plugins/ccgs-bridge/index.js` | Encaminha `validate-commit.sh`, `validate-push.sh`, `validate-write.sh`, `validate-registry.sh`, `validate-assets.sh` e `validate-skill-change.sh` para os hooks de ferramenta do OpenCode, com fail-open. |
 | Question fallback | `plugins/question-watchdog/index.ts` | Plugin já existente no upstream, agora ativado pela config do projeto. |
 | Lanes keyless | `plugins/keyless-no-tools/index.ts` | Remove ferramentas de lanes sem suporte, bloqueia delegação e trata HTTP 429 do OVH com retry e fallback para `kilo-free`. |
-| Ferramentas | `.opencode/scripts/generate-opencode-layer.py`, `.opencode/scripts/sync-system-layer.py`, `.opencode/scripts/verify-port.py`, `.opencode/scripts/smoke-web-android.py`, `.opencode/scripts/ai-team.py` | Regeneração determinística da camada, sincronização com `/etc/opencode`, verificação de arquivos + API + ativação de skill, smoke web/Android e orquestração de sector chats do AI TEAM. |
+| Ferramentas | `.opencode/scripts/generate-opencode-layer.py`, `.opencode/scripts/sync-system-layer.py`, `.opencode/scripts/verify-port.py`, `.opencode/scripts/smoke-web-android.py`, `.opencode/scripts/ai-team.py` | Regeneração determinística da camada, sincronização com `/etc/opencode`, verificação de arquivos + API + ativação de skill, smoke web/Android e orquestração inline do AI TEAM em lotes de duas skills. |
 | Documentação | `README.md`, `CHANGELOG.md`, este relatório | README apresenta o port para OpenCode V2, linka os detalhes e traz o manual completo do AI TEAM (fluxo, opções, setores, arquivos e veredictos). |
 
 Os 80 `SKILL.md` upstream não foram alterados: o wrapper apenas delega para
@@ -51,22 +51,21 @@ trabalho para fallback em `kilo-free`.
 
 O skill `/ai-team` funciona em `minimal`, `standard` e `full` — o padrão
 permanece `minimal`. Um helper vazio ou um workspace sem `project.yaml` usa os
-defaults e o mapa de setores embutido, sem bloquear. O skill cria sessões
-OpenCode reais apenas para os setores necessários e guarda o id da sessão
-principal (`OPENCODE_SESSION_ID`) em `production/ai-team/state.json`. O modo `auto` escolhe o setor sempre
-necessário, o setor central padrão e os setores cujas palavras-chave aparecem no
-brief, com limite de **três** sessões; negociações como "sem combate" são
-respeitadas e os setores ignorados são registrados com motivo. Os setores rodam
-sequencialmente com pausa curta entre eles. Cada sessão carrega uma skill
-`/team-*` (jogo) ou de software com seu lead agent; nesse modo a skill delega
-cada passe de especialista a subagents e devolve decisões e conflitos ao
-`president`, que nunca abre um setor fora de `plan.sectors`. Em todos os rigores,
-o presidente pergunta ao usuário no chat principal e repassa a resposta às
-skills de time já orquestradas. Fora de uma sessão de setor, as skills `/team-*`
-continuam rigorosamente inline. Os resultados são
-escritos em `production/ai-team/results/` e consolidados no chat principal.
-Mapa e regras: `.opencode/config/ai-team-sectors.json`; runner:
-`.opencode/scripts/ai-team.py`.
+defaults e o mapa de setores embutido, sem bloquear. Tudo acontece na conversa
+principal: não há sessões de setor e nenhuma skill `/team-*` é chamada como
+subagent. O presidente carrega no máximo **duas** skills de time por lote,
+inline; cada uma delega seus passes de especialista a subagents e devolve
+decisões e conflitos ao presidente. O modo `auto` escolhe o setor sempre
+necessário, o central padrão e os setores cujas palavras-chave aparecem no brief,
+com limite de **três** setores e lotes de dois. Negociações como "sem combate"
+são respeitadas; setores ignorados são registrados com motivo. Em todos os
+rigores, o presidente pergunta ao usuário entre lotes e repassa a resposta ao
+próximo lote, citando setor e decisão. Fora de um lote AI TEAM, as skills
+`/team-*` continuam rigorosamente inline. Resultados:
+`production/ai-team/results/`; mapa e regras:
+`.opencode/config/ai-team-sectors.json`; runner: `.opencode/scripts/ai-team.py`.
+Após `/brainstorm` escrever o brief, a skill oferece `/ai-team` como próxima
+opção.
 
 ## 3. Traduções de runtime
 
@@ -111,7 +110,7 @@ Mapa e regras: `.opencode/config/ai-team-sectors.json`; runner:
 | Plugins carregados | `/api/plugin` | `ccgs-bridge`, `question-watchdog` e `keyless-no-tools` `active` |
 | Ativação de skill em sessão | `/api/experimental/session/{id}/skill` | HTTP `204`, incluindo aliases ocultos (`changelog`, `story-done`) |
 | Linter estático das skills | `bash .claude/scripts/skill-lint.sh all --root .` | 80 skills × 7 checks processados, sem falha dura |
-| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **140 testes OK, 2 skipped** |
+| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **139 testes OK, 2 skipped** |
 | Sintaxe dos hooks | `find .claude -name '*.sh' -print0 \| xargs -0 -n 1 bash -n` | OK |
 | Smoke dos validators | payloads de exemplo para `validate-commit.sh` e `validate-write.sh` | exit `0` |
 | Verificação de agents | `bash .claude/scripts/agent-check.sh .` | concluído sem erro |

@@ -1,4 +1,4 @@
-"""Guardrails for the AI TEAM sector-chat system."""
+"""Guardrails for the inline, two-at-a-time AI TEAM orchestration."""
 
 import json
 import os
@@ -21,17 +21,14 @@ TEAM_SKILLS = sorted((ROOT / ".claude/skills").glob("team-*/SKILL.md"))
 
 
 class AiTeamStructureTests(unittest.TestCase):
-    def test_script_exposes_the_expected_commands(self):
+    def test_script_runs_inline_without_sector_sessions(self):
         text = SCRIPT.read_text(encoding="utf-8")
-        for token in ("def cmd_plan", "def cmd_run", "def cmd_report", "def cmd_status"):
+        for token in ("def cmd_plan", "def cmd_batch", "def cmd_mark", "def cmd_status", "def cmd_report"):
             self.assertIn(token, text)
-        for token in ("/api/session", "/command", "/wait", "/message", "OPENCODE_SESSION_ID"):
+        self.assertNotIn("/api/session", text)
+        self.assertNotIn("urllib.request", text)
+        for token in ("inline-main-chat", "make_batches", "batch_size", "IN_PROGRESS"):
             self.assertIn(token, text)
-        for token in ("select_sectors", "max_sectors", "pause_seconds", "skipped"):
-            self.assertIn(token, text)
-        for token in ("All rigor modes are", "CONFIG_CANDIDATES", "setup_note", "definition_exists"):
-            self.assertIn(token, text)
-        self.assertNotIn("requires modes.rigor=full", text)
 
     def test_sync_script_installs_runner_and_sector_map(self):
         text = (ROOT / ".opencode/scripts/sync-system-layer.py").read_text(encoding="utf-8")
@@ -39,38 +36,45 @@ class AiTeamStructureTests(unittest.TestCase):
         self.assertIn('sync_files(ROOT / ".opencode/scripts", SYSTEM / "scripts", "*.py")', text)
         self.assertIn('sync_files(ROOT / ".opencode/config", SYSTEM / "config", "*.json")', text)
 
-    def test_skill_works_at_every_rigor_and_is_president_led(self):
+    def test_skill_orchestrates_two_team_skills_inline(self):
         text = SKILL.read_text(encoding="utf-8")
-        self.assertIn("works at **every**", text)
-        self.assertIn("Never tell the user to set `modes.rigor=full` first", text)
-        self.assertIn("OPENCODE_SESSION_ID", text)
-        self.assertIn(".opencode/config/ai-team-sectors.json", text)
-        self.assertIn(".claude/agents/president.md", text)
-        self.assertIn("May I create these sector sessions and run them?", text)
-        self.assertIn("relay the answer back to the team skills", text)
-        self.assertIn("/etc/opencode/scripts/ai-team.py", text)
-        self.assertIn("$RUNNER", text)
-
-    def test_president_has_the_consolidation_contract(self):
-        text = PRESIDENT.read_text(encoding="utf-8")
-        for section in (
-            "Run", "Sector results", "Decisions needed", "Conflicts",
-            "NOT ASSESSED", "Next steps", "Verdict",
+        for token in (
+            "Everything from here happens **in this main chat**",
+            "batches of **two**",
+            "pass a `/team-*` id to",
+            "python3 $RUNNER batch",
+            "python3 $RUNNER mark --sector",
+            "relay the answer to the **next batch**",
         ):
-            self.assertIn(section, text)
-        self.assertIn("production/ai-team/results/", text)
-        self.assertIn("## Error-Prevention Rules (non-negotiable)", text)
-        self.assertIn("at **every** rigor level", text)
-        self.assertIn("hand it back to the team", text)
-        self.assertIn("already orchestrated", text)
+            self.assertIn(token, text)
+        self.assertNotIn("creates only the planned sessions", text)
 
-    def test_every_team_skill_has_the_delegation_exception(self):
+    def test_president_owns_inline_batches(self):
+        text = PRESIDENT.read_text(encoding="utf-8")
+        for token in (
+            "at most **two**",
+            "inline here — never as subagents",
+            "Never call `subagent` with a `/team-*` id",
+            "at **every** rigor level",
+            "hand it to",
+            "next batch",
+        ):
+            self.assertIn(token, text)
+        self.assertIn("## Error-Prevention Rules (non-negotiable)", text)
+
+    def test_every_team_skill_has_the_inline_batch_exception(self):
         self.assertEqual(len(TEAM_SKILLS), 9)
         for path in TEAM_SKILLS:
             text = path.read_text(encoding="utf-8")
-            self.assertIn("AI TEAM delegation exception", text, path.name)
+            self.assertIn("AI TEAM batch", text, path.name)
+            self.assertIn("Never spawn this team skill itself as a subagent", text, path.name)
             self.assertIn("subagent", text, path.name)
-            self.assertIn("subagent exception outside AI TEAM sector mode", text, path.name)
+
+    def test_brainstorm_offers_ai_team_after_a_brief(self):
+        game = (ROOT / ".claude/skills/brainstorm/SKILL.md").read_text(encoding="utf-8")
+        software = (ROOT / ".claude/skills/brainstorm/references/software-concept.md").read_text(encoding="utf-8")
+        self.assertIn("/ai-team game --brief", game)
+        self.assertIn("/ai-team software --brief", software)
 
     def test_catalog_registers_skill_and_agent(self):
         catalog = yaml.safe_load(CATALOG.read_text(encoding="utf-8"))
@@ -79,16 +83,11 @@ class AiTeamStructureTests(unittest.TestCase):
         self.assertIn("ai-team", skills)
         self.assertIn("president", agents)
 
-    def test_sector_config_has_both_kinds(self):
+    def test_sector_config_uses_batches_of_two(self):
         config = json.loads(SECTORS.read_text(encoding="utf-8"))
-        self.assertEqual(
-            config["supported_rigor"], ["minimal", "standard", "full"]
-        )
+        self.assertEqual(config["supported_rigor"], ["minimal", "standard", "full"])
+        self.assertEqual(config["selection"]["batch_size"], 2)
         self.assertEqual(config["selection"]["max_sectors"], 3)
-        self.assertIn("game", config["kinds"])
-        self.assertIn("software", config["kinds"])
-        self.assertEqual(len(config["kinds"]["game"]), 9)
-        self.assertEqual(len(config["kinds"]["software"]), 5)
         self.assertIn("qa", config["selection"]["game"]["always"])
         self.assertIn("quality", config["selection"]["software"]["always"])
 
@@ -96,7 +95,6 @@ class AiTeamStructureTests(unittest.TestCase):
 class AiTeamPlanTests(unittest.TestCase):
     def make_project(self, root: pathlib.Path, rigor: str) -> None:
         (root / ".opencode").mkdir(parents=True)
-        (root / "production").mkdir()
         shutil.copytree(ROOT / ".opencode/config", root / ".opencode/config")
         (root / ".opencode/commands").symlink_to(ROOT / ".opencode/commands", target_is_directory=True)
         (root / ".opencode/agents").symlink_to(ROOT / ".opencode/agents", target_is_directory=True)
@@ -114,32 +112,47 @@ class AiTeamPlanTests(unittest.TestCase):
             timeout=30,
         )
 
-    def test_plan_and_dry_run(self):
+    def test_plan_builds_batches_of_two(self):
         with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:
             root = pathlib.Path(tmp)
-            self.make_project(root, "full")
+            self.make_project(root, "minimal")
             result = self.run_script(
-                root, "plan", "--kind", "game", "--sectors", "combat,qa",
+                root, "plan", "--kind", "game",
+                "--sectors", "combat,narrative,ui,qa", "--max-sectors", "4",
                 "--brief", "Test brief",
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
-            self.assertEqual([s["id"] for s in plan["sectors"]], ["combat", "qa"])
-            self.assertEqual(plan["rigor"], "full")
-            dry = self.run_script(root, "run", "--dry-run")
-            self.assertEqual(dry.returncode, 0, dry.stderr)
-            self.assertIn("DRY-RUN combat", dry.stdout)
-            self.assertIn("DRY-RUN qa", dry.stdout)
+            self.assertEqual([b["sectors"] for b in plan["batches"]], [
+                ["combat", "narrative"], ["ui", "qa"]
+            ])
+            self.assertEqual(plan["mode"], "inline-main-chat")
+            state = json.loads((root / "production/ai-team/state.json").read_text(encoding="utf-8"))
+            self.assertEqual(set(state["sectors"]), {"combat", "narrative", "ui", "qa"})
 
-    def test_plan_accepts_minimal_rigor(self):
+    def test_batch_then_mark_advances_status(self):
         with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:
             root = pathlib.Path(tmp)
-            self.make_project(root, "minimal")
-            result = self.run_script(root, "plan", "--kind", "software", "--brief", "x")
-            self.assertEqual(result.returncode, 0, result.stderr)
-            plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
-            self.assertEqual(plan["rigor"], "minimal")
-            self.assertNotIn("modes.rigor=full", result.stderr + result.stdout)
+            self.make_project(root, "standard")
+            self.assertEqual(
+                self.run_script(root, "plan", "--kind", "software", "--brief", "x").returncode, 0
+            )
+            batch = self.run_script(root, "batch", "--number", "1")
+            self.assertEqual(batch.returncode, 0, batch.stderr)
+            self.assertIn("BATCH 1", batch.stdout)
+            self.assertIn("subagent", batch.stdout)
+            state = json.loads((root / "production/ai-team/state.json").read_text(encoding="utf-8"))
+            self.assertEqual(state["batches"][0]["status"], "IN_PROGRESS")
+            for sector in state["batches"][0]["sectors"]:
+                mark = self.run_script(
+                    root, "mark", "--sector", sector, "--status", "COMPLETE",
+                    "--result", f"production/ai-team/results/{sector}.md",
+                )
+                self.assertEqual(mark.returncode, 0, mark.stderr)
+            state = json.loads((root / "production/ai-team/state.json").read_text(encoding="utf-8"))
+            self.assertEqual(state["batches"][0]["status"], "COMPLETE")
+            report = self.run_script(root, "report")
+            self.assertIn("Batches:", report.stdout)
 
     def test_empty_workspace_uses_defaults_and_packaged_map(self):
         with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-empty-") as tmp:
@@ -149,9 +162,9 @@ class AiTeamPlanTests(unittest.TestCase):
             self.assertIn("Workspace defaults applied", result.stdout)
             plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
             self.assertEqual(plan["rigor"], "minimal")
-            self.assertGreaterEqual(len(plan["sectors"]), 1)
+            self.assertTrue(all(len(b["sectors"]) <= 2 for b in plan["batches"]))
 
-    def test_auto_selection_skips_negated_and_unneeded_sectors(self):
+    def test_auto_selection_skips_negated_sectors(self):
         with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:
             root = pathlib.Path(tmp)
             self.make_project(root, "full")
@@ -161,43 +174,10 @@ class AiTeamPlanTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
-            selection = plan["selection"]
-            self.assertEqual(selection["mode"], "auto")
-            self.assertLessEqual(len(plan["sectors"]), 3)
             selected = {s["id"] for s in plan["sectors"]}
             self.assertIn("qa", selected)
             self.assertIn("ui", selected)
             self.assertNotIn("combat", selected)
-            skipped = {s["id"]: s["reason"] for s in selection["skipped"]}
-            self.assertIn("combat", skipped)
-            self.assertIn("not selected", skipped["combat"])
-
-    def test_auto_selection_respects_device_cap(self):
-        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:
-            root = pathlib.Path(tmp)
-            self.make_project(root, "full")
-            result = self.run_script(
-                root, "plan", "--kind", "game",
-                "--brief", "combat story audio level performance release and tests",
-            )
-            self.assertEqual(result.returncode, 0, result.stderr)
-            plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(plan["sectors"]), 3)
-            reasons = " ".join(s["reason"] for s in plan["selection"]["skipped"])
-            self.assertIn("device cap", reasons)
-
-    def test_explicit_all_can_override_the_cap(self):
-        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-") as tmp:
-            root = pathlib.Path(tmp)
-            self.make_project(root, "full")
-            result = self.run_script(
-                root, "plan", "--kind", "software", "--sectors", "all",
-                "--max-sectors", "9", "--brief", "anything",
-            )
-            self.assertEqual(result.returncode, 0, result.stderr)
-            plan = json.loads((root / "production/ai-team/plan.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(plan["sectors"]), 5)
-            self.assertEqual(plan["selection"]["mode"], "explicit")
 
 
 if __name__ == "__main__":

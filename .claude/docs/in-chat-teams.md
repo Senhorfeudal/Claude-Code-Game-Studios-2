@@ -10,18 +10,16 @@ is a skill, never an agent. No team skill may be spawned with `Agent` /
 same question widget and the same write-approval protocol the user is already
 using.
 
-## AI TEAM sector exception
+## AI TEAM batch exception
 
-At any `modes.rigor` (`minimal`, `standard` or `full`), `/ai-team` creates real
-OpenCode sessions only for the sectors the project needs.
-Those sessions are not the user's main chat: they are led by a team skill with a
-lead agent and no question widget. In **that mode only**, the team skill
+At any `modes.rigor` (`minimal`, `standard` or `full`), `/ai-team` runs entirely
+in the user's main chat. The `president` loads at most **two** team skills per
+batch, inline — never as subagents. In those batches only, the team skill
 delegates its named specialist passes with the `subagent` tool, collects the
-returns, and hands decisions, conflicts and open questions to the `president`
-agent. It does not call the question tool and does not write game or software
-files. The president consolidates the written results into the main chat at
-**every** rigor, where questions and write approvals happen; answers are relayed
-back to the team skills already orchestrated. Outside an AI TEAM sector session,
+returns, and hands decisions, conflicts and open questions back to the
+president. It does not call the question tool and does not write game or software
+files without main-chat approval. The president asks the user between batches at
+**every** rigor and relays answers to the next batch. Outside an AI TEAM batch,
 the inline rules below remain absolute.
 
 ## Why

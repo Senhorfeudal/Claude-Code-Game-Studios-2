@@ -20,7 +20,7 @@
 > **Current state — 2026-11-28:** 91 agents (90 specialists + `president`), 81 skills
 > and 81 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **140 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> **139 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
 > browser is installed. Current release: **v1.5.0** (2026-11-28).
 
@@ -596,108 +596,69 @@ auto mode.
 
 ### O que é
 
-`/ai-team` transforma o estúdio em **chats de setor reais** (sessões OpenCode de
-verdade, criadas pela API), cada um administrado por uma skill de time que
-delega seus especialistas para subagentes. O **chat principal** — a primeira
-sessão aberta no projeto — continua sendo onde você decide, responde perguntas e
-recebe o resultado final. O `president` é o orquestrador master: ele consolida os
-resultados e devolve um único relatório nesse chat principal.
+`/ai-team` roda **tudo na conversa principal**. Não cria sessões de setor e nunca
+chama uma skill `/team-*` como subagente. O `president` carrega no máximo **duas**
+skills de time por vez, inline, e cada skill de time — que também é um
+orquestrador — delega seus passes de especialista para subagentes. Os resultados
+são gravados em `production/ai-team/results/` e consolidados pelo presidente no
+próprio chat. Funciona em `minimal`, `standard` e `full`; o padrão do template
+continua `minimal`.
 
-Tudo funciona em **`minimal`, `standard` e `full`** — o padrão do template
-continua sendo `minimal`. Fora de uma sessão de setor do AI TEAM, as nove skills
-`/team-*` continuam executando inline no chat do usuário, como antes. Em qualquer
-rigor, o `president` pode perguntar ao usuário e repassar a resposta às skills de
-time já orquestradas.
+O `@brainstorm` **não foi removido**: a skill, o wrapper, o comando e o catálogo
+continuam presentes. Depois de escrever o brief, ele agora oferece `/ai-team`
+como próxima opção — `game --brief @design/game-brief.md` ou `software --brief
+@design/software-brief.md`.
 
 ### Antes de começar
 
-1. Não precisa mudar o rigor. Se o helper de configuração retornar vazio, valem
-   os defaults (`modes.rigor: minimal`, `automation: collaborative`). Um workspace
-   sem `project.yaml` também é aceito. Se quiser `full`, use
-   `/project-settings modes.rigor=full` — é opcional.
+1. Não precisa mudar o rigor. Helper vazio vale como defaults (`minimal`,
+   `collaborative`); workspace sem `project.yaml` também é aceito, usando o mapa
+   embutido.
+2. Use o brief existente, `--brief "..."` / `--brief @arquivo.md`, ou responda à
+   pergunta do skill.
+3. Resolva o runner: `.opencode/scripts/ai-team.py` no projeto, senão
+   `/etc/opencode/scripts/ai-team.py`. Nos comandos abaixo, `$RUNNER` é esse
+   caminho.
 
-2. Tenha um brief. Se `design/game-brief.md` ou `design/software-brief.md`
-   existir, ele é usado automaticamente. Se não existir, use `--brief "..."`,
-   `--brief @caminho/arquivo.md`, ou responda à pergunta que o skill faz. Em
-   workspace vazio, o mapa de setores embutido é usado.
-
-3. Abra o OpenCode na raiz do projeto. O id da sessão principal vem de
-   `OPENCODE_SESSION_ID` e é gravado em `production/ai-team/state.json`.
-
-### Como usar — início rápido
+### Início rápido
 
 ```text
-/ai-team                         # pergunta se é jogo ou software
-/ai-team game                    # pula a pergunta de tipo
+/brainstorm a calm fishing game
+/ai-team game
 /ai-team software --sectors architecture,quality
-/ai-team game --brief @design/game-brief.md
 ```
 
 ### O que acontece depois do comando
 
-1. **Gate de configuração.** O skill usa o que o helper resolveu. Se ele
-   retornou vazio, diz uma vez que os defaults valem (`minimal`,
-   `collaborative`) e continua — nunca bloqueia por rigor e nunca muda a config
-   sozinho.
-
-2. **Primeira pergunta — tipo de projeto.** Se você não escreveu `game` nem
-   `software` depois de `/ai-team`:
-
-   > Which AI TEAM should run?
-   > 1. **Game** — nove times `/team-*`.
-   > 2. **Software** — architecture, stories, implementation, quality, release.
-
-   A pergunta é a última coisa na resposta; você escolhe e o fluxo continua.
-
-3. **Leitura do brief e planejamento.** O skill lê
-   `.opencode/config/ai-team-sectors.json` (ou a cópia embutida, se o workspace
-   estiver vazio) e resolve o runner: `.opencode/scripts/ai-team.py` no projeto,
-   senão `/etc/opencode/scripts/ai-team.py`. Nos comandos abaixo, `$RUNNER` é
-   esse caminho. Ele usa o brief existente e roda:
+1. **Gate de configuração.** Defaults são anunciados uma vez; nunca há bloqueio
+   por rigor e a config não é alterada pelo skill.
+2. **Primeira pergunta — tipo de projeto**, se você não digitou `game` ou
+   `software`: `Game` / `Software`.
+3. **Brief e planejamento.** O runner seleciona os setores necessários, aplica o
+   teto de três e reparte em lotes de **duas** skills:
 
    ```bash
    python3 $RUNNER plan --kind <game|software> \
-     [--sectors auto|<ids>|all] [--max-sectors N] --brief <texto ou @arquivo>
+     [--sectors auto|<ids>|all] [--max-sectors N] [--batch-size 2] --brief <texto ou @arquivo>
    ```
 
-   O padrão é `auto`: seleciona o setor sempre necessário, o setor central e os
-   setores cujas palavras-chave aparecem no brief, com **teto de três sessões**.
-   "Sem combate" evita `combat`. Os setores não escolhidos aparecem como
-   *skipped*, com motivo.
-
-4. **Segunda pergunta — quais chats abrir:**
-
-   > Which sector chats should run?
-   > 1. **Recommended N** — os setores planejados, menor carga.
-   > 2. **Choose sectors** — você nomeia os ids; o teto continua valendo.
-   > 3. **Run all** — todos os setores; exige `--max-sectors 9` e gasta mais memória.
-
-5. **Aprovação de escrita.** Antes de criar qualquer sessão:
-
-   > "May I create these sector sessions and run them? This writes
-   > `production/ai-team/plan.json`, `state.json`, `brief.md` and one result file
-   > per selected sector."
-
-   Só um **sim** explícito autoriza a execução.
-
-6. **Execução dos chats.** Cada setor é criado com seu lead agent, carrega a
-   skill correspondente e delega cada passe de especialista via `subagent`. Os
-   setores rodam **sequencialmente**, com pausa curta entre eles. Cada sessão
-   grava `production/ai-team/results/<setor>.md`. Use
-   `python3 $RUNNER status` para acompanhar.
-
-7. **Consolidação.** O skill roda `ai-team.py report`, lê
-   `.claude/agents/president.md` e faz o passe do presidente **aqui no chat
-   principal**. Você recebe: Run, Sector results, Decisions needed, Conflicts,
-   NOT ASSESSED, Next steps e Verdict. Setores *skipped* são fora de escopo,
-   não falhas — o presidente nunca abre sessões extras.
-
-8. **Perguntas finais e relatório.** Decisões pendentes voltam para você com
-   2–4 opções e `(Recommended)` — em **todos** os modos de rigor, inclusive
-   `minimal`, independente de `modes.automation`. Sua resposta é repassada às
-   skills de time já orquestradas, citando o setor e a decisão, sem abrir uma
-   nova sessão. O arquivo `production/ai-team/consolidated.md` só é escrito após
-   outro "May I write…?".
+4. **Segunda pergunta — quais setores:** `Recommended N` / `Choose sectors` /
+   `Run all`. Depois vem a aprovação para gravar `plan.json`, `state.json` e
+   `brief.md`.
+5. **Lotes de duas skills.** Para cada lote mostrado por `python3 $RUNNER status`:
+   - `python3 $RUNNER batch` imprime as instruções das duas skills e marca o lote
+     `IN_PROGRESS`;
+   - você carrega cada skill **inline neste chat** com a tool `skill` — nunca com
+     `subagent`. Dentro dela, os especialistas são delegados via `subagent`;
+   - após o relatório de cada skill, peça aprovação para gravar
+     `production/ai-team/results/<setor>.md`;
+   - `python3 $RUNNER mark --sector <id> --status COMPLETE --result <caminho>`.
+6. **Perguntas entre lotes.** O presidente pergunta a você em **todos** os
+   rigores, independente de `automation`, e repassa a resposta ao próximo lote,
+   citando setor e decisão. Nenhuma skill de time é spawnada para isso.
+7. **Relatório final.** `python3 $RUNNER report` + o passe do presidente:
+   Run, Sector results, Decisions needed, Conflicts, NOT ASSESSED, Next steps e
+   Verdict. `consolidated.md` só após outro "May I write…?".
 
 ### Opções do comando
 
@@ -705,18 +666,9 @@ time já orquestradas.
 |---|---|---|
 | `game` / `software` | Define o tipo sem perguntar | pergunta |
 | `--sectors` | `auto`, `all` ou ids separados por vírgula | `auto` |
-| `--max-sectors` | Teto de sessões por execução | `3` |
+| `--max-sectors` | Teto de setores | `3` |
+| `--batch-size` | Skills de time por lote | `2` |
 | `--brief` | Texto curto ou `@arquivo.md` | brief existente |
-| `--pause-seconds` | Pausa entre setores no `run` | `2` |
-
-Exemplo completo:
-
-```bash
-python3 $RUNNER plan --kind game \
-  --sectors ui,qa --max-sectors 3 --brief @design/game-brief.md
-python3 $RUNNER run --pause-seconds 2
-python3 $RUNNER report
-```
 
 ### Mapa de setores
 
@@ -725,36 +677,32 @@ python3 $RUNNER report
 | **Jogo** | `combat`, `narrative`, `ui`, `audio`, `level`, `live-ops`, `qa`, `polish`, `release` | `/team-*` correspondente |
 | **Software** | `architecture`, `stories`, `implementation`, `quality`, `release` | `/create-architecture`, `/create-stories`, `/dev-story`, `/qa-plan`, `/release-checklist` |
 
-O mapa completo, com lead agent, palavras-chave e regras de seleção, está em
-`.opencode/config/ai-team-sectors.json`.
+Mapa completo, palavras-chave e regras: `.opencode/config/ai-team-sectors.json`.
 
 ### Arquivos criados
 
 ```text
 production/ai-team/
-├── plan.json            # run id, tipo, rigor, setores e motivo de cada escolha
-├── state.json           # id da sessão principal, ids dos setores e status
+├── plan.json            # run id, tipo, rigor, setores e lotes
+├── state.json           # status dos lotes e de cada setor
 ├── brief.md             # brief usado no run
-├── results/
-│   └── <setor>.md       # um por setor executado
-└── consolidated.md      # opcional, escrito após aprovação
+├── results/<setor>.md   # um por setor executado
+└── consolidated.md      # opcional, após aprovação
 ```
 
-### Entendendo o resultado
+### Vereditos e problemas
 
 - `COMPLETE` — todos os setores planejados têm resultado e não há decisão aberta.
 - `CONCERNS` — há resultados, mas decisões pendentes.
-- `NOT ASSESSED` — API, sessão ou arquivo de resultado faltou.
-
-### Problema comum
+- `NOT ASSESSED` — ferramenta, skill de time ou arquivo faltou.
 
 | Sintoma | Ação |
 |---|---|
-| Helper vazio / sem `project.yaml` | Defaults `minimal` + `collaborative`; o mapa embutido é usado — continue normalmente |
-| Nenhuma pergunta apareceu | Refaça a pergunta em texto numerado e espere |
-| API indisponível | O run reporta `NOT ASSESSED`; nada é inventado |
-| Um setor falhou | Ele fica `FAIL`; os outros continuam; o presidente marca NOT ASSESSED |
-| Muitos setores para o celular | Use `auto` com `--max-sectors 2` e `--pause-seconds 5` |
+| `@brainstorm` não aparece | Ele existe; use `/brainstorm` ou verifique a lista de skills do seu cliente |
+| Helper vazio / sem `project.yaml` | Defaults valem; o mapa embutido é usado |
+| Nenhuma pergunta apareceu | Refaça em texto numerado e espere |
+| Um setor falhou | Fica `FAIL`; os outros continuam; o presidente marca NOT ASSESSED |
+| Equipa pesada | Reduza `--max-sectors 2`; o lote já é limitado a 2 |
 
 ## Design Philosophy
 

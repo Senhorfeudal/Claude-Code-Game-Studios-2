@@ -31,13 +31,13 @@ is asked here with `AskUserQuestion`; nothing is forwarded to a parent. If this
 skill is somehow invoked inside a subagent, stop and tell the caller to load the
 team skill in the main chat. See `.claude/docs/in-chat-teams.md`.
 
-**AI TEAM delegation exception:** when this skill is invoked in an AI TEAM
-sector session (the prompt says `AI TEAM sector run` and names a president), the
-inline rule above is suspended. Delegate each named specialist pass to the
-matching subagent with the `subagent` tool, collect each return, and hand the
-decisions, conflicts and open questions back to the president. Do not call the
-question tool in a sector session and do not write game or software files there
-without the main chat's approval. Outside that mode, every pass stays inline.
+**AI TEAM delegation exception:** when this skill is loaded inline in the main
+chat as one of the president's AI TEAM batches (the prompt says `AI TEAM batch`
+and names a president), this skill is still the orchestrator: delegate each
+named specialist pass to the matching subagent with the `subagent` tool, collect
+each return, and hand decisions, conflicts and open questions back to the
+president. Never spawn this team skill itself as a subagent and never call the
+question tool here. Outside AI TEAM batches, every pass stays inline.
 
 ## Phase 0: Resolve Config
 
