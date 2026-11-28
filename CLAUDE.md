@@ -1,6 +1,6 @@
 # Senhorfeudal Game Studios -- Game Studio Agent Architecture
 
-Indie game and software development managed through 90 coordinated Claude Code subagents (52 game + 38 software).
+Indie game and software development managed through 91 coordinated Claude Code subagents (52 game + 38 software + `president`).
 Each agent owns a specific domain, enforcing separation of concerns and quality.
 
 ## Technology Stack

@@ -17,10 +17,10 @@
   <a href="https://code.claude.com/docs"><img src="https://img.shields.io/badge/built%20for-Claude%20Code-f5f5f5?logo=anthropic" alt="Original template: Claude Code"></a>
 </p>
 
-> **Current state — 2026-11-28:** 90 agents (52 game + 38 software), 80 skills
-> and 80 commands. All agents carry the same anti-error contract. Only keyless
+> **Current state — 2026-11-28:** 91 agents (90 specialists + `president`), 81 skills
+> and 81 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **127 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> **135 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
 > browser is installed. Current release: **v1.5.0** (2026-11-28).
 
@@ -32,7 +32,7 @@ This repository is the OpenCode V2 port of Senhorfeudal Game Studios.
 `AGENTS.md` replaces the root instruction file; `.opencode/skills/` and
 `.opencode/commands/` expose all 80 skills as skills and slash commands;
 `.opencode/agents/` exposes all 90 specialists as subagents (52 game + 38
-software). Three plugins load in the server: `.opencode/plugins/ccgs-bridge/`
+52 game + 38 software). Three plugins load in the server: `.opencode/plugins/ccgs-bridge/`
 bridges the bash validators, `plugins/question-watchdog/` keeps questions
 deliverable on mobile, and `plugins/keyless-no-tools/` adapts keyless providers
 that reject tools or rate-limit anonymous traffic.
@@ -154,6 +154,7 @@ clutter, not evidence.
 - [Project Structure](#project-structure)
 - [Hooks, Permissions and Rules](#hooks-permissions-and-rules)
 - [Studio Mode](#studio-mode)
+- [AI TEAM](#ai-team)
 - [Design Philosophy](#design-philosophy)
 - [Customization](#customization)
 - [Platform Support](#platform-support)
@@ -310,8 +311,8 @@ CLAUDE.md                           # Master configuration
 project.yaml                        # Project settings: engine, modes, goal
 .claude/
   settings.json                     # Hooks, permissions, safety rules
-  agents/                           # 90 agent definitions (52 game + 38 software)
-  skills/                           # 80 SKILL.md files: 77 current skills + 3 legacy aliases
+  agents/                           # 91 agent definitions (90 specialists + president)
+  skills/                           # 81 SKILL.md files: 78 current skills + 3 legacy aliases
                                     #   (changelog, help, settings)
   hooks/                            # 18 scripts (bash) — 15 hook commands across 8 events, two
                                     #   helpers they source (yaml-helper.sh, update-check.sh),
@@ -346,7 +347,7 @@ OpenCode-specific files:
 AGENTS.md                           # Root instructions for OpenCode
 .opencode/
   OPENCODE-PORT.md                  # Mapping, keyless lanes, verification and gaps
-  skills/ commands/ agents/         # 80 / 80 / 90 generated wrappers and subagents
+  skills/ commands/ agents/         # 81 / 81 / 91 generated wrappers and subagents
   plugins/ccgs-bridge/              # Forwards bash validators to tool hooks
   scripts/
     generate-opencode-layer.py      # Regenerates the project layer
@@ -366,7 +367,7 @@ tests/test_keyless_providers.py     # Provider/plugin credential hygiene
 
 Senhorfeudal Game Studios is a template you are meant to edit. `studio-tests/` is how
 you check that an edited or newly written skill still holds up — a catalog of all
-77 skills and 90 agents, per-category quality rubrics, behavioral specs, and
+78 skills and 91 agents, per-category quality rubrics, behavioral specs, and
 templates for writing specs of your own.
 
 ```
@@ -433,7 +434,7 @@ C# under `Assets/Tests/` and C++ under `Source/**/Tests/`.
 
 Everything above is the light path: one brief, a game you play, one feature a
 sitting as it grows. For a team, a long project, or a person who wants the paperwork, the
-same project also has **studio mode**: 90 specialized agents in a studio (52 game + 38 software)
+same project also has **studio mode**: 90 specialized agents (52 game + 38 software) plus a `president`
 hierarchy, a design document per system, architecture decisions, epics and
 sprints, phase gates, and `team-*` pipelines that perform specialist roles
 inline in your current chat — no subagent hand-off and no lost question widget.
@@ -444,8 +445,8 @@ features).
 
 | Category | Count | Description |
 |----------|-------|-------------|
-| **Agents** | 90 | Specialized subagents across game design, software delivery, programming, art, audio, narrative, QA, and production |
-| **Skills** | 77 | Current skills (80 SKILL.md files including 3 legacy aliases), covering every workflow phase (`/prototype`, `/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, `/filesdelete`, `/spy`, etc.) |
+| **Agents** | 91 | 90 specialists across game/software domains plus the `president` AI TEAM orchestrator |
+| **Skills** | 78 | Current skills (81 SKILL.md files including 3 legacy aliases), covering every workflow phase (`/prototype`, `/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, `/filesdelete`, `/spy`, etc.) |
 | **Hooks** | 15 | Automated validation on commits, pushes, asset changes, design-doc reads, writes and registries, session lifecycle, agent audit trail, and gap detection |
 | **Rules** | 14 | Path-scoped coding standards enforced when editing gameplay, engine, AI, UI, network code, scene and asset files, and more |
 | **Templates** | 63 | Document templates for GDDs, software briefs, UX specs, ADRs, sprint plans, HUD design, accessibility, and more |
@@ -497,7 +498,7 @@ programmers keep engine-agnostic core systems.
 
 ### Slash Commands
 
-Type `/` in OpenCode (or Claude Code) to access all 80 skills (plus three old names that point to their new ones):
+Type `/` in OpenCode (or Claude Code) to access all 81 skills (78 current plus three old names that point to their new ones):
 
 **Make a Game**
 `/prototype` `/cut`
@@ -536,7 +537,7 @@ Type `/` in OpenCode (or Claude Code) to access all 80 skills (plus three old na
 `/vertical-slice` `/onboard` `/localize` `/spy` `/opencode`
 
 **Team Orchestration** (roles performed inline in this chat on a single feature)
-`/team-combat` `/team-narrative` `/team-ui` `/team-release` `/team-polish` `/team-audio` `/team-level` `/team-live-ops` `/team-qa`
+`/ai-team` `/team-combat` `/team-narrative` `/team-ui` `/team-release` `/team-polish` `/team-audio` `/team-level` `/team-live-ops` `/team-qa`
 
 ### Does studio mode produce games, or documents?
 
@@ -590,6 +591,32 @@ box. The `guided` and `autonomous` automation settings, and Claude Code's own
 auto mode, trade some of these prompts for speed; see
 [setup-requirements.md](.claude/docs/setup-requirements.md) for the routes into
 auto mode.
+
+## AI TEAM
+
+At `modes.rigor=full`, `/ai-team` turns the studio into a set of real sector
+chats. The first session opened in the project is the main chat; its id is stored
+in `production/ai-team/state.json`. Each sector gets its own OpenCode session:
+
+- **Game** — nine chats led by `/team-combat`, `/team-narrative`, `/team-ui`,
+  `/team-audio`, `/team-level`, `/team-live-ops`, `/team-qa`, `/team-polish` and
+  `/team-release`.
+- **Software** — chats led by `/create-architecture`, `/create-stories`,
+  `/dev-story`, `/qa-plan` and `/release-checklist`.
+
+The sector chat loads its skill with a lead agent. In this mode the team skill's
+normal inline rule is suspended: it delegates each named specialist pass to a
+subagent with `subagent`, collects the returns, and sends decisions and conflicts
+to the `president`. Outside an AI TEAM sector session, team skills still run
+inline in the user's chat.
+
+The president reads `production/ai-team/plan.json`, `state.json` and
+`results/<sector>.md`, then returns one consolidated report to the main chat:
+sector results, decisions needed, conflicts, `NOT ASSESSED` items, next steps and
+a verdict. Questions and write approvals happen in the main chat, not in a
+sector session. The sector map lives in
+`.opencode/config/ai-team-sectors.json`; the runner is
+`.opencode/scripts/ai-team.py` (`plan`, `run`, `report`, `status`).
 
 ## Design Philosophy
 

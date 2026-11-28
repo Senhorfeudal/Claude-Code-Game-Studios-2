@@ -3,7 +3,7 @@
 ## What Is This?
 
 This is a complete Claude Code agent architecture for game development. It
-organizes 90 specialized AI agents (52 game + 38 software) into a studio hierarchy that mirrors
+organizes 90 specialized AI agents (52 game + 38 software) plus a president into a studio hierarchy that mirrors
 real game development teams, with defined responsibilities, delegation
 rules, and coordination protocols. It includes engine-specialist agents
 for Godot, Unity, and Unreal — each with dedicated sub-specialists for
@@ -171,6 +171,7 @@ Ask yourself: "What department would handle this in a real studio?"
 | `/team-audio` | Orchestrate full audio team pipeline |
 | `/team-level` | Orchestrate full level creation pipeline |
 | `/team-live-ops` | Orchestrate live-ops team for seasons, events, and post-launch content |
+| `/ai-team` | Full-rigor AI TEAM: real sector chats, delegated specialists, president report in the main chat |
 | `/team-qa` | Orchestrate full QA team cycle — test plan, test cases, smoke check, sign-off |
 | `/qa-plan` | Generate a QA test plan for a sprint or feature |
 | `/bug-triage` | Re-prioritize open bugs, assign to sprints, surface systemic trends |
@@ -311,8 +312,8 @@ CLAUDE.md                          -- Master config (read this first, ~80 lines)
 project.yaml                       -- Machine-readable project config (engine, modes, stage) — source of truth
 .claude/
   settings.json                    -- Claude Code hooks and project settings
-  agents/                          -- 51 agent definitions (YAML frontmatter)
-  skills/                          -- 80 SKILL.md files: 77 slash commands + 3 legacy aliases
+  agents/                          -- 91 agent definitions (90 specialists + president)
+  skills/                          -- 81 SKILL.md files: 78 slash commands + 3 legacy aliases
   hooks/                           -- 15 hook commands across 8 events (.sh, wired by settings.json)
                                       + yaml-helper.sh, update-check.sh
   rules/                           -- 14 path-specific rule files

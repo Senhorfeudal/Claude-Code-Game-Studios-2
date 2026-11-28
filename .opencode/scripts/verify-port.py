@@ -70,10 +70,10 @@ def check_files() -> None:
     wrappers = sorted(p.parent.name for p in (ROOT / ".opencode/skills").glob("*/SKILL.md"))
     commands = sorted(p.stem for p in (ROOT / ".opencode/commands").glob("*.md"))
     if upstream == wrappers == commands:
-        record("files: 80 skills + 80 commands", "PASS", f"{len(upstream)} IDs aligned")
+        record("files: skills + commands aligned", "PASS", f"{len(upstream)} IDs aligned")
     else:
         record(
-            "files: 80 skills + 80 commands",
+            "files: skills + commands aligned",
             "FAIL",
             f"upstream={len(upstream)} wrappers={len(wrappers)} commands={len(commands)}",
         )

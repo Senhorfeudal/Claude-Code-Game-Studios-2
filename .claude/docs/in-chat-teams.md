@@ -10,6 +10,18 @@ is a skill, never an agent. No team skill may be spawned with `Agent` /
 same question widget and the same write-approval protocol the user is already
 using.
 
+## AI TEAM sector exception
+
+At `modes.rigor=full`, `/ai-team` creates a real OpenCode session per sector.
+Those sessions are not the user's main chat: they are led by a team skill with a
+lead agent and no question widget. In **that mode only**, the team skill
+delegates its named specialist passes with the `subagent` tool, collects the
+returns, and hands decisions, conflicts and open questions to the `president`
+agent. It does not call the question tool and does not write game or software
+files. The president consolidates the written results into the main chat, where
+questions and write approvals happen. Outside an AI TEAM sector session, the
+inline rules below remain absolute.
+
 ## Why
 
 A team forwarded into a subagent conversation loses the question widget. Its

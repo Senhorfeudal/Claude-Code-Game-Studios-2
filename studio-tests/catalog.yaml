@@ -379,6 +379,17 @@ skills:
     priority: low
     category: utility
 
+  - name: ai-team
+    spec: studio-tests/skills/utility/ai-team.md
+    last_static: ""
+    last_static_result: ""
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    priority: low
+    category: utility
+
   - name: project-stage-detect
     spec: studio-tests/skills/utility/project-stage-detect.md
     last_static: ""
@@ -856,6 +867,14 @@ agents:
   # Tier 1 Directors
   - name: creative-director
     spec: studio-tests/agents/directors/creative-director.md
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    category: director
+
+  - name: president
+    spec: studio-tests/agents/directors/president.md
     last_spec: ""
     last_spec_result: ""
     last_category: ""

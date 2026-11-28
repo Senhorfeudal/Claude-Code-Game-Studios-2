@@ -24,11 +24,11 @@ faz a ponte dos validators bash existentes. O `CLAUDE.md` original foi mantido;
 | Configuração | `.opencode/opencode.jsonc` | `instructions`, plugins, watcher e permissões traduzidas de `.claude/settings.json` (bloqueios de `rm -rf`, force push, `.env`, assets binários etc.). |
 | Skills | `.opencode/skills/<id>/SKILL.md` (80) | Wrappers que preservam `name`/`description`/`autoinvoke` e instruem o modelo a ler o `SKILL.md` original e seus `references/`. |
 | Comandos | `.opencode/commands/<id>.md` (80) | `/prototype`, `/start`, `/skill-test`, … — cada comando carrega a skill correspondente e repassa `$ARGUMENTS`. |
-| Agents | `.opencode/agents/<id>.md` (90: 52 jogo + 38 software, incluindo `web-android-specialist`) | `mode: subagent`, `steps` a partir de `maxTurns`, permissões derivadas de `tools`/`disallowedTools` e nota sobre o tier original. |
+| Agents | `.opencode/agents/<id>.md` (91: 52 jogo + 38 software + `president`, incluindo `web-android-specialist`) | `mode: subagent`, `steps` a partir de `maxTurns`, permissões derivadas de `tools`/`disallowedTools` e nota sobre o tier original. |
 | Hooks | `.opencode/plugins/ccgs-bridge/index.js` | Encaminha `validate-commit.sh`, `validate-push.sh`, `validate-write.sh`, `validate-registry.sh`, `validate-assets.sh` e `validate-skill-change.sh` para os hooks de ferramenta do OpenCode, com fail-open. |
 | Question fallback | `plugins/question-watchdog/index.ts` | Plugin já existente no upstream, agora ativado pela config do projeto. |
 | Lanes keyless | `plugins/keyless-no-tools/index.ts` | Remove ferramentas de lanes sem suporte, bloqueia delegação e trata HTTP 429 do OVH com retry e fallback para `kilo-free`. |
-| Ferramentas | `.opencode/scripts/generate-opencode-layer.py`, `.opencode/scripts/sync-system-layer.py`, `.opencode/scripts/verify-port.py`, `.opencode/scripts/smoke-web-android.py` | Regeneração determinística da camada, sincronização com `/etc/opencode`, verificação de arquivos + API + ativação de skill e smoke web/Android. |
+| Ferramentas | `.opencode/scripts/generate-opencode-layer.py`, `.opencode/scripts/sync-system-layer.py`, `.opencode/scripts/verify-port.py`, `.opencode/scripts/smoke-web-android.py`, `.opencode/scripts/ai-team.py` | Regeneração determinística da camada, sincronização com `/etc/opencode`, verificação de arquivos + API + ativação de skill, smoke web/Android e orquestração de sector chats do AI TEAM. |
 | Documentação | `README.md`, `CHANGELOG.md`, este relatório | README apresenta o repositório como port para OpenCode V2 (com Claude Code como compatibilidade) e linka os detalhes. |
 
 Os 80 `SKILL.md` upstream não foram alterados: o wrapper apenas delega para
@@ -46,6 +46,18 @@ registrados como nota, não como contas separadas. O plugin
 `plugins/keyless-no-tools` remove ferramentas das lanes sem suporte, bloqueia
 delegação nelas e trata HTTP 429 do OVH com uma retry curta antes de devolver o
 trabalho para fallback em `kilo-free`.
+
+### AI TEAM (`modes.rigor=full`)
+
+O skill `/ai-team` cria uma sessão OpenCode real por setor e guarda o id da
+sessão principal (`OPENCODE_SESSION_ID`) em `production/ai-team/state.json`.
+Cada sessão carrega uma skill `/team-*` (jogo) ou uma skill de software com seu
+lead agent; nesse modo específico a skill delega cada passe de especialista a
+subagents e devolve decisões e conflitos ao `president`. Fora de uma sessão de
+setor, as skills `/team-*` continuam rigorosamente inline. Os resultados são
+escritos em `production/ai-team/results/` e consolidados pelo `president` no chat
+principal. Mapa de setores: `.opencode/config/ai-team-sectors.json`; runner:
+`.opencode/scripts/ai-team.py`.
 
 ## 3. Traduções de runtime
 
@@ -85,17 +97,17 @@ trabalho para fallback em `kilo-free`.
 | Verificação | Comando | Resultado |
 | --- | --- | --- |
 | Port end-to-end | `python3 .opencode/scripts/verify-port.py` | **10/10 PASS** |
-| Descoberta via API | incluído no verificador | 80/80 skills, 80/80 commands, 90/90 agents |
+| Descoberta via API | incluído no verificador | 81/81 skills, 81/81 commands, 91/91 agents |
 | Wrapper prevalece sobre o fallback `.claude/skills` | incluído no verificador | `PASS` para `skill-test` |
 | Plugins carregados | `/api/plugin` | `ccgs-bridge`, `question-watchdog` e `keyless-no-tools` `active` |
 | Ativação de skill em sessão | `/api/experimental/session/{id}/skill` | HTTP `204`, incluindo aliases ocultos (`changelog`, `story-done`) |
 | Linter estático das skills | `bash .claude/scripts/skill-lint.sh all --root .` | 80 skills × 7 checks processados, sem falha dura |
-| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **127 testes OK, 2 skipped** |
+| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **135 testes OK, 2 skipped** |
 | Sintaxe dos hooks | `find .claude -name '*.sh' -print0 \| xargs -0 -n 1 bash -n` | OK |
 | Smoke dos validators | payloads de exemplo para `validate-commit.sh` e `validate-write.sh` | exit `0` |
 | Verificação de agents | `bash .claude/scripts/agent-check.sh .` | concluído sem erro |
 | Invocação real de `skill-test` | `opencode2 run ...` | Skill carregada; geração final **NOT ASSESSED** — cota do modelo gratuito esgotada |
-| Sync repo → `/etc/opencode` | `python3 .opencode/scripts/sync-system-layer.py` | 80 skills, 80 commands, 90 agents sincronizados e regenerados |
+| Sync repo → `/etc/opencode` | `python3 .opencode/scripts/sync-system-layer.py` | 81 skills, 81 commands, 91 agents sincronizados e regenerados |
 | Smoke web/Android | `python3 .opencode/scripts/smoke-web-android.py` | **NOT ASSESSED** — Playwright/Chromium não instalados neste dispositivo |
 
 ### Sobre as 17 observações estruturais do linter
@@ -253,9 +265,9 @@ versão do framework).
 
 A camada também foi instalada de forma global em `$OPENCODE_CONFIG_DIR`
 (`/root/.oc-opencode2/config/opencode/`): 80 skills completas (com `references/`),
-80 commands, 90 agents, plugins, instruções e permissões, todos copiados do
+81 commands, 91 agents, plugins, instruções e permissões, todos copiados do
 repositório (sem symlink). A verificação em `/tmp/opencode/global-check`
-confirmou 80/80 skills, 80/80 commands, 90/90 agents, 3/3 plugins ativos
+confirmou 81/81 skills, 81/81 commands, 91/91 agents, 3/3 plugins ativos
 (`ccgs-bridge`, `question-watchdog`, `keyless-no-tools`) e ativação de
 `skill-test` com HTTP 204. Dentro deste repositório, a camada local
 `.opencode/` continua tendo precedência sobre a cópia global; a camada nativa

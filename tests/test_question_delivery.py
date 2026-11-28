@@ -73,9 +73,9 @@ class QuestionWidgetAgentTests(unittest.TestCase):
         self.assertIn('tools: Read, Glob, Grep', text)
         self.assertNotIn('Write', text.split('\n## ')[0])
         count = len(list((ROOT / '.claude/agents').glob('*.md')))
-        self.assertEqual(count, 90, 'agent count drifted from the docs')
+        self.assertEqual(count, 91, 'agent count drifted from the docs')
         claude = (ROOT / 'CLAUDE.md').read_text(encoding='utf-8')
-        self.assertIn('90 coordinated Claude Code subagents', claude)
+        self.assertIn('91 coordinated Claude Code subagents', claude)
 
 
 class SubagentQuestionBoundaryTests(unittest.TestCase):
@@ -95,7 +95,7 @@ class SubagentQuestionBoundaryTests(unittest.TestCase):
 
     def test_every_agent_declares_the_unified_question_clause(self):
         paths = sorted((ROOT / '.claude/agents').glob('*.md'))
-        self.assertEqual(len(paths), 90, 'agent count drifted from the docs')
+        self.assertEqual(len(paths), 91, 'agent count drifted from the docs')
         offenders = []
         for path in paths:
             text = path.read_text(encoding='utf-8')
@@ -109,7 +109,7 @@ class SubagentQuestionBoundaryTests(unittest.TestCase):
 
     def test_every_agent_spec_requires_the_subagent_boundary(self):
         paths = sorted((ROOT / 'studio-tests/agents').rglob('*.md'))
-        self.assertEqual(len(paths), 90, 'agent spec count drifted from the catalog')
+        self.assertEqual(len(paths), 91, 'agent spec count drifted from the catalog')
         offenders = []
         for path in paths:
             text = path.read_text(encoding='utf-8')

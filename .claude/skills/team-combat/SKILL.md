@@ -32,6 +32,14 @@ is asked here with `AskUserQuestion`; nothing is forwarded to a parent. If this
 skill is somehow invoked inside a subagent, stop and tell the caller to load the
 team skill in the main chat. See `.claude/docs/in-chat-teams.md`.
 
+**AI TEAM delegation exception:** when this skill is invoked in an AI TEAM
+sector session (the prompt says `AI TEAM sector run` and names a president), the
+inline rule above is suspended. Delegate each named specialist pass to the
+matching subagent with the `subagent` tool, collect each return, and hand the
+decisions, conflicts and open questions back to the president. Do not call the
+question tool in a sector session and do not write game or software files there
+without the main chat's approval. Outside that mode, every pass stays inline.
+
 ## Phase 0: Resolve Config
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys review_mode,automation,team.size,workflow`
@@ -245,7 +253,7 @@ Common blockers:
 
 Every write in this pipeline is made by this orchestrator in the current chat.
 Before each write, show the draft or the exact file set and ask "May I write this
-to [path]?"; wait for approval. There is no subagent exception — no role writes
+to [path]?"; wait for approval. There is no subagent exception outside AI TEAM sector mode — no role writes
 on its own, and no write happens while a question is still open.
 
 Implementation files (code, shaders, audio and assets) are named as one set

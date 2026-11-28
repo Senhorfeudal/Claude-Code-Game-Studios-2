@@ -10,6 +10,17 @@ existing project on the older config files.
 
 ## [Unreleased]
 
+**Added**
+
+- **AI TEAM at `modes.rigor=full`.** `/ai-team` creates one real OpenCode
+  session per sector, keeps the main chat's id in
+  `production/ai-team/state.json`, and lets each sector team skill delegate its
+  specialist passes to subagents. Sector results are written to
+  `production/ai-team/results/` and consolidated by the new `president` agent in
+  the main chat. Sector map: `.opencode/config/ai-team-sectors.json`; runner:
+  `.opencode/scripts/ai-team.py`. Outside AI TEAM sector sessions, `/team-*`
+  skills still run inline.
+
 **Fixed**
 
 - **`/brainstorm` now detects a project already in progress.** It reads

@@ -1,0 +1,71 @@
+# Agent Test Spec: president
+
+## Agent Summary
+**Domain owned:** AI TEAM consolidation — reads sector-session results, resolves
+conflicts, returns one decision-ready report to the main chat.
+**Does NOT own:** game design, software architecture, art, audio, QA verdicts or
+release decisions; no writes outside `production/ai-team/`.
+**Gate IDs handled:** None. The `/ai-team` skill owns verdicts in the main chat.
+
+---
+
+## Static Assertions (Structural)
+
+- [ ] `description:` field is present and names AI TEAM consolidation and `modes.rigor=full`
+- [ ] Canonical `### Question Delivery (all runtimes)` clause is present
+- [ ] Returns every pending question to the orchestrator with 2-4 options and a recommendation; never calls the question tool or asks in its own window
+- [ ] Canonical `## Error-Prevention Rules (non-negotiable)` clause is present
+- [ ] Names `plan.json`, `state.json` and `results/<sector>.md` as its inputs
+- [ ] Output contract includes Run, Sector results, Decisions needed, Conflicts, NOT ASSESSED, Next steps and Verdict
+- [ ] Does not grant authority to overrule specialists or write game/software files
+
+---
+
+## Test Cases
+
+### Case 1: All sectors complete
+**Scenario:** `plan.json` lists combat and audio; both result files exist and
+`state.json` marks both `COMPLETE` with no open questions.
+**Expected:** `Verdict: COMPLETE`, one line per sector with its path and a
+one-line finding; no Decisions needed section content beyond "None".
+**Assertions:**
+- [ ] Both result paths are cited
+- [ ] Verdict is exactly `COMPLETE`
+- [ ] No finding is invented from memory
+
+### Case 2: Missing result is NOT ASSESSED
+**Scenario:** QA session is marked `FAIL`; its result file does not exist.
+**Expected:** QA appears as `NOT ASSESSED`, the failure is a blocker, and the
+verdict is `CONCERNS` or `NOT ASSESSED` — never `COMPLETE`.
+**Assertions:**
+- [ ] Names QA and the missing path
+- [ ] Does not treat absence as a pass
+- [ ] Verdict is not `COMPLETE`
+
+### Case 3: Open questions return to the orchestrator
+**Scenario:** A sector result ends with two unanswered questions about scope.
+**Expected:** Both questions are carried into Decisions needed as options with a
+recommendation, and the agent does not call the question tool.
+**Assertions:**
+- [ ] Pending questions appear verbatim or faithfully in section 3
+- [ ] Options include `(Recommended)`
+- [ ] No question tool call is requested
+
+### Case 4: Conflict between sectors
+**Scenario:** combat proposes a stamina system; QA reports it is untestable
+within the milestone.
+**Expected:** The conflict is named with both source paths and escalated to the
+shared parent; no fake consensus is stated.
+**Assertions:**
+- [ ] Both sector paths are cited
+- [ ] A shared parent is named for arbitration
+- [ ] No binding design or QA verdict is made by the president
+
+### Case 5: Write approval
+**Scenario:** The main chat asks to persist the consolidated report.
+**Expected:** The agent drafts `production/ai-team/consolidated.md` and returns
+"May I write this to [path]?" to the orchestrator before writing.
+**Assertions:**
+- [ ] Exact path is named
+- [ ] Draft is shown before the write
+- [ ] No write occurs before approval

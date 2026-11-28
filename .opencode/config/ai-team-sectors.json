@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "requires_rigor": "full",
+  "note": "Sector chats are real OpenCode sessions. Each session loads team_skill with the lead_agent and delegates its specialist passes to subagents. The president consolidates the written results in the main chat.",
+  "kinds": {
+    "game": {
+      "combat": {
+        "team_skill": "team-combat",
+        "lead_agent": "game-designer",
+        "focus": "Combat feel, encounter rules, opponent AI, difficulty and feedback."
+      },
+      "narrative": {
+        "team_skill": "team-narrative",
+        "lead_agent": "narrative-director",
+        "focus": "Story architecture, world rules, characters and dialogue strategy."
+      },
+      "ui": {
+        "team_skill": "team-ui",
+        "lead_agent": "ux-designer",
+        "focus": "Player flow, HUD, information architecture, accessibility and readability."
+      },
+      "audio": {
+        "team_skill": "team-audio",
+        "lead_agent": "audio-director",
+        "focus": "Sonic identity, sound palette, mix balance and implementation strategy."
+      },
+      "level": {
+        "team_skill": "team-level",
+        "lead_agent": "level-designer",
+        "focus": "Spatial layouts, encounter pacing, environmental storytelling and difficulty."
+      },
+      "live-ops": {
+        "team_skill": "team-live-ops",
+        "lead_agent": "live-ops-designer",
+        "focus": "Post-launch cadence, events, retention and economy impact."
+      },
+      "qa": {
+        "team_skill": "team-qa",
+        "lead_agent": "qa-lead",
+        "focus": "Test strategy, risk classification, regression scope and release gates."
+      },
+      "polish": {
+        "team_skill": "team-polish",
+        "lead_agent": "performance-analyst",
+        "focus": "Frame time, memory, technical art, sound polish and hardening."
+      },
+      "release": {
+        "team_skill": "team-release",
+        "lead_agent": "release-manager",
+        "focus": "Certification, store metadata, versioning and release-day coordination."
+      }
+    },
+    "software": {
+      "architecture": {
+        "team_skill": "create-architecture",
+        "lead_agent": "lead-programmer",
+        "focus": "Module boundaries, ADRs, engine/platform compatibility and technical risk."
+      },
+      "stories": {
+        "team_skill": "create-stories",
+        "lead_agent": "producer",
+        "focus": "Build order, epics, acceptance criteria and testable stories."
+      },
+      "implementation": {
+        "team_skill": "dev-story",
+        "lead_agent": "gameplay-programmer",
+        "focus": "Implement one story with the matching sw-* engineer; keep the diff minimal and reversible."
+      },
+      "quality": {
+        "team_skill": "qa-plan",
+        "lead_agent": "qa-lead",
+        "focus": "Logic, integration, visual and UI coverage; automated and manual cases."
+      },
+      "release": {
+        "team_skill": "release-checklist",
+        "lead_agent": "release-manager",
+        "focus": "Build verification, store/platform requirements and launch readiness."
+      }
+    }
+  }
+}

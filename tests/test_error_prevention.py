@@ -38,15 +38,15 @@ class SharedErrorPreventionTests(unittest.TestCase):
         self.assertEqual(offenders, [], "\n".join(offenders[:20]))
 
     def test_repository_claude_agents(self):
-        self.assert_layer(ROOT / ".claude/agents", 90)
+        self.assert_layer(ROOT / ".claude/agents", 91)
 
     def test_repository_opencode_agents(self):
-        self.assert_layer(ROOT / ".opencode/agents", 90)
+        self.assert_layer(ROOT / ".opencode/agents", 91)
 
     @unittest.skipUnless(SYSTEM.is_dir(), "system OpenCode layer not present")
     def test_system_sources_and_generated_agents(self):
-        self.assert_layer(SYSTEM / "source/agents", 90)
-        self.assert_layer(SYSTEM / "agents", 90)
+        self.assert_layer(SYSTEM / "source/agents", 91)
+        self.assert_layer(SYSTEM / "agents", 91)
 
     def test_generator_keeps_the_contract(self):
         source = (ROOT / "tools/import_flatlogic_agents.py").read_text(encoding="utf-8")

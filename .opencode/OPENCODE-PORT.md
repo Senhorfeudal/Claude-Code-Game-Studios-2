@@ -1,6 +1,6 @@
 # OpenCode port notes
 
-This repository is the Senhorfeudal Game Studios template (90 agents — 52 game + 38 software — and 80 skills)
+This repository is the Senhorfeudal Game Studios template (90 specialists — 52 game + 38 software — plus 1 president, and 81 skills)
 with a native OpenCode V2 layer. The upstream Claude Code files are kept intact
 under `.claude/`; the generated layer lives under `.opencode/` and is produced by
 `.opencode/scripts/generate-opencode-layer.py`.
@@ -52,7 +52,13 @@ python3 .opencode/scripts/generate-opencode-layer.py
   branch loads `references/software-concept.md`, writes `design/software-brief.md`
   and selects one of the 38 `sw-*` roles from `docs/software-agents.md`; it never
   loads game director gates. Those roles are ported like any other agent.
-- **Agents.** All 90 (52 game + 38 software) are subagents with permissions derived from their original
+- **AI TEAM.** At `modes.rigor=full`, `/ai-team` uses `/api/session` to open one
+  session per sector, loads its team skill with a lead agent, delegates
+  specialist passes to subagents in those sessions, and consolidates the written
+  results through `president` in the main chat. Sector map:
+  `.opencode/config/ai-team-sectors.json`; runner: `.opencode/scripts/ai-team.py`.
+  Outside a sector session, `/team-*` skills still run inline.
+- **Agents.** All 91 (90 specialists + `president`) are subagents with permissions derived from their original
   `tools`/`disallowedTools`. Every agent carries the shared "Error-Prevention Rules"
   contract (`UNVERIFIED`, `NOT ASSESSED`, no silent guesses, no writes before approval). Agents with the “Question Delivery (all runtimes)”
   clause also get a `question` deny rule. `model: opus|sonnet|haiku` becomes an
@@ -100,7 +106,7 @@ effective directory is `$OPENCODE_CONFIG_DIR`
 ├── opencode.jsonc          # permissions, instructions, plugins, watcher
 ├── skills/                 # 80 upstream skills, including references/
 ├── commands/               # 80 slash commands
-├── agents/                 # 90 subagents (52 game + 38 software)
+├── agents/                 # 91 subagents (90 specialists + president)
 ├── plugins/                # ccgs-bridge + question-watchdog + keyless-no-tools
 ├── instructions/           # copies of this note and the full report
 └── .claude/                # validators and helper scripts used by the bridge
