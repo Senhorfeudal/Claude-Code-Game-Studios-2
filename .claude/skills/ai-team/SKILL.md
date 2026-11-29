@@ -35,6 +35,14 @@ Never block for rigor. Use the resolved config as-is; if the helper returned no
 block, say once that defaults apply (`modes.rigor: minimal`,
 `automation: collaborative`) and continue. Do not change the config yourself.
 
+Set `PROJECT_ROOT` to the current project workspace: in Claude Code use
+`$CLAUDE_PROJECT_DIR`; in OpenCode use the directory holding `project.yaml`.
+Set `RUNNER` to `.opencode/scripts/ai-team.py` when that file exists in the
+project, otherwise to `/etc/opencode/scripts/ai-team.py`. **Every** runner call
+below uses `python3 "$RUNNER" --root "$PROJECT_ROOT" …`. This is mandatory: the
+installed copy lives under `/etc/opencode`, and without `--root` it would write
+prototypes and results beside the script instead of inside the project.
+
 An empty workspace is valid: no `project.yaml`, no local
 `.opencode/config/ai-team-sectors.json` and no design brief. In that case use the
 packaged sector map and default settings, say what is missing, and continue with
@@ -47,7 +55,7 @@ team skill is ever spawned as a subagent.
 
 ## 0b. Existing-project gate
 
-Before the kind question, run `python3 $RUNNER detect`. It reports design docs,
+Before the kind question, run `python3 "$RUNNER" --root "$PROJECT_ROOT" detect`. It reports design docs,
 an active checkpoint, source files and prototypes. If it reports
 `NO_EXISTING_PROJECT`, continue to section 1.
 
@@ -129,7 +137,7 @@ override.
 Record the exact answers before planning:
 
 ```bash
-python3 $RUNNER profile --kind <game|software> \\
+python3 "$RUNNER" --root "$PROJECT_ROOT" profile --kind <game|software> \\
   --idea "<description in the user's exact words>" \\
   --orientation <horizontal|vertical|both> \\
   --type "<answer 2>" --style "<answer 4>" --genre "<answer 3>" \\
@@ -146,7 +154,7 @@ This prevents spending several team batches on an idea that the user has not
 played. Run:
 
 ```bash
-python3 $RUNNER prototype --kind <game|software> --idea "..."
+python3 "$RUNNER" --root "$PROJECT_ROOT" prototype --kind <game|software> --idea "..."
 ```
 
 This creates `production/ai-team/prototypes/vN/` and records the state as
@@ -161,15 +169,15 @@ After the user has played it, ask with the question tool:
 > 2. **PIVOT** — change direction; keep what works and fix what does not.
 > 3. **KILL** — abandon this idea; do not start any team batch.
 
-- **PROCEED:** record `python3 $RUNNER prototype-verdict PROCEED` and continue to
+- **PROCEED:** record `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype-verdict PROCEED` and continue to
   section 3 (phase and work queue). The president will start team batches from
   the approved prototype.
 - **PIVOT:** archive the current prototype under `prototypes/vN/` (it is never
-  deleted), record `python3 $RUNNER prototype-verdict PIVOT`, run
-  `python3 $RUNNER prototype --kind ... --idea "<new idea>"` with a revised idea,
+  deleted), record `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype-verdict PIVOT`, run
+  `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype --kind ... --idea "<new idea>"` with a revised idea,
   build the new prototype and ask the verdict again. Repeat until PROCEED or
   KILL.
-- **KILL:** record `python3 $RUNNER prototype-verdict KILL`. Stop the AI TEAM
+- **KILL:** record `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype-verdict KILL`. Stop the AI TEAM
   run here with `NOT ASSESSED`; no team batch is opened.
 
 Never mark PROCEED without a real play session. Without a browser on this
@@ -177,7 +185,7 @@ device, the smoke check reports `NOT ASSESSED`; do not pretend it passed.
 
 ## 3. Phase and work queue — before sector selection
 
-Run `python3 $RUNNER phase`. It reads project artifacts and reports the detected
+Run `python3 "$RUNNER" --root "$PROJECT_ROOT" phase`. It reads project artifacts and reports the detected
 phase, its goal, the team skills that fit, the direct subagents that fit and the
 skills to avoid. The source of truth is
 `.opencode/config/ai-team-work-map.json`.
@@ -212,7 +220,8 @@ does not contain.
 Resolve the runner first: use `.opencode/scripts/ai-team.py` in the current
 project when it exists; otherwise use the installed copy
 `/etc/opencode/scripts/ai-team.py` (or the packaged studio copy). Call it
-`$RUNNER` below. An empty workspace falls back to the packaged sector map.
+`$RUNNER` below, and always pass `--root "$PROJECT_ROOT"` as defined in section
+0. An empty workspace falls back to the packaged sector map.
 
 Run the planner (no API calls, no sessions). The default is `auto`: it selects
 the always-required sector, the default core sector and sectors whose keywords
@@ -220,7 +229,7 @@ appear in the brief, caps the list at **three** sectors and splits them into
 batches of **two** team skills. Skipped sectors are recorded with a reason.
 
 ```bash
-python3 $RUNNER plan --kind <game|software> \
+python3 "$RUNNER" --root "$PROJECT_ROOT" plan --kind <game|software> \
   [--sectors auto|<ids>|all] [--max-sectors N] [--batch-size 2] \
   [--phase <id>] --brief <text or @path>
 ```
@@ -249,9 +258,9 @@ Do **not** create sector sessions and do **not** pass a `/team-*` id to
 `subagent`. The team skills are orchestrators themselves: they run inline here
 and delegate their specialist passes to subagents.
 
-For each batch shown by `python3 $RUNNER status`:
+For each batch shown by `python3 "$RUNNER" --root "$PROJECT_ROOT" status`:
 
-1. Run `python3 $RUNNER batch [--number N]`. It prints the exact instructions
+1. Run `python3 "$RUNNER" --root "$PROJECT_ROOT" batch [--number N]`. It prints the exact instructions
    for the two team skills in that batch and marks the batch `IN_PROGRESS`.
 2. Load each named team skill **inline in this chat** with the `skill` tool (or
    read its `SKILL.md`). Inside it, delegate each named specialist pass to the
@@ -264,9 +273,9 @@ For each batch shown by `python3 $RUNNER status`:
    wrap a `/team-*` id in a subagent call.
 3. After each skill's report, show it compactly and ask approval before writing
    `production/ai-team/results/<sector>.md`.
-4. Run `python3 $RUNNER mark --sector <id> --status COMPLETE --result <path>`.
+4. Run `python3 "$RUNNER" --root "$PROJECT_ROOT" mark --sector <id> --status COMPLETE --result <path>`.
    A failed skill is marked `FAIL`; the others still continue.
-5. Between batches, run `python3 $RUNNER report`, let the president ask any user
+5. Between batches, run `python3 "$RUNNER" --root "$PROJECT_ROOT" report`, let the president ask any user
    question, relay the answer to the **next batch** by naming its sector and the
    exact decision, then continue with the following batch.
 
@@ -278,7 +287,7 @@ unavailable, report `NOT ASSESSED` with the exact command; never fake results.
 After the last batch, run:
 
 ```bash
-python3 $RUNNER report
+python3 "$RUNNER" --root "$PROJECT_ROOT" report
 ```
 
 Then read `.claude/agents/president.md` in full and perform its pass **inline in

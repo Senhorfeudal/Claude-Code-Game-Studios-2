@@ -52,6 +52,10 @@ or the general programmers for a Web project.
   After editing agents, skills, commands or plugins, regenerate with
   `python3 .opencode/scripts/generate-opencode-layer.py` and mirror it with
   `python3 .opencode/scripts/sync-system-layer.py`.
+- **AI TEAM runner**: always call `$RUNNER` with `--root <workspace>` (the
+  directory holding `project.yaml`). The installed copy lives in
+  `/etc/opencode/scripts/`; without `--root` it would write `production/ai-team/`
+  beside the script instead of into this project.
 - At any `modes.rigor` (`minimal`, `standard` or `full`), `/ai-team` runs in this
   main chat: the `president` loads at most **two** team skills per batch, inline
   (never as subagents), each team skill delegates specialist subagents, and the

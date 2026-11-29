@@ -20,7 +20,7 @@
 > **Current state — 2026-11-28:** 91 agents (90 specialists + `president`), 81 skills
 > and 81 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **157 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> **160 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
 > browser is installed. Current release: **v1.5.0** (2026-11-28).
 
@@ -631,7 +631,10 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
    pergunta do skill.
 3. Resolva o runner: `.opencode/scripts/ai-team.py` no projeto, senão
    `/etc/opencode/scripts/ai-team.py`. Nos comandos abaixo, `$RUNNER` é esse
-   caminho.
+   caminho e `$PROJECT_ROOT` é a pasta do projeto (a que contém `project.yaml`).
+   **Sempre** use `python3 "$RUNNER" --root "$PROJECT_ROOT" <comando>`: sem
+   `--root`, a cópia instalada em `/etc/opencode` gravaria
+   `production/ai-team/` ao lado do script, fora do projeto.
 
 ### Início rápido
 
@@ -645,7 +648,7 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
 
 1. **Gate de configuração.** Defaults são anunciados uma vez; nunca há bloqueio
    por rigor e a config não é alterada pelo skill.
-2. **Detecção de projeto em andamento.** O skill roda `python3 $RUNNER detect`.
+2. **Detecção de projeto em andamento.** O skill roda `python3 "$RUNNER" --root "$PROJECT_ROOT" detect`.
    Se houver documentos de design, checkpoint ativo, código ou protótipo, ele
    pergunta: `Suggest improvements` (recomendado) / `Refine a known area` /
    `Document what is built` / `Start a separate project`. Em *Suggest
@@ -671,14 +674,14 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
    - **Platform** — browser, mobile, desktop, console;
    - **Engine / Stack** — Web/sem engine ainda, Godot 4, Unity, Unreal.
 
-   As respostas são gravadas com `python3 $RUNNER profile --kind ... --idea
+   As respostas são gravadas com `python3 "$RUNNER" --root "$PROJECT_ROOT" profile --kind ... --idea
    "suas palavras exatas" --orientation <horizontal|vertical|both> --type ...
    --style ... --genre ... --platform ... --engine ...`. Se um brief ou
    `project.yaml` já responder a um item, ele aparece como `(Recommended)`.
 5. **Gate de protótipo — antes de qualquer equipe.** Rode:
 
    ```bash
-   python3 $RUNNER prototype --kind <game|software> --idea "..."
+   python3 "$RUNNER" --root "$PROJECT_ROOT" prototype --kind <game|software> --idea "..."
    ```
 
    Isso cria `production/ai-team/prototypes/vN/` e registra o estado como
@@ -695,20 +698,20 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
    >    funciona.
    > 3. **KILL** — abandone esta ideia; não inicie nenhum lote de equipe.
 
-   - **PROCEED:** registre `python3 $RUNNER prototype-verdict PROCEED` e continue
+   - **PROCEED:** registre `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype-verdict PROCEED` e continue
      para a seção 6 (fila de trabalho). O presidente iniciará os lotes de equipe
      a partir do protótipo aprovado.
    - **PIVOT:** archive o protótipo atual sob `prototypes/vN/` (nunca apague),
-     registre `python3 $RUNNER prototype-verdict PIVOT`, rode
-     `python3 $RUNNER prototype --kind ... --idea "<ideia revisada>"` com a
+     registre `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype-verdict PIVOT`, rode
+     `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype --kind ... --idea "<ideia revisada>"` com a
      ideia revisada, construa o novo protótipo e pergunte o veredito novamente.
      Repita até PROCEED ou KILL.
-   - **KILL:** registre `python3 $RUNNER prototype-verdict KILL`. Pare o AI TEAM
+   - **KILL:** registre `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype-verdict KILL`. Pare o AI TEAM
      aqui com `NOT ASSESSED`; nenhum lote de equipe é aberto.
 
    Nunca marque PROCEED sem uma sessão de jogo real. Sem um navegador neste
    dispositivo, o smoke check reporta `NOT ASSESSED`; não finja que passou.
-6. **Fila de trabalho por fase.** Rode `python3 $RUNNER phase`. Ele detecta a
+6. **Fila de trabalho por fase.** Rode `python3 "$RUNNER" --root "$PROJECT_ROOT" phase`. Ele detecta a
    fase (`concept`, `systems-design`, `technical-setup`, `pre-production`,
    `production`, `polish` ou `release`) e mostra objetivo, skills Team adequadas,
    subagentes adequados e o que evitar. Você pode confirmar ou trocar a fase.
@@ -722,21 +725,21 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
    skills:
 
    ```bash
-   python3 $RUNNER plan --kind <game|software> \
+   python3 "$RUNNER" --root "$PROJECT_ROOT" plan --kind <game|software> \
      [--sectors auto|<ids>|all] [--max-sectors N] [--batch-size 2] --brief <texto ou @arquivo>
    ```
 
 8. **Quais setores:** `Recommended N` / `Choose sectors` / `Run all`. Depois vem
    a aprovação para gravar `plan.json`, `state.json`, `profile.md`, `brief.md` e
    os resultados.
-9. **Lotes de duas skills.** Para cada lote mostrado por `python3 $RUNNER status`:
-   - `python3 $RUNNER batch` imprime as instruções das duas skills e marca o lote
+9. **Lotes de duas skills.** Para cada lote mostrado por `python3 "$RUNNER" --root "$PROJECT_ROOT" status`:
+   - `python3 "$RUNNER" --root "$PROJECT_ROOT" batch` imprime as instruções das duas skills e marca o lote
      `IN_PROGRESS`;
    - você carrega cada skill **inline neste chat** com a tool `skill` — nunca com
      `subagent`. Dentro dela, os especialistas são delegados via `subagent`;
    - após o relatório de cada skill, peça aprovação para gravar
      `production/ai-team/results/<setor>.md`;
-   - `python3 $RUNNER mark --sector <id> --status COMPLETE --result <caminho>`.
+   - `python3 "$RUNNER" --root "$PROJECT_ROOT" mark --sector <id> --status COMPLETE --result <caminho>`.
 10. **Perguntas entre lotes.** O presidente pergunta a você em **todos** os
    rigores, independente de `automation`, e repassa a resposta ao próximo lote,
    citando setor e decisão. Nenhuma skill de time é spawnada para isso — exceto
@@ -744,7 +747,7 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
    presidente chama diretamente o subagent adequado (por exemplo
    `localization-lead`), lê o arquivo do agente e registra o resultado no setor
    `sa-*`. Nunca inventa uma `/team-*` para essa função.
-11. **Relatório final.** `python3 $RUNNER report` + o passe do presidente:
+11. **Relatório final.** `python3 "$RUNNER" --root "$PROJECT_ROOT" report` + o passe do presidente:
    Run, Sector results, Decisions needed, Conflicts, NOT ASSESSED, Next steps e
    Verdict. `consolidated.md` só após outro "May I write…?".
 

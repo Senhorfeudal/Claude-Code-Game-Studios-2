@@ -34,6 +34,8 @@ tests/sandboxes/
 # === Runtime Artifacts (auto-generated, start empty on fresh clone) ===
 # Created on first use by /consistency-check and /architecture-review
 docs/consistency-failures.md
+# AI TEAM plans, state, profiles and prototypes are per-project runtime output.
+production/ai-team/
 
 # === Build Output ===
 build/

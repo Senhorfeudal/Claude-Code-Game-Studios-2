@@ -36,6 +36,19 @@ class AiTeamStructureTests(unittest.TestCase):
         self.assertIn('sync_files(ROOT / ".opencode/scripts", SYSTEM / "scripts", "*.py")', text)
         self.assertIn('sync_files(ROOT / ".opencode/config", SYSTEM / "config", "*.json")', text)
 
+    def test_runner_accepts_explicit_root_and_avoids_the_system_layer(self):
+        text = SCRIPT.read_text(encoding="utf-8")
+        for token in (
+            "def resolve_root(",
+            "def apply_root(",
+            "if explicit:",
+            "SYSTEM_ROOT",
+            'parser.add_argument(\n        "--root", default=None,',
+            "apply_root(resolve_root(args.root))",
+        ):
+            self.assertIn(token, text)
+        self.assertIn('python3 "$RUNNER" --root "$PROJECT_ROOT"', SKILL.read_text(encoding="utf-8"))
+
     def test_skill_orchestrates_two_team_skills_inline(self):
         text = SKILL.read_text(encoding="utf-8")
         for token in (
@@ -55,12 +68,12 @@ class AiTeamStructureTests(unittest.TestCase):
             "Which visual style?",
             "Primary platform?",
             "Which engine?",
-            "python3 $RUNNER profile --kind",
+            'python3 "$RUNNER" --root "$PROJECT_ROOT" profile --kind',
             "pass a `/team-*` id to",
             "no team skill",
             "orchestrates the named subagent directly",
-            "python3 $RUNNER batch",
-            "python3 $RUNNER mark --sector",
+            'python3 "$RUNNER" --root "$PROJECT_ROOT" batch',
+            'python3 "$RUNNER" --root "$PROJECT_ROOT" mark --sector',
             "relay the answer to the **next batch**",
             "Prototype gate",
             "PROCEED",
@@ -387,6 +400,64 @@ class AiTeamPlanTests(unittest.TestCase):
             plan = self.run_script(root, "plan", "--kind", "game", "--brief", "x")
             self.assertEqual(plan.returncode, 1, plan.stderr)
             self.assertIn("PROTOTYPE_REQUIRED", plan.stdout + plan.stderr)
+
+
+class AiTeamRootTests(unittest.TestCase):
+    """Prototypes must land in the project, never beside the installed script."""
+
+    def make_project(self, root: pathlib.Path) -> None:
+        (root / ".opencode").mkdir(parents=True)
+        shutil.copytree(ROOT / ".opencode/config", root / ".opencode/config")
+        (root / "project.yaml").write_text("schema_version: 1\n", encoding="utf-8")
+
+    def run_script(self, script: pathlib.Path, cwd: pathlib.Path, *args: str,
+                   env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(script), *args],
+            cwd=str(cwd), env=env or dict(os.environ),
+            capture_output=True, text=True, timeout=30,
+        )
+
+    def test_explicit_root_after_subcommand_writes_inside_the_project(self):
+        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-root-") as tmp:
+            base = pathlib.Path(tmp)
+            project = base / "project"
+            elsewhere = base / "elsewhere"
+            project.mkdir()
+            elsewhere.mkdir()
+            self.make_project(project)
+            result = self.run_script(
+                SCRIPT, elsewhere,
+                "prototype", "--kind", "game", "--idea", "fishing game",
+                "--root", str(project),
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((project / "production/ai-team/prototype-state.json").is_file())
+            self.assertTrue((project / "production/ai-team/prototypes/v1/index.html").is_file())
+            self.assertFalse((elsewhere / "production").exists())
+
+    def test_installed_copy_without_root_follows_the_cwd_project(self):
+        with tempfile.TemporaryDirectory(prefix="ccgs-ai-team-installed-") as tmp:
+            base = pathlib.Path(tmp)
+            project = base / "project"
+            installed = base / "system" / "scripts"
+            project.mkdir()
+            installed.mkdir(parents=True)
+            self.make_project(project)
+            copied = installed / "ai-team.py"
+            shutil.copy2(SCRIPT, copied)
+            env = dict(os.environ)
+            env.pop("CCGS_PROJECT_DIR", None)
+            result = self.run_script(
+                copied, project,
+                "prototype", "--kind", "game", "--idea", "fishing game",
+                env=env,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((project / "production/ai-team/prototype-state.json").is_file())
+            package_root = installed.parents[1]
+            self.assertFalse((package_root / "production").exists(),
+                             "artifacts must not be written beside the script")
 
 
 if __name__ == "__main__":

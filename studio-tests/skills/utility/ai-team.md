@@ -15,6 +15,7 @@ president in the main chat.
 
 - [ ] Frontmatter has `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
 - [ ] Configuration gate uses resolved defaults and never blocks on rigor; an empty workspace with no `project.yaml` is accepted
+- [ ] Defines `$PROJECT_ROOT` and passes `--root "$PROJECT_ROOT"` on **every** `$RUNNER` call, so the installed runner cannot write outside the project
 - [ ] Names `OPENCODE_SESSION_ID` as the main chat and `production/ai-team/state.json` as its record
 - [ ] Runs `python3 $RUNNER detect` first; on an existing project it offers suggestions/refine/document/separate and never treats the project as blank
 - [ ] Runs `python3 $RUNNER phase` and uses `.opencode/config/ai-team-work-map.json` to choose phase-appropriate owners; a `PHASE-WARN` is confirmed with the user, not silently ignored

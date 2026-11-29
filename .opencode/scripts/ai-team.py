@@ -7,9 +7,13 @@ subagents, and results are written to production/ai-team/results/. The president
 asks the user between batches at every rigor and relays answers forward.
 
 All rigor modes are supported; a missing project.yaml falls back to minimal
-defaults and the packaged sector map. Commands:
+defaults and the packaged sector map. Pass `--root <project>` when the runner is
+invoked from the installed copy, so prototypes and results land in the project
+and not beside the script. With no `--root`, the project is taken from
+`CCGS_PROJECT_DIR` or the nearest project directory containing the command.
+Commands:
 
-    python3 .opencode/scripts/ai-team.py detect
+    python3 .opencode/scripts/ai-team.py --root . detect
     python3 .opencode/scripts/ai-team.py phase
     python3 .opencode/scripts/ai-team.py profile --kind game --idea "..." --orientation both --type "..." --style "..." --genre "..." --platform "..." --engine "..."
     python3 .opencode/scripts/ai-team.py prototype --kind game --idea "..."
@@ -35,30 +39,68 @@ from typing import Any
 
 import yaml
 
-PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-ROOT = Path(os.environ.get("CCGS_PROJECT_DIR", PACKAGE_ROOT))
-WORK = ROOT / "production/ai-team"
-PLAN = WORK / "plan.json"
-STATE = WORK / "state.json"
-BRIEF = WORK / "brief.md"
-PROFILE_MD = WORK / "profile.md"
-PROFILE_JSON = WORK / "profile.json"
-IMPROVEMENTS = WORK / "improvements.md"
-PROTOTYPES_DIR = WORK / "prototypes"
-PROTOTYPE_STATE = WORK / "prototype-state.json"
-SECTORS = ROOT / ".opencode/config/ai-team-sectors.json"
-CONFIG_CANDIDATES = (
-    SECTORS,
-    PACKAGE_ROOT / ".opencode/config/ai-team-sectors.json",
-    PACKAGE_ROOT / "config/ai-team-sectors.json",
-    Path("/etc/opencode/config/ai-team-sectors.json"),
-)
-WORK_MAP_CANDIDATES = (
-    ROOT / ".opencode/config/ai-team-work-map.json",
-    PACKAGE_ROOT / ".opencode/config/ai-team-work-map.json",
-    PACKAGE_ROOT / "config/ai-team-work-map.json",
-    Path("/etc/opencode/config/ai-team-work-map.json"),
-)
+SCRIPT_PATH = Path(__file__).resolve()
+PACKAGE_ROOT = SCRIPT_PATH.parents[2]
+SYSTEM_ROOT = Path("/etc/opencode")
+
+
+def resolve_root(explicit: str | None = None) -> Path:
+    """Find the *project* workspace, never the script's installation directory.
+
+    Order: explicit ``--root``, ``CCGS_PROJECT_DIR``, the nearest ancestor of the
+    current directory with a ``project.yaml`` or the AI TEAM sector config, then
+    the packaged root. ``/etc/opencode`` (and its ``/etc`` parent) are excluded:
+    they hold this runner's system copy, not a user project.
+    """
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    env = os.environ.get("CCGS_PROJECT_DIR")
+    if env:
+        return Path(env).expanduser().resolve()
+    cwd = Path.cwd().resolve()
+    excluded = {SYSTEM_ROOT, SYSTEM_ROOT.parent}
+    for candidate in (cwd, *cwd.parents):
+        if candidate in excluded:
+            continue
+        if ((candidate / "project.yaml").is_file()
+                or (candidate / ".opencode/config/ai-team-sectors.json").is_file()):
+            return candidate
+    if PACKAGE_ROOT not in excluded:
+        return PACKAGE_ROOT
+    return cwd
+
+
+def apply_root(root: Path) -> None:
+    """Recompute every path global after the root has been resolved."""
+    global ROOT, WORK, PLAN, STATE, BRIEF, PROFILE_MD, PROFILE_JSON
+    global IMPROVEMENTS, PROTOTYPES_DIR, PROTOTYPE_STATE, SECTORS
+    global CONFIG_CANDIDATES, WORK_MAP_CANDIDATES
+    ROOT = root.resolve()
+    WORK = ROOT / "production/ai-team"
+    PLAN = WORK / "plan.json"
+    STATE = WORK / "state.json"
+    BRIEF = WORK / "brief.md"
+    PROFILE_MD = WORK / "profile.md"
+    PROFILE_JSON = WORK / "profile.json"
+    IMPROVEMENTS = WORK / "improvements.md"
+    PROTOTYPES_DIR = WORK / "prototypes"
+    PROTOTYPE_STATE = WORK / "prototype-state.json"
+    SECTORS = ROOT / ".opencode/config/ai-team-sectors.json"
+    CONFIG_CANDIDATES = (
+        SECTORS,
+        PACKAGE_ROOT / ".opencode/config/ai-team-sectors.json",
+        PACKAGE_ROOT / "config/ai-team-sectors.json",
+        SYSTEM_ROOT / "config/ai-team-sectors.json",
+    )
+    WORK_MAP_CANDIDATES = (
+        ROOT / ".opencode/config/ai-team-work-map.json",
+        PACKAGE_ROOT / ".opencode/config/ai-team-work-map.json",
+        PACKAGE_ROOT / "config/ai-team-work-map.json",
+        SYSTEM_ROOT / "config/ai-team-work-map.json",
+    )
+
+
+apply_root(resolve_root())
 
 
 def rigor() -> str:
@@ -776,6 +818,10 @@ def cmd_report(_: argparse.Namespace) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--root", default=None,
+        help="project workspace root (default: CCGS_PROJECT_DIR or nearest project directory)",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     plan = sub.add_parser("plan")
@@ -838,7 +884,16 @@ def main() -> None:
         cmd = sub.add_parser(name)
         cmd.set_defaults(func=func)
 
+    # Accept --root both before and after the subcommand. The top-level value is
+    # the default; a subparser value (same dest) overrides it.
+    for cmd in sub.choices.values():
+        cmd.add_argument(
+            "--root", dest="root", default=argparse.SUPPRESS,
+            help="project workspace root for this command",
+        )
+
     args = parser.parse_args()
+    apply_root(resolve_root(args.root))
     args.func(args)
 
 

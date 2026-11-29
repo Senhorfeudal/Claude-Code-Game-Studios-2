@@ -10,6 +10,16 @@ existing project on the older config files.
 
 ## [Unreleased]
 
+**Fixed**
+
+- **AI TEAM runner stays inside the project.** `$RUNNER` now accepts `--root`
+  (before or after the subcommand) and resolves the workspace from
+  `CCGS_PROJECT_DIR` or the nearest project directory, excluding
+  `/etc/opencode`. `/ai-team` always passes `--root "$PROJECT_ROOT"`, so the
+  installed copy no longer writes `production/ai-team/prototypes/` beside the
+  script. The misplaced run was moved back into the project;
+  `production/ai-team/` is gitignored as per-project runtime output.
+
 **Added**
 
 - **Project-wide language matching.** Every agent and skill now carries the
