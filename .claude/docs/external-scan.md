@@ -35,7 +35,8 @@ scope cut, architecture, workflow, pricing, onboarding — not a generic trend.
 `Type` is `IMPROVEMENT`, `IMPLEMENTATION` or `FIX`. `Confidence` is `High`,
 `Medium` or `Low`. `Status` is `proposed`, `applied` or `declined`; a declined
 row keeps its reason in `Applied to`. Never present copied code or assets as a
-drop-in: describe the pattern and name where it lives.
+drop-in: describe the mechanic or pattern precisely, credit the source and name
+where it lives so it can be reimplemented independently.
 
 ## When to scan
 
@@ -60,8 +61,11 @@ drop-in: describe the pattern and name where it lives.
   platform. Repositories and their source tree, official docs, changelogs,
   developer write-ups, product sites and app-store listings.
 - Prefer the last 12 months and name the recency of each source. Cross-engine
-  or cross-platform findings are context, not recommendations. Licence is
-  required whenever code or assets would be reused.
+  or cross-platform findings are context, not recommendations. Research is for
+  personal, non-commercial study: mechanics, rules and design ideas may be
+  studied and reapplied freely, with the source credited. Licence is recorded
+  only when code or assets would actually be reused; it never blocks a mechanic
+  reapplication.
 
 ## Approval boundary
 

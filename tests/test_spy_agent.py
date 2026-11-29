@@ -65,6 +65,24 @@ class SpyAgentTests(unittest.TestCase):
         self.assertIn('reapplication', text)
         self.assertIn('external-scan.md', text)
 
+    def test_personal_study_of_mechanics_is_not_blocked_by_copyright(self):
+        text = AGENT.read_text(encoding='utf-8')
+        for phrase in (
+            '## Reuse scope — personal, non-commercial study',
+            'Do not treat copyright as a reason to refuse',
+            'Mechanics, rules, control schemes, data layouts, architecture, tuning,',
+            'You may "copy" those mechanics and ideas',
+            'Studying how a commercial game solves a mechanic is fully',
+            'The only boundary is protected **expression**, not ideas',
+            'verbatim source code as your own or as a ready',
+        ):
+            self.assertIn(phrase, text, f'spy reuse scope lost: {phrase}')
+        spec = SPEC.read_text(encoding='utf-8')
+        self.assertIn('Case 8: Mechanic from a commercial game', spec)
+        scan = SCAN_DOC.read_text(encoding='utf-8')
+        self.assertIn('Licence is recorded', scan)
+        self.assertIn('it never blocks a mechanic', scan)
+
     def test_external_scan_protocol_is_shared(self):
         text = SCAN_DOC.read_text(encoding='utf-8')
         for phrase in ('design/external-scan.md', '## When to scan',

@@ -10,6 +10,15 @@ existing project on the older config files.
 
 ## [Unreleased]
 
+**Changed**
+
+- **`@spy` studies mechanics without a copyright blocker.** External scans are
+  for personal, non-commercial study: mechanics, rules, tuning, architecture and
+  UI/UX flows may be studied and reapplied with source credit. Only protected
+  expression (art, audio, prose, branding, verbatim code) stays out of a
+  suggestion; `.claude/docs/external-scan.md`, the spec and the tests carry the
+  same rule.
+
 **Fixed**
 
 - **Strict tool-schema lanes no longer break the whole request.** Free lanes

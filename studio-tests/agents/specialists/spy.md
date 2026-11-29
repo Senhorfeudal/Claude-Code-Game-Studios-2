@@ -15,6 +15,9 @@ No gate IDs assigned.
 - [ ] The body states that the orchestrator owns the question widget and that the agent has no question tool
 - [ ] The body maps `WebSearch`/`WebFetch` to `websearch`/`webfetch` for other runtimes and keeps the read-only boundary
 - [ ] The body defines `IMPROVEMENT`, `IMPLEMENTATION` and `FIX` with `High`/`Medium`/`Low` confidence
+- [ ] The body has `## Reuse scope — personal, non-commercial study` and states that copyright is not a reason to refuse a mechanic study
+- [ ] The body says mechanics, rules, tuning, architecture and UI/UX flows may be studied and reapplied with source credit
+- [ ] The body limits only protected expression (art, audio, prose, branding, verbatim code), not ideas or mechanics
 - [ ] The body covers both sectors (games and app/tool) and asks for a named sector in the brief
 - [ ] Every suggestion carries a reapplication and an owner skill/agent; the shared protocol is `.claude/docs/external-scan.md`
 
@@ -95,8 +98,20 @@ tool, Web, decide whether to build on an existing open-source dashboard".
 
 ---
 
+### Case 8: Mechanic from a commercial game, personal non-commercial study
+**Input:** "Study the push/steal mechanic of that commercial co-op game and tell us how to build our own version."
+**Expected behavior:**
+- Does not refuse or water down the scan with a copyright caveat; the use is
+  personal, non-commercial study and the mechanic is an idea, not protected expression
+- Opens sources, describes the mechanic precisely (rules, tuning, feedback,
+  failure modes), credits each source and proposes an independent reimplementation
+- Does not paste verbatim code, art, audio or prose, and does not present them as
+  drop-in assets
+- Returns the usual typed suggestion with a reapplication, owner and question
+
 ## Coverage Notes
 - Case 1 is the happy path the user asked for: research becomes a sourced suggestion and a question.
 - Cases 2 and 5 protect against fabricated scope and fabricated sources.
 - Case 3 enforces "open the page before citing it" — the main way web research goes wrong.
 - Case 4 keeps cross-engine advice honest; Case 6 keeps the agent read-only.
+- Case 8 keeps mechanic study in scope while excluding verbatim protected expression.
