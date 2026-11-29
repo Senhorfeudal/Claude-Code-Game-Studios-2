@@ -66,7 +66,7 @@ def api(path: str, *, method: str = "GET", body: object | None = None, location:
         return response.status, json.loads(raw) if raw else None
 
 
-def api_data(path: str, min_items: int = 1, attempts: int = 6) -> dict:
+def api_data(path: str, min_items: int = 1, attempts: int = 12) -> dict:
     """Read a discovery endpoint, retrying briefly after a layer sync.
 
     The server can answer HTTP 200 with a stale list containing only builtin

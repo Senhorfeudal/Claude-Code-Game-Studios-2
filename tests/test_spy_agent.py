@@ -65,6 +65,27 @@ class SpyAgentTests(unittest.TestCase):
         self.assertIn('reapplication', text)
         self.assertIn('external-scan.md', text)
 
+    def test_evidence_discipline_requires_rechecking_claims(self):
+        text = AGENT.read_text(encoding='utf-8')
+        for phrase in (
+            '## Evidence discipline — re-check before asserting',
+            'Be sincere and precise',
+            'After obtaining **any** result, re-evaluate the assertion',
+            '**Does the source actually say this?**',
+            '**Fact or inference?**',
+            '**Corroborate what drives a suggestion.**',
+            '**Handle conflict honestly.**',
+            '**State limits, not certainty.**',
+            'Fewer well-checked findings are better',
+            'professional and analytical',
+        ):
+            self.assertIn(phrase, text, f'spy evidence discipline lost: {phrase}')
+        spec = SPEC.read_text(encoding='utf-8')
+        self.assertIn('Case 9: Search snippet that overstates', spec)
+        scan = SCAN_DOC.read_text(encoding='utf-8')
+        self.assertIn('re-checks every assertion', scan)
+        self.assertIn('NOT ASSESSED` is preferred', scan)
+
     def test_personal_study_of_mechanics_is_not_blocked_by_copyright(self):
         text = AGENT.read_text(encoding='utf-8')
         for phrase in (

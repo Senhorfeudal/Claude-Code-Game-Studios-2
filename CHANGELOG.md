@@ -8,6 +8,16 @@ existing project on the older config files.
 
 ---
 
+## [Unreleased]
+
+**Changed**
+
+- **`@spy` re-checks every research claim before asserting it.** The agent now
+  verifies each statement against the opened source, separates fact from
+  inference, corroborates claims that drive suggestions, reports conflicts with
+  both URLs, and prefers `NOT ASSESSED` over a confident guess. The shared
+  external-scan protocol, the spec and the tests carry the same discipline.
+
 ## [1.6.0] — 2026-11-29
 
 A safer AI TEAM, one language rule everywhere, and a native layer that stays in

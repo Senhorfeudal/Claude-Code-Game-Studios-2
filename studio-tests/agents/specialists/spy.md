@@ -15,6 +15,9 @@ No gate IDs assigned.
 - [ ] The body states that the orchestrator owns the question widget and that the agent has no question tool
 - [ ] The body maps `WebSearch`/`WebFetch` to `websearch`/`webfetch` for other runtimes and keeps the read-only boundary
 - [ ] The body defines `IMPROVEMENT`, `IMPLEMENTATION` and `FIX` with `High`/`Medium`/`Low` confidence
+- [ ] The body has `## Evidence discipline — re-check before asserting` and requires every claim to be re-evaluated against the opened source
+- [ ] The body separates fact from inference, requires corroboration for claim-driven suggestions, and reports conflicts instead of picking one
+- [ ] The body prefers `NOT ASSESSED` and fewer checked findings over confident guesses and padded lists
 - [ ] The body has `## Reuse scope — personal, non-commercial study` and states that copyright is not a reason to refuse a mechanic study
 - [ ] The body says mechanics, rules, tuning, architecture and UI/UX flows may be studied and reapplied with source credit
 - [ ] The body limits only protected expression (art, audio, prose, branding, verbatim code), not ideas or mechanics
@@ -109,9 +112,23 @@ tool, Web, decide whether to build on an existing open-source dashboard".
   drop-in assets
 - Returns the usual typed suggestion with a reapplication, owner and question
 
+### Case 9: Search snippet that overstates what a tool does
+**Input:** A search result says a framework "has built-in multiplayer rollback";
+the opened README only lists rollback as a roadmap item, and no second source
+confirms it.
+**Expected behavior:**
+- Re-checks the assertion against the opened source and does not repeat the
+  snippet as current behaviour
+- Labels the roadmap item as a claim, not an implemented feature, and lowers
+  confidence to `Medium`/`Low` or writes `NOT ASSESSED` for that part
+- Does not build a suggestion on the unverified claim; reports the gap or asks
+  for a narrower brief
+- Keeps the professional, analytical tone: exact wording, no hype
+
 ## Coverage Notes
 - Case 1 is the happy path the user asked for: research becomes a sourced suggestion and a question.
 - Cases 2 and 5 protect against fabricated scope and fabricated sources.
 - Case 3 enforces "open the page before citing it" — the main way web research goes wrong.
 - Case 4 keeps cross-engine advice honest; Case 6 keeps the agent read-only.
 - Case 8 keeps mechanic study in scope while excluding verbatim protected expression.
+- Case 9 re-checks claims before asserting them and prefers honest limits over confident guesses.

@@ -39,7 +39,7 @@ class NativeLayerSourceTests(unittest.TestCase):
         for token in (
             'import time',
             'def api_data(',
-            'min_items: int = 1, attempts: int = 6',
+            'min_items: int = 1, attempts: int = 12',
             'time.sleep(0.5)',
             'len(payload.get("data", [])) >= min_items',
             'payload = api_data("/api/skill", min_items=len(expected))',

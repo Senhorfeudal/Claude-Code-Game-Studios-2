@@ -66,6 +66,10 @@ where it lives so it can be reimplemented independently.
   studied and reapplied freely, with the source credited. Licence is recorded
   only when code or assets would actually be reused; it never blocks a mechanic
   reapplication.
+- `@spy` re-checks every assertion against the opened source before reporting
+  it: fact vs inference, recency, corroboration, and conflicts. A claim that
+  drives a suggestion needs a second independent source or an explicit `Medium`/
+  `Low` confidence. `NOT ASSESSED` is preferred to a confident guess.
 
 ## Approval boundary
 
