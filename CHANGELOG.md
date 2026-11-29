@@ -8,80 +8,48 @@ existing project on the older config files.
 
 ---
 
-## [Unreleased]
+## [1.6.0] — 2026-11-29
 
-**Changed**
-
-- **`@spy` studies mechanics without a copyright blocker.** External scans are
-  for personal, non-commercial study: mechanics, rules, tuning, architecture and
-  UI/UX flows may be studied and reapplied with source credit. Only protected
-  expression (art, audio, prose, branding, verbatim code) stays out of a
-  suggestion; `.claude/docs/external-scan.md`, the spec and the tests carry the
-  same rule.
-
-**Fixed**
-
-- **Native layers no longer drift after a sync.** `sync-system-layer.py` now
-  mirrors skills, agents, commands, plugins, scripts and configs into the app's
-  runtime config dir (`/root/.oc-opencode2/config/opencode`) as well as
-  `/etc/opencode`, and checks the agent count in both. The app's own
-  `opencode.json` (MCP, permissions, providers) is preserved. `verify-port.py`
-  retries stale discovery responses briefly after a sync, so a fresh mirror no
-  longer produces false FAILs.
-- **Strict tool-schema lanes no longer break the whole request.** Free lanes
-  such as Beam reject a tool schema with `oneOf`/`anyOf`/`allOf`/`enum`/`const`/
-  `not` at the top level; `oc-ui_show` has a top-level `not` and caused
-  `invalid_function_parameters`. `keyless-no-tools` now removes those keywords
-  from schemas that keep object properties, and drops union-only tools instead
-  of sending an unfillable schema. The `question` widget and the numbered-text
-  fallback continue to work.
-- **AI TEAM runner stays inside the project.** `$RUNNER` now accepts `--root`
-  (before or after the subcommand) and resolves the workspace from
-  `CCGS_PROJECT_DIR` or the nearest project directory, excluding
-  `/etc/opencode`. `/ai-team` always passes `--root "$PROJECT_ROOT"`, so the
-  installed copy no longer writes `production/ai-team/prototypes/` beside the
-  script. The misplaced run was moved back into the project;
-  `production/ai-team/` is gitignored as per-project runtime output.
+A safer AI TEAM, one language rule everywhere, and a native layer that stays in
+sync. All work in this release is backward compatible: the template default is
+still `minimal`, and no API key, signup or card is required.
 
 **Added**
 
-- **Project-wide language matching.** Every agent and skill now carries the
+- **Project-wide language matching.** Every agent and skill carries the
   canonical `### Language Matching (non-negotiable)` clause: detect the user's
-  language from their message and use it for all prose, questions, options,
-  reports and approval asks. Code, commands, paths, ids and verdict keywords stay
-  unchanged; Portuguese is the no-signal default and a user language switch is
-  followed. `CLAUDE.md`, `AGENTS.md`, automation modes, generated OpenCode
-  wrappers/commands and the `question-watchdog` plugin carry the same rule; the
-  plugin also localizes its fallback prefix and answer line to pt/en/es/fr.
+  language and use it for all prose, questions, options, reports and approval
+  asks. Code, commands, paths, IDs and verdict keywords stay unchanged;
+  Portuguese is the no-signal default and a user language switch is followed.
+  `CLAUDE.md`, `AGENTS.md`, automation modes, generated OpenCode
+  wrappers/commands and `question-watchdog` carry the same rule; the plugin also
+  localizes its fallback prefix and answer line to pt/en/es/fr.
 - **Phase-aware AI TEAM work map.** `.opencode/config/ai-team-work-map.json`
-  defines the goal, suitable Team skills, suitable direct subagents and skills to
-  avoid for each of the seven project phases. `$RUNNER phase` detects the phase;
-  `plan` records `phase`, `phaseGoal` and `phaseWarnings`. The president confirms
-  a phase mismatch with the user before orchestrating it. Team skills own
-  multi-role pipelines; bounded single-domain work goes to a direct subagent.
-- **AI TEAM at any rigor.** `/ai-team` runs entirely in the main chat, with the
-  `president` orchestrating at most two team skills per batch inline. Each team
-  skill delegates its specialist passes to subagents. Sector results are written
-  to `production/ai-team/results/` and consolidated by the `president` agent in
-  the main chat. Sector map: `.opencode/config/ai-team-sectors.json`; runner:
-  `.opencode/scripts/ai-team.py`. Outside AI TEAM batches, `/team-*` skills still
-  run inline.
-- **AI TEAM project profile questions.** Before planning, `/ai-team` first asks
-  for a one-sentence description of the game or tool in the user's exact words,
-  then orientation (horizontal / vertical / both), game/app type, genre/domain,
-  style, platform and engine/stack, writes
-  `production/ai-team/profile.md`/`.json`, appends them to the brief and passes
-  them into every team-skill batch.
-- **AI TEAM prototype gate.** Before any team batch, `/ai-team` runs
-  `python3 $RUNNER prototype` and requires a `PROCEED` verdict after the user
-  plays the build. `PIVOT` archives the old prototype under
-  `prototypes/vN/` (never deletes) and rebuilds; `KILL` stops with
-  `NOT ASSESSED`. Old versions are preserved, not discarded.
-- **AI TEAM detects a project already in development.** `$RUNNER detect` reports
-  design docs, active checkpoints, code and prototypes. On an existing project
-  the skill offers improvement suggestions, refining a known area, documenting
-  what is built or starting a separate project. Chosen improvements go to
-  `production/ai-team/improvements.md` and feed the run's idea/brief.
+  defines the goal, suitable Team skills, suitable direct subagents and skills
+  to avoid for each of the seven project phases. `$RUNNER phase` detects the
+  phase; `plan` records `phase`, `phaseGoal` and `phaseWarnings`. The president
+  confirms a phase mismatch before orchestrating it. Team skills own multi-role
+  pipelines; bounded single-domain work goes to a direct subagent.
+- **AI TEAM at any rigor.** `/ai-team` runs entirely in the main chat at
+  `minimal`, `standard` and `full`. The president orchestrates at most two team
+  skills per batch inline; each team skill delegates its specialist passes to
+  subagents. Results are written to `production/ai-team/results/` and
+  consolidated in the chat. The template default stays `minimal`.
+- **AI TEAM project profile questions.** Before planning, `/ai-team` asks for a
+  one-sentence description in the user's exact words, then orientation,
+  game/app type, genre/domain, style, platform and engine/stack. The answers are
+  saved in `production/ai-team/profile.md`/`.json`, appended to the brief and
+  passed into every team-skill batch.
+- **AI TEAM prototype gate.** Before any team batch, `$RUNNER prototype` creates
+  `production/ai-team/prototypes/vN/`, and `plan` requires a `PROCEED` verdict
+  after the user plays the build. `PIVOT` archives the old version (never
+  deletes it) and rebuilds with a revised idea; `KILL` stops with
+  `NOT ASSESSED`. `--skip-prototype` is an explicit override.
+- **AI TEAM detects work already in progress.** `$RUNNER detect` reports design
+  docs, active checkpoints, code and prototypes. The skill offers improvement
+  suggestions, refining a known area, documenting what is built with
+  `/reverse-document`, or a separate project. Chosen improvements go to
+  `production/ai-team/improvements.md` and feed the run.
 - **Fallback subagents for unmatched needs.** When no `/team-*` keyword matches,
   the planner adds an `sa-*` sector owned by a mapped specialist (localization,
   security, accessibility, performance, docs, devops, analytics or general) and
@@ -89,38 +57,48 @@ existing project on the older config files.
 
 **Changed**
 
-- **AI TEAM now runs entirely in the main chat, two team skills at a time.**
-  No sector sessions are created and no `/team-*` skill is spawned as a subagent.
-  The president loads up to two team skills inline per batch; each team skill
-  delegates its own specialist subagents. The president asks the user between
-  batches at every rigor and relays the answer to the next batch.
-- **`/brainstorm` now offers `/ai-team` after a written brief**, with
+- **`@spy` studies mechanics for personal, non-commercial use.** Mechanics,
+  rules, tuning, architecture and UI/UX flows may be studied and reapplied with
+  source credit. Only protected expression (art, audio, prose, branding,
+  verbatim code) stays out of a suggestion. The shared scan protocol, the spec
+  and the tests carry the same rule.
+- **`/brainstorm` offers `/ai-team` after a written brief**, with
   `--brief @design/game-brief.md` or `@design/software-brief.md`.
-- **AI TEAM no longer requires `modes.rigor=full`.** It runs at `minimal`,
-  `standard` and `full`; the template default stays `minimal`. An empty helper
-  result or an empty workspace falls back to defaults and the packaged sector
-  map. The sync script now installs the runner and sector map into
-  `/etc/opencode`, so an empty workspace can call
-  `/etc/opencode/scripts/ai-team.py`. The president asks the user at every rigor
-  and relays answers to the team skills already orchestrated.
-- **README now includes the full AI TEAM manual:** prerequisites, the two first
-  questions after `/ai-team`, sector-planning options, the sector map, created
-  files, verdicts and troubleshooting.
-- **AI TEAM now orchestrates only the sectors the project needs.** The planner
+- **AI TEAM orchestrates only the sectors the project needs.** The planner
   defaults to `auto`: always-required + default-core + brief keyword matches,
-  capped at **three** sessions. Negated keywords ("no combat") are skipped,
-  skipped sectors are recorded with reasons, sectors run sequentially with a
-  two-second pause, and the president never opens a sector outside `plan.sectors`.
-  Use `--sectors all --max-sectors 9` only when the device can take the load.
+  capped at three sectors and split into batches of two. Negated keywords such
+  as "no combat" are skipped, skipped sectors are recorded with reasons, and
+  the president never opens a sector outside `plan.sectors`.
+- **README is now entirely in English.** The mixed-language AI TEAM manual and
+  port notes were translated; code, paths, IDs and commands are unchanged.
 
 **Fixed**
 
-- **`/brainstorm` now detects a project already in progress.** It reads
-  `active.md`, existing design documents and the code root before asking
-  anything. Instead of "What are we creating?" or idea prompts, it asks what to
-  do with the existing work: refine the design, document what is built with
-  `/reverse-document`, change direction, or start a separate project. The
-  game/app-kind gate runs only for the last option.
+- **Native layers no longer drift after a sync.** `sync-system-layer.py` mirrors
+  skills, agents, commands, plugins, scripts and configs into both
+  `/etc/opencode` and the app runtime config dir
+  (`/root/.oc-opencode2/config/opencode`, override with `OPENCODE_RUNTIME_DIR`),
+  and checks the agent count in both. The app's own `opencode.json` (MCP,
+  permissions, providers) is preserved. `verify-port.py` waits for the expected
+  number of discovery items after a sync, so a fresh mirror no longer produces
+  false FAILs.
+- **Strict tool-schema lanes no longer break the whole request.** Free lanes
+  such as Beam reject a tool schema with `oneOf`/`anyOf`/`allOf`/`enum`/`const`/
+  `not` at the top level; `oc-ui_show` has a top-level `not` and caused
+  `invalid_function_parameters`. `keyless-no-tools` removes those keywords from
+  schemas that keep object properties and drops union-only tools instead of
+  sending an unfillable schema. The `question` widget and numbered-text fallback
+  keep working.
+- **AI TEAM runner stays inside the project.** `$RUNNER` accepts `--root` before
+  or after the subcommand, and resolves the workspace from `CCGS_PROJECT_DIR` or
+  the nearest project directory, excluding `/etc/opencode`. `/ai-team` always
+  passes `--root "$PROJECT_ROOT"`, so the installed copy no longer writes
+  `production/ai-team/prototypes/` beside the script. The misplaced run was
+  moved back into the project and `production/ai-team/` is gitignored as
+  per-project runtime output.
+- **`/brainstorm` detects a project already in progress.** It reads `active.md`,
+  design documents and the code root before asking anything, and asks what to
+  do with the existing work instead of restarting the idea questions.
 
 ## [1.5.0] — 2026-11-28
 

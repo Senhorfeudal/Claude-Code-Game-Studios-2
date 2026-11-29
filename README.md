@@ -7,7 +7,7 @@
     <br />
     Then you change it, grow it and finish it, one step at a time.
     <br />
-    <small>Template Claude Code original mantido como compatibilidade em <code>.claude/</code>.</small>
+    <small>The original Claude Code template is kept for compatibility in <code>.claude/</code>.</small>
   </p>
 </p>
 
@@ -17,12 +17,12 @@
   <a href="https://code.claude.com/docs"><img src="https://img.shields.io/badge/built%20for-Claude%20Code-f5f5f5?logo=anthropic" alt="Original template: Claude Code"></a>
 </p>
 
-> **Current state — 2026-11-28:** 91 agents (90 specialists + `president`), 81 skills
+> **Current state — 2026-11-29:** 91 agents (90 specialists + `president`), 81 skills
 > and 81 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **165 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> **168 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
-> browser is installed. Current release: **v1.5.0** (2026-11-28).
+> browser is installed. Current release: **v1.6.0** (2026-11-29).
 
 ---
 
@@ -30,9 +30,9 @@
 
 This repository is the OpenCode V2 port of Senhorfeudal Game Studios.
 `AGENTS.md` replaces the root instruction file; `.opencode/skills/` and
-`.opencode/commands/` expose all 80 skills as skills and slash commands;
-`.opencode/agents/` exposes all 90 specialists as subagents (52 game + 38
-52 game + 38 software). Three plugins load in the server: `.opencode/plugins/ccgs-bridge/`
+`.opencode/commands/` expose all 81 skills as skills and slash commands;
+`.opencode/agents/` exposes all 91 agents as subagents (52 game + 38 software +
+`president`). Three plugins load in the server: `.opencode/plugins/ccgs-bridge/`
 bridges the bash validators, `plugins/question-watchdog/` keeps questions
 deliverable on mobile, and `plugins/keyless-no-tools/` adapts keyless providers
 that reject tools or rate-limit anonymous traffic.
@@ -45,11 +45,12 @@ python3 .opencode/scripts/generate-opencode-layer.py
 python3 .opencode/scripts/sync-system-layer.py
 ```
 
-O `sync-system-layer.py` espelha a camada em **dois** destinos: `/etc/opencode`
-e a config nativa do app (`/root/.oc-opencode2/config/opencode`, configurável
-por `OPENCODE_RUNTIME_DIR`). Isso evita que uma sessão iniciada pelo app veja
-uma cópia antiga (por exemplo 80 skills/89 agents contra 81/91). O
-`opencode.json` do app — MCP, permissões e provedores — nunca é sobrescrito.
+`sync-system-layer.py` mirrors the layer into **two** destinations:
+`/etc/opencode` and the app's native config
+(`/root/.oc-opencode2/config/opencode`, configurable with `OPENCODE_RUNTIME_DIR`).
+This prevents a session started from the app from seeing an older copy (for
+example 80 skills/89 agents instead of 81/91). The app's own `opencode.json` —
+MCP servers, permissions and providers — is never overwritten.
 
 See `.opencode/OPENCODE-PORT.md` for the tool-name mapping, keyless lanes and
 known gaps, and [docs/OPENCODE-PORT-REPORT.md](docs/OPENCODE-PORT-REPORT.md)
@@ -57,25 +58,25 @@ for the full change list and test evidence. The same layer is also installed in
 `$OPENCODE_CONFIG_DIR`, so it works in every project. The original Claude Code
 template files remain in `.claude/` and `CLAUDE.md` for compatibility.
 
-### Idioma do usuário
+### User language
 
-Todo agente e toda skill detectam o idioma da mensagem atual do usuário e o
-usam em **todas** as respostas, explicações, relatórios, perguntas, opções,
-descrições de opção e pedidos de aprovação ("Posso gravar em…?"). Código,
-comandos, caminhos, ids de agent/skill, nomes de engine/API e palavras-chave de
-veredito (`PROCEED`, `PIVOT`, `KILL`, `COMPLETE`, `NOT ASSESSED`) permanecem
-intactos — apenas o texto ao redor é traduzido. Em mensagens mistas, vale o
-idioma usado para pedidos e decisões; sem sinal, o padrão é português. O idioma
-é mantido durante a execução e mudado se o usuário mudar. Isso se soma à regra
-de widget de pergunta e nunca a enfraquece. O `question-watchdog` também
-localiza o texto de fallback (pt/en/es/fr) quando o widget não aparece.
+Every agent and skill detects the language of the user's current message and
+uses it for **all** replies, explanations, reports, questions, options, option
+descriptions and approval asks ("May I write to [path]?"). Code, commands,
+paths, agent/skill IDs, engine/API names and verdict keywords (`PROCEED`,
+`PIVOT`, `KILL`, `COMPLETE`, `NOT ASSESSED`) stay unchanged — only the
+surrounding prose is translated. In mixed-language messages, the language used
+for requests and decisions wins; with no signal, the default is Portuguese.
+The language is kept for the run and switched when the user switches. This adds
+to the question-widget rule and never weakens it. `question-watchdog` also
+localizes its fallback text (pt/en/es/fr) when the widget is not shown.
 
 ---
 
 ## Games and software in one studio
 
-`/brainstorm` now begins by asking whether the project is a **jogo** or an
-**aplicativo/ferramenta**. Games keep 52 specialists (including
+`/brainstorm` now begins by asking whether the project is a **game** or an
+**app/tool**. Games keep 52 specialists (including
 `web-android-specialist` for browser/Android targets) and the game
 design/prototype skills. The software branch selects one of 38 original `sw-*`
 roles and routes to generic skills such as `create-stories`,
@@ -173,7 +174,7 @@ clutter, not evidence.
 - [Project Structure](#project-structure)
 - [Hooks, Permissions and Rules](#hooks-permissions-and-rules)
 - [Studio Mode](#studio-mode)
-- [AI TEAM — manual de uso](#ai-team--manual-de-uso)
+- [AI TEAM — user manual](#ai-team--user-manual)
 - [Design Philosophy](#design-philosophy)
 - [Customization](#customization)
 - [Platform Support](#platform-support)
@@ -611,38 +612,39 @@ auto mode, trade some of these prompts for speed; see
 [setup-requirements.md](.claude/docs/setup-requirements.md) for the routes into
 auto mode.
 
-## AI TEAM — manual de uso
+## AI TEAM — user manual
 
-### O que é
+### What it is
 
-`/ai-team` roda **tudo na conversa principal**. Não cria sessões de setor e nunca
-chama uma skill `/team-*` como subagente. O `president` carrega no máximo **duas**
-skills de time por vez, inline, e cada skill de time — que também é um
-orquestrador — delega seus passes de especialista para subagentes. Os resultados
-são gravados em `production/ai-team/results/` e consolidados pelo presidente no
-próprio chat. Funciona em `minimal`, `standard` e `full`; o padrão do template
-continua `minimal`.
+`/ai-team` runs **everything in the main conversation**. It creates no sector
+sessions and never calls a `/team-*` skill as a subagent. The `president` loads
+at most **two** team skills at a time, inline, and each team skill — itself an
+orchestrator — delegates its specialist passes to subagents. Results are written
+to `production/ai-team/results/` and consolidated by the president in the same
+chat. It works at `minimal`, `standard` and `full`; the template default stays
+`minimal`.
 
-O `@brainstorm` **não foi removido**: a skill, o wrapper, o comando e o catálogo
-continuam presentes. Depois de escrever o brief, ele agora oferece `/ai-team`
-como próxima opção — `game --brief @design/game-brief.md` ou `software --brief
+`@brainstorm` **was not removed**: the skill, wrapper, command and catalog entry
+are all still present. After writing the brief, it now offers `/ai-team` as the
+next option — `game --brief @design/game-brief.md` or `software --brief
 @design/software-brief.md`.
 
-### Antes de começar
+### Before you start
 
-1. Não precisa mudar o rigor. Helper vazio vale como defaults (`minimal`,
-   `collaborative`); workspace sem `project.yaml` também é aceito, usando o mapa
-   embutido.
-2. Use o brief existente, `--brief "..."` / `--brief @arquivo.md`, ou responda à
-   pergunta do skill.
-3. Resolva o runner: `.opencode/scripts/ai-team.py` no projeto, senão
-   `/etc/opencode/scripts/ai-team.py`. Nos comandos abaixo, `$RUNNER` é esse
-   caminho e `$PROJECT_ROOT` é a pasta do projeto (a que contém `project.yaml`).
-   **Sempre** use `python3 "$RUNNER" --root "$PROJECT_ROOT" <comando>`: sem
-   `--root`, a cópia instalada em `/etc/opencode` gravaria
-   `production/ai-team/` ao lado do script, fora do projeto.
+1. You do not need to change rigor. An empty helper means defaults (`minimal`,
+   `collaborative`); a workspace without `project.yaml` is also accepted and
+   uses the packaged map.
+2. Use an existing brief, `--brief "..."` / `--brief @file.md`, or answer the
+   skill's question.
+3. Resolve the runner: `.opencode/scripts/ai-team.py` in the project, otherwise
+   `/etc/opencode/scripts/ai-team.py`. In the commands below, `$RUNNER` is that
+   path and `$PROJECT_ROOT` is the project folder (the one holding
+   `project.yaml`). **Always** use
+   `python3 "$RUNNER" --root "$PROJECT_ROOT" <command>`: without `--root`, the
+   installed copy in `/etc/opencode` would write `production/ai-team/` beside
+   the script, outside the project.
 
-### Início rápido
+### Quick start
 
 ```text
 /brainstorm a calm fishing game
@@ -650,179 +652,177 @@ como próxima opção — `game --brief @design/game-brief.md` ou `software --br
 /ai-team software --sectors architecture,quality
 ```
 
-### O que acontece depois do comando
+### What happens after the command
 
-1. **Gate de configuração.** Defaults são anunciados uma vez; nunca há bloqueio
-   por rigor e a config não é alterada pelo skill.
-2. **Detecção de projeto em andamento.** O skill roda `python3 "$RUNNER" --root "$PROJECT_ROOT" detect`.
-   Se houver documentos de design, checkpoint ativo, código ou protótipo, ele
-   pergunta: `Suggest improvements` (recomendado) / `Refine a known area` /
-   `Document what is built` / `Start a separate project`. Em *Suggest
-   improvements*, o skill lê os artefatos relevantes, propõe **3 a 5 melhorias**
-   com evidência e skill dona, e deixa você escolher ou escrever a sua. As
-   escolhas viram `production/ai-team/improvements.md` e são usadas como descrição
-   e brief. Em *Document what is built*, ele entrega para `/reverse-document` e
-   para. Em *Start a separate project*, segue como projeto novo, sem sobrescrever
-   os documentos existentes.
-3. **Tipo de projeto**, se você não digitou `game` ou `software`: `Game` /
+1. **Configuration gate.** Defaults are announced once; rigor never blocks and
+   the skill does not change the config.
+2. **Existing-project detection.** The skill runs `python3 "$RUNNER" --root "$PROJECT_ROOT" detect`.
+   If it finds design docs, an active checkpoint, code or a prototype, it asks:
+   `Suggest improvements` (recommended) / `Refine a known area` /
+   `Document what is built` / `Start a separate project`. Under *Suggest
+   improvements*, the skill reads the relevant artifacts, proposes **3-5
+   improvements** with evidence and an owning skill, and lets you choose or
+   write your own. The choices become `production/ai-team/improvements.md` and
+   feed the idea and brief. *Document what is built* hands off to
+   `/reverse-document` and stops. *Start a separate project* continues as a new
+   project without overwriting existing documents.
+3. **Project kind**, if you did not type `game` or `software`: `Game` /
    `Software`.
-4. **Descrição e perfil — antes de planejar.** Primeiro: “O que você quer
-   desenvolver? Descreva em uma frase.” Suas palavras exatas viram `idea` —
-   nunca um resumo. Depois, seis perguntas no widget:
-   - **Orientation** — horizontal (muitos sistemas rasos), vertical (um sistema
-     profundo) ou ambos;
-   - **Game type / App type** — pequeno/jam, médio, ambicioso/live, protótipo
-     (ou ferramenta interna, web app, mobile app, CLI/biblioteca);
-   - **Genre / Domínio** — ação, puzzle/estratégia, narrativa/exploração,
-     simulação/sandbox;
-   - **Style / UI style** — pixel/retro, 3D estilizado, minimal/abstrato,
-     realista;
+4. **Description and profile — before planning.** First: "What do you want to
+   develop? Describe it in one sentence." Your exact words become `idea` —
+   never a summary. Then six questions in the widget:
+   - **Orientation** — horizontal (many shallow systems), vertical (one deep
+     system), or both;
+   - **Game type / App type** — small/jam, mid-size, ambitious/live, prototype
+     (or internal tool, web app, mobile app, CLI/library);
+   - **Genre / Domain** — action, puzzle/strategy, narrative/exploration,
+     simulation/sandbox;
+   - **Style / UI style** — pixel/retro, stylized 3D, minimal/abstract,
+     realistic;
    - **Platform** — browser, mobile, desktop, console;
-   - **Engine / Stack** — Web/sem engine ainda, Godot 4, Unity, Unreal.
+   - **Engine / Stack** — Web/no engine yet, Godot 4, Unity, Unreal.
 
-   As respostas são gravadas com `python3 "$RUNNER" --root "$PROJECT_ROOT" profile --kind ... --idea
-   "suas palavras exatas" --orientation <horizontal|vertical|both> --type ...
-   --style ... --genre ... --platform ... --engine ...`. Se um brief ou
-   `project.yaml` já responder a um item, ele aparece como `(Recommended)`.
-5. **Gate de protótipo — antes de qualquer equipe.** Rode:
+   The answers are saved with `python3 "$RUNNER" --root "$PROJECT_ROOT" profile --kind ... --idea
+   "your exact words" --orientation <horizontal|vertical|both> --type ...
+   --style ... --genre ... --platform ... --engine ...`. If a brief or
+   `project.yaml` already answers an item, it appears as `(Recommended)`.
+5. **Prototype gate — before any team.** Run:
 
    ```bash
    python3 "$RUNNER" --root "$PROJECT_ROOT" prototype --kind <game|software> --idea "..."
    ```
 
-   Isso cria `production/ai-team/prototypes/vN/` e registra o estado como
-   `PENDING`. Agora execute `/prototype` no chat principal para construir o
-   protótipo jogável a partir do brief/perfil. Abra-o em um navegador (ou
-   dispositivo) de verdade e jogue. Sem uma sessão de jogo real, **não** afirme
-   um veredito.
+   This creates `production/ai-team/prototypes/vN/` and records the state as
+   `PENDING`. Now run `/prototype` in the main chat to build the playable
+   prototype from the brief/profile. Open it in a real browser (or device) and
+   play it. Without a real play session, **do not** claim a verdict.
 
-   Depois que o usuário jogou, pergunte com o question tool:
+   After the user has played it, ask with the question tool:
 
-   > O protótipo está pronto para jogar. Qual é o veredito?
-   > 1. **PROCEED** — funciona e vale a pena continuar. (Recomendado)
-   > 2. **PIVOT** — mude de direção; mantenha o que funciona e corrija o que não
-   >    funciona.
-   > 3. **KILL** — abandone esta ideia; não inicie nenhum lote de equipe.
+   > The prototype is ready to play. What is the verdict?
+   > 1. **PROCEED** — it works and is worth building on. (Recommended)
+   > 2. **PIVOT** — change direction; keep what works and fix what does not.
+   > 3. **KILL** — abandon this idea; do not start any team batch.
 
-   - **PROCEED:** registre `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype-verdict PROCEED` e continue
-     para a seção 6 (fila de trabalho). O presidente iniciará os lotes de equipe
-     a partir do protótipo aprovado.
-   - **PIVOT:** archive o protótipo atual sob `prototypes/vN/` (nunca apague),
-     registre `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype-verdict PIVOT`, rode
-     `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype --kind ... --idea "<ideia revisada>"` com a
-     ideia revisada, construa o novo protótipo e pergunte o veredito novamente.
-     Repita até PROCEED ou KILL.
-   - **KILL:** registre `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype-verdict KILL`. Pare o AI TEAM
-     aqui com `NOT ASSESSED`; nenhum lote de equipe é aberto.
+   - **PROCEED:** record `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype-verdict PROCEED` and continue
+     to step 6 (work queue). The president starts team batches from the
+     approved prototype.
+   - **PIVOT:** archive the current prototype under `prototypes/vN/` (never
+     delete it), record `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype-verdict PIVOT`, run
+     `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype --kind ... --idea "<revised idea>"`
+     with the revised idea, build the new prototype and ask the verdict again.
+     Repeat until PROCEED or KILL.
+   - **KILL:** record `python3 "$RUNNER" --root "$PROJECT_ROOT" prototype-verdict KILL`. Stop the AI TEAM
+     here with `NOT ASSESSED`; no team batch is opened.
 
-   Nunca marque PROCEED sem uma sessão de jogo real. Sem um navegador neste
-   dispositivo, o smoke check reporta `NOT ASSESSED`; não finja que passou.
-6. **Fila de trabalho por fase.** Rode `python3 "$RUNNER" --root "$PROJECT_ROOT" phase`. Ele detecta a
-   fase (`concept`, `systems-design`, `technical-setup`, `pre-production`,
-   `production`, `polish` ou `release`) e mostra objetivo, skills Team adequadas,
-   subagentes adequados e o que evitar. Você pode confirmar ou trocar a fase.
-   Regra: **skill Team** para pipeline de vários papéis com decisões/gates;
-   **subagente direto** para tarefa delimitada de um domínio. Nunca coloque
-   `/team-*` em `subagent`, nunca substitua um pipeline multidisciplinar por um
-   único subagent. O mapa completo está em
-   `.opencode/config/ai-team-work-map.json`.
-7. **Brief e planejamento.** O runner junta o perfil ao brief, seleciona os
-   setores necessários, aplica o teto de três e reparte em lotes de **duas**
-   skills:
+   Never mark PROCEED without a real play session. Without a browser on this
+   device, the smoke check reports `NOT ASSESSED`; do not pretend it passed.
+6. **Phase-aware work queue.** Run `python3 "$RUNNER" --root "$PROJECT_ROOT" phase`. It detects the
+   phase (`concept`, `systems-design`, `technical-setup`, `pre-production`,
+   `production`, `polish` or `release`) and shows the goal, suitable Team
+   skills, suitable subagents and what to avoid. You can confirm or change the
+   phase. Rule: **Team skill** for a multi-role pipeline with decisions/gates;
+   **direct subagent** for bounded single-domain work. Never pass `/team-*` to
+   `subagent`, and never replace a multidisciplinary pipeline with a single
+   subagent. The full map is in `.opencode/config/ai-team-work-map.json`.
+7. **Brief and planning.** The runner appends the profile to the brief, selects
+   the needed sectors, applies the cap of three and splits them into batches of
+   **two** skills:
 
    ```bash
    python3 "$RUNNER" --root "$PROJECT_ROOT" plan --kind <game|software> \
-     [--sectors auto|<ids>|all] [--max-sectors N] [--batch-size 2] --brief <texto ou @arquivo>
+     [--sectors auto|<ids>|all] [--max-sectors N] [--batch-size 2] --brief <text or @file>
    ```
 
-8. **Quais setores:** `Recommended N` / `Choose sectors` / `Run all`. Depois vem
-   a aprovação para gravar `plan.json`, `state.json`, `profile.md`, `brief.md` e
-   os resultados.
-9. **Lotes de duas skills.** Para cada lote mostrado por `python3 "$RUNNER" --root "$PROJECT_ROOT" status`:
-   - `python3 "$RUNNER" --root "$PROJECT_ROOT" batch` imprime as instruções das duas skills e marca o lote
-     `IN_PROGRESS`;
-   - você carrega cada skill **inline neste chat** com a tool `skill` — nunca com
-     `subagent`. Dentro dela, os especialistas são delegados via `subagent`;
-   - após o relatório de cada skill, peça aprovação para gravar
-     `production/ai-team/results/<setor>.md`;
-   - `python3 "$RUNNER" --root "$PROJECT_ROOT" mark --sector <id> --status COMPLETE --result <caminho>`.
-10. **Perguntas entre lotes.** O presidente pergunta a você em **todos** os
-   rigores, independente de `automation`, e repassa a resposta ao próximo lote,
-   citando setor e decisão. Nenhuma skill de time é spawnada para isso — exceto
-   quando **nenhuma palavra-chave de team skill corresponde**: nesse caso o
-   presidente chama diretamente o subagent adequado (por exemplo
-   `localization-lead`), lê o arquivo do agente e registra o resultado no setor
-   `sa-*`. Nunca inventa uma `/team-*` para essa função.
-11. **Relatório final.** `python3 "$RUNNER" --root "$PROJECT_ROOT" report` + o passe do presidente:
-   Run, Sector results, Decisions needed, Conflicts, NOT ASSESSED, Next steps e
-   Verdict. `consolidated.md` só após outro "May I write…?".
+8. **Which sectors:** `Recommended N` / `Choose sectors` / `Run all`. Approval
+   then writes `plan.json`, `state.json`, `profile.md`, `brief.md` and the
+   results.
+9. **Batches of two skills.** For each batch shown by `python3 "$RUNNER" --root "$PROJECT_ROOT" status`:
+   - `python3 "$RUNNER" --root "$PROJECT_ROOT" batch` prints the two skills'
+     instructions and marks the batch `IN_PROGRESS`;
+   - load each skill **inline in this chat** with the `skill` tool — never with
+     `subagent`. Inside it, specialists are delegated via `subagent`;
+   - after each skill's report, ask approval to write
+     `production/ai-team/results/<sector>.md`;
+   - `python3 "$RUNNER" --root "$PROJECT_ROOT" mark --sector <id> --status COMPLETE --result <path>`.
+10. **Questions between batches.** The president asks you at **every** rigor,
+    regardless of `automation`, and relays the answer to the next batch, naming
+    the sector and decision. No team skill is spawned for this — except when
+    **no team-skill keyword matches**: then the president calls the appropriate
+    subagent directly (for example `localization-lead`), reads its agent file
+    and records the result under the `sa-*` sector. It never invents a
+    `/team-*` for that function.
+11. **Final report.** `python3 "$RUNNER" --root "$PROJECT_ROOT" report` plus the
+    president's pass: Run, Sector results, Decisions needed, Conflicts,
+    NOT ASSESSED, Next steps and Verdict. `consolidated.md` is written only
+    after another "May I write…?".
 
-### Opções do comando
+### Command options
 
-| Opção | Uso | Padrão |
+| Option | Use | Default |
 |---|---|---|
-| `game` / `software` | Define o tipo sem perguntar | pergunta |
-| `detect` | Identifica projeto em andamento e seus sinais | sempre antes do tipo |
-| `phase` | Mostra fase detectada, objetivo, skills/subagentes adequados e o que evitar | sempre antes do `plan` |
-| `--phase` | Sobrescreve a fase detectada no `plan` | fase detectada |
-| `profile` | Grava descrição, orientação, tipo, gênero/domínio, estilo, plataforma e engine/stack | obrigatório antes do `plan` |
-| `prototype` | Cria o protótipo vN e aguarda veredito PROCEED/PIVOT/KILL | obrigatório antes de `plan` |
-| `--sectors` | `auto`, `all` ou ids separados por vírgula | `auto` |
-| `--max-sectors` | Teto de setores | `3` |
-| `--batch-size` | Skills de time por lote | `2` |
-| `--brief` | Texto curto ou `@arquivo.md` | brief existente |
+| `game` / `software` | Sets the kind without asking | question |
+| `detect` | Detects an existing project and its signals | always before the kind |
+| `phase` | Shows the detected phase, goal, suitable skills/subagents and what to avoid | always before `plan` |
+| `--phase` | Overrides the detected phase in `plan` | detected phase |
+| `profile` | Saves description, orientation, type, genre/domain, style, platform and engine/stack | required before `plan` |
+| `prototype` | Creates prototype vN and waits for a PROCEED/PIVOT/KILL verdict | required before `plan` |
+| `--sectors` | `auto`, `all` or comma-separated IDs | `auto` |
+| `--max-sectors` | Sector cap | `3` |
+| `--batch-size` | Team skills per batch | `2` |
+| `--brief` | Short text or `@file.md` | existing brief |
 
-### Mapa de setores
+### Sector map
 
-| Tipo | Setores disponíveis | Skill de cada setor |
+| Kind | Available sectors | Skill per sector |
 |---|---|---|
-| **Jogo** | `combat`, `narrative`, `ui`, `audio`, `level`, `live-ops`, `qa`, `polish`, `release` | `/team-*` correspondente |
+| **Game** | `combat`, `narrative`, `ui`, `audio`, `level`, `live-ops`, `qa`, `polish`, `release` | matching `/team-*` |
 | **Software** | `architecture`, `stories`, `implementation`, `quality`, `release` | `/create-architecture`, `/create-stories`, `/dev-story`, `/qa-plan`, `/release-checklist` |
 
-Mapa completo, palavras-chave e regras: `.opencode/config/ai-team-sectors.json`.
+Full map, keywords and rules: `.opencode/config/ai-team-sectors.json`.
 
-### Fila de trabalho por fase
+### Phase-aware work queue
 
-| Fase | Objetivo | Skills Team | Subagentes típicos | Evitar |
+| Phase | Goal | Team skills | Typical subagents | Avoid |
 |---|---|---|---|---|
-| `concept` | Decidir o que é o projeto | `team-narrative`, `team-ui` | `game-designer`, `writer`, `ux-designer` | release, live-ops, polish |
-| `systems-design` | Decompor em sistemas e GDDs | `team-combat`, `team-narrative`, `team-level` | `systems-designer`, `economy-designer` | release, live-ops |
-| `technical-setup` | Fixar engine e arquitetura | `team-ui` | `technical-director`, `lead-programmer`, `devops-engineer` | live-ops, polish |
-| `pre-production` | Preparar o primeiro slice | `team-ui`, `team-level`, `team-audio`, `team-narrative` | `art-director`, `audio-director`, `accessibility-specialist` | release, live-ops |
-| `production` | Implementar em ordem de build | `team-combat`, `team-ui`, `team-audio`, `team-level`, `team-qa` | `gameplay-programmer`, `ai-programmer`, `localization-lead` | release, live-ops |
-| `polish` | Perfilar, endurecer, fechar QA | `team-polish`, `team-ui`, `team-audio`, `team-qa` | `performance-analyst`, `security-engineer` | narrative, level |
-| `release` | Certificar, publicar, lançar | `team-release`, `team-qa`, `team-live-ops` | `release-manager`, `devops-engineer`, `analytics-engineer` | combat, level |
+| `concept` | Decide what the project is | `team-narrative`, `team-ui` | `game-designer`, `writer`, `ux-designer` | release, live-ops, polish |
+| `systems-design` | Decompose into systems and GDDs | `team-combat`, `team-narrative`, `team-level` | `systems-designer`, `economy-designer` | release, live-ops |
+| `technical-setup` | Pin engine and architecture | `team-ui` | `technical-director`, `lead-programmer`, `devops-engineer` | live-ops, polish |
+| `pre-production` | Prepare the first slice | `team-ui`, `team-level`, `team-audio`, `team-narrative` | `art-director`, `audio-director`, `accessibility-specialist` | release, live-ops |
+| `production` | Implement in build order | `team-combat`, `team-ui`, `team-audio`, `team-level`, `team-qa` | `gameplay-programmer`, `ai-programmer`, `localization-lead` | release, live-ops |
+| `polish` | Profile, harden, close QA | `team-polish`, `team-ui`, `team-audio`, `team-qa` | `performance-analyst`, `security-engineer` | narrative, level |
+| `release` | Certify, publish, launch | `team-release`, `team-qa`, `team-live-ops` | `release-manager`, `devops-engineer`, `analytics-engineer` | combat, level |
 
-Fonte: `.opencode/config/ai-team-work-map.json`. Um `PHASE-WARN` no `plan`
-significa que a skill escolhida pertence a outra fase; o presidente pergunta
-antes de executar.
+Source: `.opencode/config/ai-team-work-map.json`. A `PHASE-WARN` in `plan`
+means the chosen skill belongs to another phase; the president asks before
+running it.
 
-### Arquivos criados
+### Files created
 
 ```text
 production/ai-team/
-├── plan.json            # run id, tipo, rigor, setores e lotes
-├── state.json           # status dos lotes e de cada setor
-├── brief.md             # brief usado no run (com perfil anexado)
-├── profile.md/json      # descrição, orientação, tipo, gênero/domínio, estilo, plataforma, engine/stack
-├── improvements.md      # melhorias escolhidas num projeto em andamento
-├── results/<setor>.md   # um por setor executado
-└── consolidated.md      # opcional, após aprovação
+├── plan.json            # run id, kind, rigor, sectors and batches
+├── state.json           # batch and per-sector status
+├── brief.md             # brief used in the run (with the profile appended)
+├── profile.md/json      # description, orientation, type, genre/domain, style, platform, engine/stack
+├── improvements.md      # improvements chosen on an existing project
+├── results/<sector>.md  # one per executed sector
+└── consolidated.md      # optional, after approval
 ```
 
-### Vereditos e problemas
+### Verdicts and problems
 
-- `COMPLETE` — todos os setores planejados têm resultado e não há decisão aberta.
-- `CONCERNS` — há resultados, mas decisões pendentes.
-- `NOT ASSESSED` — ferramenta, skill de time ou arquivo faltou.
+- `COMPLETE` — every planned sector has a result and no decision is open.
+- `CONCERNS` — there are results, but decisions are pending.
+- `NOT ASSESSED` — a tool, team skill or file was missing.
 
-| Sintoma | Ação |
+| Symptom | Action |
 |---|---|
-| `@brainstorm` não aparece | Ele existe; use `/brainstorm` ou verifique a lista de skills do seu cliente |
-| Helper vazio / sem `project.yaml` | Defaults valem; o mapa embutido é usado |
-| Nenhuma pergunta apareceu | Refaça em texto numerado e espere |
-| Um setor falhou | Fica `FAIL`; os outros continuam; o presidente marca NOT ASSESSED |
-| Equipa pesada | Reduza `--max-sectors 2`; o lote já é limitado a 2 |
+| `@brainstorm` does not appear | It exists; use `/brainstorm` or check your client's skill list |
+| Empty helper / no `project.yaml` | Defaults apply; the packaged map is used |
+| No question appeared | Restate it as numbered text and wait |
+| A sector failed | It stays `FAIL`; the others continue; the president marks NOT ASSESSED |
+| Heavy run | Reduce `--max-sectors 2`; batches are already capped at 2 |
 
 ## Design Philosophy
 
