@@ -138,7 +138,9 @@ wins inside this repo, while other projects use the global copy. The native
 `/etc/opencode` layer has higher precedence for non-project sessions and is
 regenerated from this repository by
 `python3 .opencode/scripts/sync-system-layer.py` after any change to agents,
-skills or commands.
+skills or commands. The same sync mirrors into the app's runtime config dir
+(`/root/.oc-opencode2/config/opencode`, override with `OPENCODE_RUNTIME_DIR`)
+when it exists, and preserves that directory's own `opencode.json`.
 
 ## Known gaps (not silently ignored)
 

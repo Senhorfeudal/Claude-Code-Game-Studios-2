@@ -20,6 +20,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SYSTEM = Path(os.environ.get("OPENCODE_SYSTEM_DIR", "/etc/opencode"))
+# OpenCode Mobile keeps a second, app-owned config directory. When both exist
+# they must carry the same layer; otherwise a session started from the app sees
+# an older copy (for example 80 skills / 89 agents vs 81 / 91 here).
+RUNTIME = Path(os.environ.get(
+    "OPENCODE_RUNTIME_DIR", "/root/.oc-opencode2/config/opencode"
+))
 MARKER = "## Error-Prevention Rules (non-negotiable)"
 
 
@@ -64,6 +70,33 @@ def sync_files(source: Path, destination: Path, pattern: str = "*") -> int:
     return len(paths)
 
 
+def sync_runtime_layer() -> tuple[int, int, int]:
+    """Mirror the same layer into the app's runtime config dir when present.
+
+    The runtime dir has no `tools/generate-native-layer.py`, so its
+    agents/skills/commands are plain upstream copies rather than generated
+    wrappers. `opencode.json` (MCP servers, permissions, providers) is left
+    untouched — it belongs to the person running the app.
+    """
+    if not RUNTIME.is_dir():
+        return 0, 0, 0
+    agents = sync_markdown(ROOT / ".claude/agents", RUNTIME / "agents")
+    skills = sync_tree(ROOT / ".claude/skills", RUNTIME / "skills")
+    commands = sync_markdown(ROOT / ".opencode/commands", RUNTIME / "commands")
+    sync_plugins(ROOT / "plugins", RUNTIME / "plugins")
+    sync_files(ROOT / ".opencode/scripts", RUNTIME / "scripts", "*.py")
+    sync_files(ROOT / ".opencode/config", RUNTIME / "config", "*.json")
+    instructions = RUNTIME / "instructions"
+    instructions.mkdir(parents=True, exist_ok=True)
+    for source in (
+        ROOT / ".opencode/OPENCODE-PORT.md",
+        ROOT / "docs/OPENCODE-PORT-REPORT.md",
+    ):
+        if source.is_file():
+            shutil.copy2(source, instructions / source.name)
+    return agents, skills, commands
+
+
 def main() -> None:
     if not SYSTEM.is_dir():
         raise SystemExit(f"system directory not found: {SYSTEM}")
@@ -80,6 +113,8 @@ def main() -> None:
 
     subprocess.run([sys.executable, str(SYSTEM / "tools/generate-native-layer.py")], check=True)
 
+    runtime_agents, runtime_skills, runtime_commands = sync_runtime_layer()
+
     generated = sorted((SYSTEM / "agents").glob("*.md"))
     missing = [path.name for path in generated if MARKER not in path.read_text(encoding="utf-8")]
     if missing:
@@ -88,12 +123,25 @@ def main() -> None:
         raise SystemExit(
             f"agent count drift: claude={claude_agents} source={native_agents} generated={len(generated)}"
         )
+    if RUNTIME.is_dir():
+        runtime_generated = sorted((RUNTIME / "agents").glob("*.md"))
+        if len(runtime_generated) != claude_agents:
+            raise SystemExit(
+                f"runtime agent drift: claude={claude_agents} runtime={len(runtime_generated)}"
+            )
 
     print(
         f"synced {skills} skills, {commands} commands, {plugins} plugins, "
         f"{scripts} scripts, {config} config files, "
         f"{claude_agents}/{native_agents}/{len(generated)} agents into {SYSTEM}"
     )
+    if runtime_agents or runtime_skills or runtime_commands:
+        print(
+            f"runtime mirror: {runtime_skills} skills, {runtime_commands} commands, "
+            f"{runtime_agents} agents into {RUNTIME}"
+        )
+    else:
+        print(f"runtime mirror: skipped — {RUNTIME} not present")
 
 
 if __name__ == "__main__":

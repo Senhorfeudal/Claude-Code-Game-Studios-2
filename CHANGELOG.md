@@ -21,6 +21,13 @@ existing project on the older config files.
 
 **Fixed**
 
+- **Native layers no longer drift after a sync.** `sync-system-layer.py` now
+  mirrors skills, agents, commands, plugins, scripts and configs into the app's
+  runtime config dir (`/root/.oc-opencode2/config/opencode`) as well as
+  `/etc/opencode`, and checks the agent count in both. The app's own
+  `opencode.json` (MCP, permissions, providers) is preserved. `verify-port.py`
+  retries stale discovery responses briefly after a sync, so a fresh mirror no
+  longer produces false FAILs.
 - **Strict tool-schema lanes no longer break the whole request.** Free lanes
   such as Beam reject a tool schema with `oneOf`/`anyOf`/`allOf`/`enum`/`const`/
   `not` at the top level; `oc-ui_show` has a top-level `not` and caused

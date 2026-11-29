@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -63,6 +64,29 @@ def api(path: str, *, method: str = "GET", body: object | None = None, location:
     with urllib.request.urlopen(request, timeout=10) as response:
         raw = response.read()
         return response.status, json.loads(raw) if raw else None
+
+
+def api_data(path: str, min_items: int = 1, attempts: int = 6) -> dict:
+    """Read a discovery endpoint, retrying briefly after a layer sync.
+
+    The server can answer HTTP 200 with a stale list containing only builtin
+    entries while it reloads files. Waiting for ``min_items`` — not merely a
+    non-empty list — avoids false FAILs; a genuine absence still fails after
+    the last attempt.
+    """
+    payload: dict = {}
+    for attempt in range(attempts):
+        try:
+            _, payload = api(path)
+        except urllib.error.HTTPError:
+            if attempt == attempts - 1:
+                raise
+            payload = {}
+        if payload and len(payload.get("data", [])) >= min_items:
+            return payload
+        if attempt < attempts - 1:
+            time.sleep(0.5)
+    return payload
 
 
 def check_files() -> None:
@@ -120,10 +144,12 @@ def check_files() -> None:
 
 
 def check_api() -> None:
+    expected = {p.parent.name for p in (ROOT / ".opencode/skills").glob("*/SKILL.md")}
+    expected_cmds = {p.stem for p in (ROOT / ".opencode/commands").glob("*.md")}
+    expected_agents = {p.stem for p in (ROOT / ".opencode/agents").glob("*.md")}
     try:
-        status, payload = api("/api/skill")
+        payload = api_data("/api/skill", min_items=len(expected))
         skill_ids = {item["id"] for item in payload.get("data", [])}
-        expected = {p.parent.name for p in (ROOT / ".opencode/skills").glob("*/SKILL.md")}
         missing = sorted(expected - skill_ids)
         record("api: skills discovered", "PASS" if not missing else "FAIL", f"{len(expected & skill_ids)}/{len(expected)}; missing={missing[:5]}")
 
@@ -134,20 +160,18 @@ def check_api() -> None:
         else:
             record("api: wrapper content wins", "FAIL", "wrapper body not served for skill-test")
 
-        _, payload = api("/api/command")
+        payload = api_data("/api/command", min_items=len(expected_cmds))
         command_ids = {item.get("name") or item.get("id") for item in payload.get("data", [])}
-        expected_cmds = {p.stem for p in (ROOT / ".opencode/commands").glob("*.md")}
         missing = sorted(expected_cmds - command_ids)
         record("api: commands discovered", "PASS" if not missing else "FAIL", f"{len(expected_cmds & command_ids)}/{len(expected_cmds)}; missing={missing[:5]}")
 
-        _, payload = api("/api/agent")
+        payload = api_data("/api/agent", min_items=len(expected_agents))
         agent_ids = {item["id"] for item in payload.get("data", [])}
-        expected_agents = {p.stem for p in (ROOT / ".opencode/agents").glob("*.md")}
         missing = sorted(expected_agents - agent_ids)
         record("api: agents discovered", "PASS" if not missing else "FAIL", f"{len(expected_agents & agent_ids)}/{len(expected_agents)}; missing={missing[:5]}")
 
         try:
-            _, payload = api("/api/plugin")
+            payload = api_data("/api/plugin", min_items=3)
             plugin_ids = {item.get("id") for item in payload.get("data", []) if item.get("id")}
             wanted = {"ccgs-bridge", "question-watchdog", "keyless-no-tools"}
             missing = sorted(wanted - plugin_ids)

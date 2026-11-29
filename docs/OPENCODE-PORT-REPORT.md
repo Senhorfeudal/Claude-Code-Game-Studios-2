@@ -29,7 +29,7 @@ faz a ponte dos validators bash existentes. O `CLAUDE.md` original foi mantido;
 | Question fallback | `plugins/question-watchdog/index.ts` | Plugin já existente no upstream, agora ativado pela config do projeto. Também injeta a regra de idioma e localiza o fallback para pt/en/es/fr. |
 | Idioma do usuário | `CLAUDE.md`, `AGENTS.md`, 91 agents, 81 skills, gerador e plugin | Detecta o idioma da mensagem e o usa em respostas, perguntas, opções, relatórios e aprovações; código, caminhos, ids e vereditos ficam intactos. |
 | Lanes keyless | `plugins/keyless-no-tools/index.ts` | Remove ferramentas de lanes sem suporte, bloqueia delegação, trata HTTP 429 do OVH com retry e fallback para `kilo-free`, e sanitiza schemas de ferramentas incompatíveis com lanes estritas (Beam). |
-| Ferramentas | `.opencode/scripts/generate-opencode-layer.py`, `.opencode/scripts/sync-system-layer.py`, `.opencode/scripts/verify-port.py`, `.opencode/scripts/smoke-web-android.py`, `.opencode/scripts/ai-team.py` | Regeneração determinística da camada, sincronização com `/etc/opencode`, verificação de arquivos + API + ativação de skill, smoke web/Android e orquestração inline do AI TEAM em lotes de duas skills. |
+| Ferramentas | `.opencode/scripts/generate-opencode-layer.py`, `.opencode/scripts/sync-system-layer.py`, `.opencode/scripts/verify-port.py`, `.opencode/scripts/smoke-web-android.py`, `.opencode/scripts/ai-team.py` | Regeneração determinística da camada, sincronização com `/etc/opencode` **e** a config nativa do app, verificação de arquivos + API + ativação de skill com retry curto, smoke web/Android e orquestração inline do AI TEAM em lotes de duas skills. |
 | Documentação | `README.md`, `CHANGELOG.md`, este relatório | README apresenta o port para OpenCode V2, linka os detalhes e traz o manual completo do AI TEAM (fluxo, opções, setores, arquivos e veredictos). |
 
 Os 80 `SKILL.md` upstream não foram alterados: o wrapper apenas delega para
@@ -128,7 +128,7 @@ pertence a outra fase. Após `/brainstorm` escrever o brief, a skill oferece
 | Plugins carregados | `/api/plugin` | `ccgs-bridge`, `question-watchdog` e `keyless-no-tools` `active` |
 | Ativação de skill em sessão | `/api/experimental/session/{id}/skill` | HTTP `204`, incluindo aliases ocultos (`changelog`, `story-done`) |
 | Linter estático das skills | `bash .claude/scripts/skill-lint.sh all --root .` | 80 skills × 7 checks processados, sem falha dura |
-| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **162 testes OK, 2 skipped** |
+| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **165 testes OK, 2 skipped** |
 | Sintaxe dos hooks | `find .claude -name '*.sh' -print0 \| xargs -0 -n 1 bash -n` | OK |
 | Smoke dos validators | payloads de exemplo para `validate-commit.sh` e `validate-write.sh` | exit `0` |
 | Verificação de agents | `bash .claude/scripts/agent-check.sh .` | concluído sem erro |

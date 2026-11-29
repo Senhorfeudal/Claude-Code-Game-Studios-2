@@ -20,7 +20,7 @@
 > **Current state — 2026-11-28:** 91 agents (90 specialists + `president`), 81 skills
 > and 81 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **162 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> **165 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
 > browser is installed. Current release: **v1.5.0** (2026-11-28).
 
@@ -44,6 +44,12 @@ editing agents, skills, commands or plugins, regenerate and mirror it with:
 python3 .opencode/scripts/generate-opencode-layer.py
 python3 .opencode/scripts/sync-system-layer.py
 ```
+
+O `sync-system-layer.py` espelha a camada em **dois** destinos: `/etc/opencode`
+e a config nativa do app (`/root/.oc-opencode2/config/opencode`, configurável
+por `OPENCODE_RUNTIME_DIR`). Isso evita que uma sessão iniciada pelo app veja
+uma cópia antiga (por exemplo 80 skills/89 agents contra 81/91). O
+`opencode.json` do app — MCP, permissões e provedores — nunca é sobrescrito.
 
 See `.opencode/OPENCODE-PORT.md` for the tool-name mapping, keyless lanes and
 known gaps, and [docs/OPENCODE-PORT-REPORT.md](docs/OPENCODE-PORT-REPORT.md)
