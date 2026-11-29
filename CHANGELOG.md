@@ -12,6 +12,13 @@ existing project on the older config files.
 
 **Fixed**
 
+- **Strict tool-schema lanes no longer break the whole request.** Free lanes
+  such as Beam reject a tool schema with `oneOf`/`anyOf`/`allOf`/`enum`/`const`/
+  `not` at the top level; `oc-ui_show` has a top-level `not` and caused
+  `invalid_function_parameters`. `keyless-no-tools` now removes those keywords
+  from schemas that keep object properties, and drops union-only tools instead
+  of sending an unfillable schema. The `question` widget and the numbered-text
+  fallback continue to work.
 - **AI TEAM runner stays inside the project.** `$RUNNER` now accepts `--root`
   (before or after the subcommand) and resolves the workspace from
   `CCGS_PROJECT_DIR` or the nearest project directory, excluding

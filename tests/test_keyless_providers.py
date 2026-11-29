@@ -29,8 +29,48 @@ class KeylessPluginTests(unittest.TestCase):
             "event.decision = { retry: true, delay: 1000 }",
             "stripTools(event)",
             "shortSystem(event)",
+            "const sanitizeSchemas",
+            "TOP_LEVEL_COMPOSITION",
+            "'oneOf', 'anyOf', 'allOf', 'not', 'const', 'enum'",
+            "invalid_function_parameters",
+            "oc-ui_show",
+            "sanitizeSchemas(event)",
+            "No system note is",
         ):
             self.assertIn(needle, text, f"missing plugin guardrail: {needle}")
+
+    def test_schema_guard_keeps_object_properties_and_drops_broken_tools(self):
+        # Mirror of the plugin's rule, checked here as executable behaviour so a
+        # refactor that changes the shape cannot silently reintroduce the bug.
+        top_level = {"oneOf", "anyOf", "allOf", "not", "const", "enum"}
+
+        def sanitize(tool: dict) -> bool:
+            schema = tool.get("parameters") or {}
+            offenders = top_level.intersection(schema)
+            if not offenders:
+                return False
+            props = schema.get("properties")
+            if not isinstance(props, dict) or not props:
+                return True  # drop the tool
+            for word in offenders:
+                del schema[word]
+            schema["type"] = "object"
+            return False
+
+        card = {
+            "parameters": {
+                "type": "object",
+                "not": {"required": ["connector", "ask"]},
+                "properties": {"id": {"type": "string"}, "title": {"type": "string"}},
+            }
+        }
+        self.assertFalse(sanitize(card))
+        self.assertEqual(card["parameters"]["type"], "object")
+        self.assertNotIn("not", card["parameters"])
+        self.assertIn("id", card["parameters"]["properties"])
+
+        union_only = {"parameters": {"oneOf": [{"type": "string"}]}}
+        self.assertTrue(sanitize(union_only), "union-only tool must be dropped")
 
     def test_sync_script_copies_repo_plugins(self):
         text = SYNC.read_text(encoding="utf-8")

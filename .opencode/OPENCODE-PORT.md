@@ -96,8 +96,10 @@ no tools, short prompt budget). Original `opus`/`sonnet`/`haiku` tiers are
 inherited from the session model and kept as notes in each agent; they are not
 separate accounts. The `keyless-no-tools` plugin strips tool schemas on
 `vlm`/`pollinations`, forbids delegation there, and retries an OVH HTTP 429 once
-before handing the task back for a `kilo-free` fallback. See
-`plugins/keyless-no-tools/README.md`.
+before handing the task back for a `kilo-free` fallback. It also removes
+top-level composition keywords (`oneOf`/`anyOf`/`allOf`/`enum`/`const`/`not`)
+from any tool schema, so strict lanes such as Beam accept requests carrying the
+`oc-ui_show` card tool. See `plugins/keyless-no-tools/README.md`.
 
 ## Hooks bridge
 

@@ -12,10 +12,53 @@ const NO_TOOLS_SYSTEM =
 const OVH_FALLBACK_SYSTEM =
   'If this lane returns HTTP 429, retry once with a short delay. If it still fails, tell the orchestrator to switch to kilo-free (kilo-auto/free or openrouter/free). Never ask the user for an API key.'
 
+// Some free OpenAI-compatible lanes (for example Beam) reject an entire
+// request when a tool schema has a composition keyword at the TOP level. The
+// native `oc-ui_show` card tool has a top-level `not`, which triggers
+// `invalid_function_parameters` before the model can answer. Keep the useful
+// object properties and drop only the offending top-level keywords. If a tool
+// has no object properties at all (its shape lives entirely in a union), drop
+// that tool instead of sending a schema the model cannot fill.
+const TOP_LEVEL_COMPOSITION = ['oneOf', 'anyOf', 'allOf', 'not', 'const', 'enum']
+
+const sanitizeSchemas = (event: any): number => {
+  if (!event || typeof event !== 'object') return 0
+  const tools = event.tools
+  if (!tools || typeof tools !== 'object') return 0
+  let fixed = 0
+  for (const [key, raw] of Object.entries(tools)) {
+    const tool = raw as any
+    const schemas = [tool?.parameters, tool?.inputSchema, tool?.function?.parameters]
+    for (const schema of schemas) {
+      if (!schema || typeof schema !== 'object') continue
+      const offenders = TOP_LEVEL_COMPOSITION.filter((word) => word in schema)
+      if (!offenders.length) continue
+      const props = (schema as any).properties
+      if (!props || typeof props !== 'object' || !Object.keys(props).length) {
+        delete tools[key]
+        fixed += 1
+        break
+      }
+      for (const word of offenders) delete (schema as any)[word]
+      ;(schema as any).type = 'object'
+      fixed += 1
+    }
+  }
+  return fixed
+}
+
 export default {
   id: 'keyless-no-tools',
 
   async setup(ctx: any) {
+    // Global: a strict gateway can reject a schema on any lane, not only the
+    // tool-less ones. Run before provider-specific hooks. No system note is
+    // added: the tool stays callable when it has object properties, and the
+    // existing question-delivery rules already cover a missing card widget.
+    await ctx.session.hook('context', (event: any) => {
+      sanitizeSchemas(event)
+    })
+
     const stripTools = (event: any) => {
       if (!event || typeof event !== 'object') return
       if (event.tools && typeof event.tools === 'object') {

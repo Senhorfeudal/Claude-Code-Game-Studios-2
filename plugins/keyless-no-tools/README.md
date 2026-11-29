@@ -10,6 +10,17 @@ keyless lanes so the studio never asks for an API key:
 | `vlm` | none | Tool schemas are stripped; a system note forbids delegation and asks for a direct answer. |
 | `pollinations` | none | Same gating plus a shortened system prompt for the free Classic budget. |
 
+### Strict tool schemas
+
+Some free OpenAI-compatible lanes (for example Beam) reject the whole request
+with `invalid_function_parameters` when a tool schema has `oneOf`, `anyOf`,
+`allOf`, `enum`, `const` or `not` at the **top level**. The native `oc-ui_show`
+card tool has a top-level `not`, so an agent on those lanes never got an answer.
+A global `context` hook now removes those keywords from any tool schema that
+still has object properties, and drops tools whose whole shape is a union. The
+question tool is unchanged, so the widget path and the numbered-text fallback
+keep working.
+
 Tiers from the original Claude Code agents (`opus`/`sonnet`/`haiku`) are not
 separate models here: they inherit the session model and are recorded only as a
 note in each agent. Use `kilo-free` for tool-bearing work; tool-less lanes are
