@@ -11,7 +11,7 @@ PLUGIN_README = ROOT / "plugins/keyless-no-tools/README.md"
 SYNC = ROOT / ".opencode/scripts/sync-system-layer.py"
 SMOKE = ROOT / ".opencode/scripts/smoke-web-android.py"
 CONFIG = pathlib.Path(os.environ.get("OPENCODE_SYSTEM_CONFIG", "/etc/opencode/opencode.json"))
-EXPECTED_LANES = {"kilo-free": 10, "ovh": 3, "vlm": 2, "pollinations": 1}
+EXPECTED_LANES = {"kilo-free": 11, "ovh": 5, "vlm": 2, "pollinations": 1}
 
 
 class KeylessPluginTests(unittest.TestCase):
@@ -30,6 +30,7 @@ class KeylessPluginTests(unittest.TestCase):
             "stripTools(event)",
             "shortSystem(event)",
             "const sanitizeSchemas",
+            "tool?.input",
             "TOP_LEVEL_COMPOSITION",
             "'oneOf', 'anyOf', 'allOf', 'not', 'const', 'enum'",
             "invalid_function_parameters",
@@ -45,7 +46,7 @@ class KeylessPluginTests(unittest.TestCase):
         top_level = {"oneOf", "anyOf", "allOf", "not", "const", "enum"}
 
         def sanitize(tool: dict) -> bool:
-            schema = tool.get("parameters") or {}
+            schema = tool.get("input") or tool.get("parameters") or {}
             offenders = top_level.intersection(schema)
             if not offenders:
                 return False
@@ -58,18 +59,18 @@ class KeylessPluginTests(unittest.TestCase):
             return False
 
         card = {
-            "parameters": {
+            "input": {
                 "type": "object",
                 "not": {"required": ["connector", "ask"]},
                 "properties": {"id": {"type": "string"}, "title": {"type": "string"}},
             }
         }
         self.assertFalse(sanitize(card))
-        self.assertEqual(card["parameters"]["type"], "object")
-        self.assertNotIn("not", card["parameters"])
-        self.assertIn("id", card["parameters"]["properties"])
+        self.assertEqual(card["input"]["type"], "object")
+        self.assertNotIn("not", card["input"])
+        self.assertIn("id", card["input"]["properties"])
 
-        union_only = {"parameters": {"oneOf": [{"type": "string"}]}}
+        union_only = {"input": {"oneOf": [{"type": "string"}]}}
         self.assertTrue(sanitize(union_only), "union-only tool must be dropped")
 
     def test_sync_script_copies_repo_plugins(self):

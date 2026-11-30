@@ -17,10 +17,10 @@
   <a href="https://code.claude.com/docs"><img src="https://img.shields.io/badge/built%20for-Claude%20Code-f5f5f5?logo=anthropic" alt="Original template: Claude Code"></a>
 </p>
 
-> **Current state — 2026-11-29:** 91 agents (90 specialists + `president`), 81 skills
-> and 81 commands. All agents carry the same anti-error contract. Only keyless
+> **Current state — 2026-11-29:** 91 agents (90 specialists + `president`), 82 skills
+> and 82 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **169 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> **179 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
 > browser is installed. Current release: **v1.6.0** (2026-11-29).
 
@@ -30,7 +30,7 @@
 
 This repository is the OpenCode V2 port of Senhorfeudal Game Studios.
 `AGENTS.md` replaces the root instruction file; `.opencode/skills/` and
-`.opencode/commands/` expose all 81 skills as skills and slash commands;
+`.opencode/commands/` expose all 82 skills as skills and slash commands;
 `.opencode/agents/` exposes all 91 agents as subagents (52 game + 38 software +
 `president`). Three plugins load in the server: `.opencode/plugins/ccgs-bridge/`
 bridges the bash validators, `plugins/question-watchdog/` keeps questions
@@ -332,7 +332,7 @@ project.yaml                        # Project settings: engine, modes, goal
 .claude/
   settings.json                     # Hooks, permissions, safety rules
   agents/                           # 91 agent definitions (90 specialists + president)
-  skills/                           # 81 SKILL.md files: 78 current skills + 3 legacy aliases
+  skills/                           # 82 SKILL.md files: 79 current skills + 3 legacy aliases
                                     #   (changelog, help, settings)
   hooks/                            # 18 scripts (bash) — 15 hook commands across 8 events, two
                                     #   helpers they source (yaml-helper.sh, update-check.sh),
@@ -466,7 +466,7 @@ features).
 | Category | Count | Description |
 |----------|-------|-------------|
 | **Agents** | 91 | 90 specialists across game/software domains plus the `president` AI TEAM orchestrator |
-| **Skills** | 78 | Current skills (81 SKILL.md files including 3 legacy aliases), covering every workflow phase (`/prototype`, `/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, `/filesdelete`, `/spy`, etc.) |
+| **Skills** | 79 | Current skills (82 SKILL.md files including 3 legacy aliases), covering every workflow phase (`/prototype`, `/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, `/filesdelete`, `/cleartmp`, `/spy`, etc.) |
 | **Hooks** | 15 | Automated validation on commits, pushes, asset changes, design-doc reads, writes and registries, session lifecycle, agent audit trail, and gap detection |
 | **Rules** | 14 | Path-scoped coding standards enforced when editing gameplay, engine, AI, UI, network code, scene and asset files, and more |
 | **Templates** | 63 | Document templates for GDDs, software briefs, UX specs, ADRs, sprint plans, HUD design, accessibility, and more |
@@ -518,7 +518,7 @@ programmers keep engine-agnostic core systems.
 
 ### Slash Commands
 
-Type `/` in OpenCode (or Claude Code) to access all 81 skills (78 current plus three old names that point to their new ones):
+Type `/` in OpenCode (or Claude Code) to access all 82 skills (79 current plus three old names that point to their new ones):
 
 **Make a Game**
 `/prototype` `/cut`
@@ -552,6 +552,9 @@ Type `/` in OpenCode (or Claude Code) to access all 81 skills (78 current plus t
 
 **Release**
 `/release-checklist` `/launch-checklist` `/write-changelog` `/patch-notes` `/hotfix` `/day-one-patch`
+
+**Utilities**
+`/filesdelete` (delete one item inside this project) `/cleartmp` (clear everything inside `/tmp/opencode`)
 
 **Creative & Content**
 `/vertical-slice` `/onboard` `/localize` `/spy` `/opencode`

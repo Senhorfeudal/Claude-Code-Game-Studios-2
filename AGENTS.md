@@ -1,6 +1,6 @@
 # Senhorfeudal Game Studios — OpenCode edition
 
-Indie game and software development managed through 90 specialist subagents (52 game + 38 software), one `president` orchestrator, and 81 skills (78 current + 3 legacy aliases).
+Indie game and software development managed through 90 specialist subagents (52 game + 38 software), one `president` orchestrator, and 82 skills (79 current + 3 legacy aliases).
 Each agent owns a domain, enforcing separation of concerns and quality. This
 folder is the OpenCode port of the Claude Code template; `CLAUDE.md` is kept as
 the upstream source for Claude Code sessions.

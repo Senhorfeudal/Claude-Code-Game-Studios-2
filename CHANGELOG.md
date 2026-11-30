@@ -10,6 +10,18 @@ existing project on the older config files.
 
 ## [Unreleased]
 
+**Added**
+
+- **`/cleartmp` skill.** Permanently clears every item inside `/tmp/opencode`
+  (or `/tmp/OpenCode` where that is the name present), keeps the directory
+  itself, and accepts no path, glob or target. It shows the scratch directory's
+  size and items first, then requires two explicit widgets: **Clear all** and
+  typing `CLEAR`. The scoped `.claude/scripts/cleartmp.sh` helper resolves the
+  root itself, refuses anything outside the allowed root, symlink roots and a
+  wrong confirmation, and never falls back to a raw `rm`. Verdicts: `DELETED`,
+  `COMPLETE`, `REFUSED`, `NOT ASSESSED`. Registered in the skill catalog with a
+  spec and behavioral tests.
+
 **Changed**
 
 - **`@spy` re-checks every research claim before asserting it.** The agent now

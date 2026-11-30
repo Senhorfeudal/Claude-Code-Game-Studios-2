@@ -153,9 +153,18 @@ def check_api() -> None:
         missing = sorted(expected - skill_ids)
         record("api: skills discovered", "PASS" if not missing else "FAIL", f"{len(expected & skill_ids)}/{len(expected)}; missing={missing[:5]}")
 
-        loaded = next((s for s in payload.get("data", []) if s.get("id") == "skill-test"), None)
-        content = str(loaded.get("content", "")) if loaded else ""
-        if any(marker in content for marker in ("OpenCode port", "OpenCode runtime", "system-installed skill")):
+        markers = ("OpenCode port", "OpenCode runtime", "system-installed skill")
+        loaded = None
+        content = ""
+        for attempt in range(3):
+            loaded = next((s for s in payload.get("data", []) if s.get("id") == "skill-test"), None)
+            content = str(loaded.get("content", "")) if loaded else ""
+            if any(marker in content for marker in markers):
+                break
+            if attempt < 2:
+                time.sleep(0.5)
+                payload = api_data("/api/skill", min_items=len(expected))
+        if any(marker in content for marker in markers):
             record("api: wrapper content wins", "PASS", loaded.get("path", ""))
         else:
             record("api: wrapper content wins", "FAIL", "wrapper body not served for skill-test")

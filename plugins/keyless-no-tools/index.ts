@@ -18,7 +18,8 @@ const OVH_FALLBACK_SYSTEM =
 // `invalid_function_parameters` before the model can answer. Keep the useful
 // object properties and drop only the offending top-level keywords. If a tool
 // has no object properties at all (its shape lives entirely in a union), drop
-// that tool instead of sending a schema the model cannot fill.
+// that tool instead of sending a schema the model cannot fill. OpenCode V2
+// exposes the JSON schema as `input`; older shapes are checked as fallbacks.
 const TOP_LEVEL_COMPOSITION = ['oneOf', 'anyOf', 'allOf', 'not', 'const', 'enum']
 
 const sanitizeSchemas = (event: any): number => {
@@ -28,7 +29,7 @@ const sanitizeSchemas = (event: any): number => {
   let fixed = 0
   for (const [key, raw] of Object.entries(tools)) {
     const tool = raw as any
-    const schemas = [tool?.parameters, tool?.inputSchema, tool?.function?.parameters]
+    const schemas = [tool?.input, tool?.parameters, tool?.inputSchema, tool?.function?.parameters]
     for (const schema of schemas) {
       if (!schema || typeof schema !== 'object') continue
       const offenders = TOP_LEVEL_COMPOSITION.filter((word) => word in schema)

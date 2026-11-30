@@ -313,7 +313,7 @@ project.yaml                       -- Machine-readable project config (engine, m
 .claude/
   settings.json                    -- Claude Code hooks and project settings
   agents/                          -- 91 agent definitions (90 specialists + president)
-  skills/                          -- 81 SKILL.md files: 78 slash commands + 3 legacy aliases
+  skills/                          -- 82 SKILL.md files: 79 slash commands + 3 legacy aliases
   hooks/                           -- 15 hook commands across 8 events (.sh, wired by settings.json)
                                       + yaml-helper.sh, update-check.sh
   rules/                           -- 14 path-specific rule files

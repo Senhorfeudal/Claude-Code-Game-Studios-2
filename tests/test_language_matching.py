@@ -53,7 +53,7 @@ class SourceLanguageMatchingTests(unittest.TestCase):
     def test_every_claude_skill_declares_language_matching(self):
         assert_contract(
             self, sorted((ROOT / ".claude/skills").glob("*/SKILL.md")),
-            AGENT_HEADING, AGENT_MARKERS, 81,
+            AGENT_HEADING, AGENT_MARKERS, 82,
         )
 
     def test_root_instructions_require_language_matching(self):
@@ -77,11 +77,11 @@ class GeneratedLanguageMatchingTests(unittest.TestCase):
     def test_generated_wrappers_and_commands_keep_the_clause(self):
         assert_contract(
             self, sorted((ROOT / ".opencode/skills").glob("*/SKILL.md")),
-            WRAPPER_HEADING, WRAPPER_MARKERS, 81,
+            WRAPPER_HEADING, WRAPPER_MARKERS, 82,
         )
         assert_contract(
             self, sorted((ROOT / ".opencode/commands").glob("*.md")),
-            WRAPPER_HEADING, WRAPPER_MARKERS, 81,
+            WRAPPER_HEADING, WRAPPER_MARKERS, 82,
         )
 
     def test_generator_emits_the_clause(self):
@@ -100,7 +100,7 @@ class RuntimeLanguageMatchingTests(unittest.TestCase):
         )
         assert_contract(
             self, sorted((SYSTEM / ".claude/skills").glob("*/SKILL.md")),
-            AGENT_HEADING, AGENT_MARKERS, 81,
+            AGENT_HEADING, AGENT_MARKERS, 82,
         )
         assert_contract(
             self, sorted((SYSTEM / "agents").glob("*.md")),
