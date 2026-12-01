@@ -9,6 +9,9 @@ keyless lanes so the studio never asks for an API key:
 | `ovh` | full | Rate-limited anonymous lane. HTTP 429 retries once with a 1 s delay, then the model hands the task back to the orchestrator. |
 | `vlm` | none | Tool schemas are stripped; a system note forbids delegation and asks for a direct answer. |
 | `pollinations` | none | Same gating plus a shortened system prompt for the free Classic budget. |
+| `grexlabs` | full | Anonymous gateway with `:free` models; use as an alternative to `kilo-free`. |
+| `llm7` | full | Anonymous gateway with intermittent 429; treat as a fallback lane. |
+| `aihorde` | none | Community worker network; ~2 req/s per IP, low queue priority. |
 
 ### Strict tool schemas
 

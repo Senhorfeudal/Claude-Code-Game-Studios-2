@@ -11,7 +11,15 @@ PLUGIN_README = ROOT / "plugins/keyless-no-tools/README.md"
 SYNC = ROOT / ".opencode/scripts/sync-system-layer.py"
 SMOKE = ROOT / ".opencode/scripts/smoke-web-android.py"
 CONFIG = pathlib.Path(os.environ.get("OPENCODE_SYSTEM_CONFIG", "/etc/opencode/opencode.json"))
-EXPECTED_LANES = {"kilo-free": 11, "ovh": 5, "vlm": 2, "pollinations": 1}
+EXPECTED_LANES = {
+    "kilo-free": 10,
+    "ovh": 3,
+    "vlm": 2,
+    "pollinations": 1,
+    "grexlabs": 3,
+    "llm7": 2,
+    "aihorde": 2,
+}
 
 
 class KeylessPluginTests(unittest.TestCase):

@@ -167,6 +167,13 @@ when it exists, and preserves that directory's own `opencode.json`.
 6. Keyless gateway limits and terms can change without notice. Provider IDs and
    models are recorded in `/etc/opencode/opencode.json`; re-check availability
    before relying on a lane for production work.
+7. The app runtime mirror (`$OPENCODE_CONFIG_DIR/agents`) must never be copied
+   from raw `.claude/agents/`: their `tools: Read, Glob, ...` frontmatter is
+   rejected by OpenCode V2, so every agent is skipped and delegation returns
+   `404`. `sync-system-layer.py` copies the generated native agents from
+   `/etc/opencode/agents` instead. When adding or regenerating agents, verify
+   one runtime file has `mode: subagent` and no `tools:` line, then confirm
+   `opencode2 debug agents` lists the expected IDs.
 
 ## Verification
 

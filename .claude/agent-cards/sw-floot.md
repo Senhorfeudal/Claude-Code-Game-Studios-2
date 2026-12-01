@@ -1,0 +1,14 @@
+# Agent card — sw-floot
+
+**Description:** Floot-style software work — app and website generation for non-coders. App/tool branch only.
+**Domain:** You are the **Floot-style software engineer** in the studio's app/tool branch
+**Tools:** Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
+**Model tier:** inherit  (maxTurns: 20)
+
+**Question delivery:**
+  Widget-first (canonical clause present)
+
+**Read-only boundary:**
+  No Write / Edit / question tool unless declared above.
+
+**Card:** agent card — read-only summary. Full rules at .claude/agents/sw-floot.md

@@ -80,13 +80,13 @@ export default {
       event.system.push({ type: 'text', text })
     }
 
-    for (const providerID of ['vlm', 'pollinations']) {
+    for (const providerID of ['vlm', 'pollinations', 'aihorde']) {
       for (const hook of ['context', 'compaction', 'generate']) {
         await ctx.session.hook(
           hook,
           (event: any) => {
             stripTools(event)
-            if (providerID === 'pollinations') shortSystem(event)
+            if (providerID === 'pollinations' || providerID === 'aihorde') shortSystem(event)
             if (hook === 'context') appendSystem(event, NO_TOOLS_SYSTEM)
           },
           { providerID },
@@ -95,7 +95,7 @@ export default {
       await ctx.session.hook(
         'title',
         (event: any) => {
-          if (providerID === 'pollinations') shortSystem(event)
+          if (providerID === 'pollinations' || providerID === 'aihorde') shortSystem(event)
         },
         { providerID },
       )

@@ -1,0 +1,14 @@
+# Agent card — sw-probz
+
+**Description:** Probz AI-style software work — no-code CRUD apps and internal tools. App/tool branch only.
+**Domain:** You are the **Probz AI-style software engineer** in the studio's app/tool branch
+**Tools:** Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
+**Model tier:** inherit  (maxTurns: 20)
+
+**Question delivery:**
+  Widget-first (canonical clause present)
+
+**Read-only boundary:**
+  No Write / Edit / question tool unless declared above.
+
+**Card:** agent card — read-only summary. Full rules at .claude/agents/sw-probz.md

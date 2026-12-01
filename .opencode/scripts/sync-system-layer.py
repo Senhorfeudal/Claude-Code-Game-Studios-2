@@ -73,14 +73,18 @@ def sync_files(source: Path, destination: Path, pattern: str = "*") -> int:
 def sync_runtime_layer() -> tuple[int, int, int]:
     """Mirror the same layer into the app's runtime config dir when present.
 
-    The runtime dir has no `tools/generate-native-layer.py`, so its
-    agents/skills/commands are plain upstream copies rather than generated
-    wrappers. `opencode.json` (MCP servers, permissions, providers) is left
-    untouched — it belongs to the person running the app.
+    The runtime dir has no `tools/generate-native-layer.py`, so copy the already
+    generated native layer from SYSTEM instead of the upstream Claude files:
+    OpenCode V2 rejects the Claude `tools: Read, Glob, ...` frontmatter and would
+    skip every agent (404). Skills are upstream copies; commands are native.
+    `opencode.json` (MCP servers, permissions, providers) is left untouched — it
+    belongs to the person running the app.
     """
     if not RUNTIME.is_dir():
         return 0, 0, 0
-    agents = sync_markdown(ROOT / ".claude/agents", RUNTIME / "agents")
+    agents = sync_markdown(SYSTEM / "agents", RUNTIME / "agents")
+    if (SYSTEM / ".claude/agent-cards").is_dir():
+        sync_tree(SYSTEM / ".claude/agent-cards", RUNTIME / ".claude/agent-cards")
     skills = sync_tree(ROOT / ".claude/skills", RUNTIME / "skills")
     commands = sync_markdown(ROOT / ".opencode/commands", RUNTIME / "commands")
     sync_plugins(ROOT / "plugins", RUNTIME / "plugins")
@@ -104,6 +108,14 @@ def main() -> None:
         raise SystemExit(f"generator not found in {SYSTEM}")
 
     claude_agents = sync_markdown(ROOT / ".claude/agents", SYSTEM / ".claude/agents")
+    if (ROOT / ".claude/agent-cards").is_dir():
+        dest_cards = SYSTEM / ".claude/agent-cards"
+        if dest_cards.exists():
+            shutil.rmtree(dest_cards)
+        shutil.copytree(ROOT / ".claude/agent-cards", dest_cards)
+        agent_cards = sum(1 for _ in dest_cards.glob("*.md"))
+    else:
+        agent_cards = 0
     native_agents = sync_markdown(ROOT / ".opencode/agents", SYSTEM / "source/agents")
     commands = sync_markdown(ROOT / ".opencode/commands", SYSTEM / "source/commands")
     skills = sync_tree(ROOT / ".claude/skills", SYSTEM / ".claude/skills")
@@ -132,7 +144,7 @@ def main() -> None:
 
     print(
         f"synced {skills} skills, {commands} commands, {plugins} plugins, "
-        f"{scripts} scripts, {config} config files, "
+        f"{scripts} scripts, {config} config files, {agent_cards} agent cards, "
         f"{claude_agents}/{native_agents}/{len(generated)} agents into {SYSTEM}"
     )
     if runtime_agents or runtime_skills or runtime_commands:
