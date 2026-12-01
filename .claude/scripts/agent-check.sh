@@ -134,11 +134,15 @@ NO_TOOL = re.compile(r"AskUserQuestion`? is not\b|\bno (?:question tool|`?AskUse
 
 # A table row, a description of what the tool is, or a negated verb states the
 # boundary; it does not tell the agent to ask the user. Skip those so the
-# asks-user note stays about real instructions.
+# asks-user note stays about real instructions. The Question Delivery clause
+# mentions asking the user but only as the channel description; it is not an
+# instruction to the agent to ask directly.
 MENTION_ONLY = re.compile(
     r"^\s*\||"                                                   # table row
     r"\brender(?:s|ed)? for\b|"                                  # "the UI a harness renders for ..."
-    r"\b(?:never|not|do not|don't|does not|doesn't|no)\b[^.!?]{0,100}\bask",
+    r"\b(?:never|not|do not|don't|does not|doesn't|no)\b[^.!?]{0,100}\bask|"
+    r"\bquestion-card\b|\boc-ui_show\b|"
+    r"\bindependent of the native\b|\bnot the native\b|\bnever use the native\b",
     re.I)
 
 CUE = re.compile(

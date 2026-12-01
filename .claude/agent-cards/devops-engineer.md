@@ -6,7 +6,7 @@
 **Model tier:** sonnet  (maxTurns: 10)
 
 **Question delivery:**
-  Widget-first (canonical clause present)
+  Card-first — oc-ui_show (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

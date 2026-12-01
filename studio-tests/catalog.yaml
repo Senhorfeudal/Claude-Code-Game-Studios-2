@@ -368,6 +368,25 @@ skills:
     priority: medium
     category: utility
 
+  - name: question-card
+    spec: studio-tests/skills/utility/question-card.md
+    last_static: ""
+    last_static_result: ""
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    priority: medium
+    category: utility
+    last_static: ""
+    last_static_result: ""
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    priority: medium
+    category: utility
+
   - name: spy
     spec: studio-tests/skills/utility/spy.md
     last_static: ""

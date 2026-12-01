@@ -9,7 +9,7 @@
   Delegates to: - `game-designer` for mechanical design within creative constraints - `art-director` for visual execution of creative direction - `audio-director`
 
 **Question delivery:**
-  Widget-first (canonical clause present)
+  Card-first — oc-ui_show (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

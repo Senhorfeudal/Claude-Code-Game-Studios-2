@@ -9,7 +9,7 @@
   - Work with **unreal-specialist** for overall UE architecture - Work with **ui-programmer** for general UI implementation - Work with **ux-designer** for intera
 
 **Question delivery:**
-  Widget-first (canonical clause present)
+  Card-first — oc-ui_show (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

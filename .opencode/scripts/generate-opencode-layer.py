@@ -61,8 +61,9 @@ def scalar(value: object) -> str:
 
 TOOL_MAPPING = """## Tool-name mapping (Claude Code → OpenCode)
 
-- `AskUserQuestion` → OpenCode `question` tool. Call it **before** explaining or
-  drafting; a failed or invisible widget must immediately become numbered text.
+- `AskUserQuestion` → OpenCode `oc-ui_show` card (via the `question-card` skill).
+  Call it **before** explaining or drafting; a failed or invisible card must
+  immediately become numbered text.
 - `Agent` / `Task` → OpenCode `subagent` tool. Agent IDs are the file names in
   `.opencode/agents/` (same names as the original studio agents). Team skills
   are the exception: they stay in this chat and never use it.
@@ -86,8 +87,8 @@ questions, option labels and descriptions, reports and approval asks. Keep code,
 commands, file paths, agent/skill ids, engine/API names and verdict keywords
 unchanged; translate only the surrounding prose. Mixed-language requests follow
 the language used for decisions; with no signal use Portuguese, and switch when
-the user switches. This adds to, and never weakens, the widget-first question
-rule.
+the user switches. This adds to, and never weakens, the `oc-ui_show`-first
+question rule.
 """
 
 
@@ -135,7 +136,7 @@ def generate_skills() -> list[str]:
                 "conversation the user opened and never use the `subagent` tool for the "
                 "team or for any specialist role. Read the role's rules from "
                 "`.claude/agents/<id>.md` instead. Ask every decision and write approval "
-                "with the `question` tool in this chat; if the widget is invisible, "
+                "with `oc-ui_show` in this chat; if the card is invisible, "
                 "immediately use numbered text and wait. See "
                 "`.claude/docs/in-chat-teams.md`.",
                 "",

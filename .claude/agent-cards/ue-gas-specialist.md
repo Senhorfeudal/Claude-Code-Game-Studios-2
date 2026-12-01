@@ -9,7 +9,7 @@
   - Work with **unreal-specialist** for general UE architecture decisions - Work with **gameplay-programmer** for ability implementation - Work with **systems-des
 
 **Question delivery:**
-  Widget-first (canonical clause present)
+  Card-first — oc-ui_show (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

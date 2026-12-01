@@ -23,7 +23,7 @@ class QuestionWatchdogTests(unittest.TestCase):
         self.assertIn("ctx.tool.hook('execute.before'", text)
         self.assertIn("ctx.tool.hook('execute.after'", text)
         self.assertIn('ctx.event.subscribe', text)
-        self.assertIn("types: ['form.created', 'session.idle']", text)
+        self.assertIn("types: ['session.idle']", text)
         self.assertIn('ctx.session.synthetic', text)
         self.assertIn('ctx.agent.transform', text)
         self.assertIn("action: 'question', resource: '*', effect: 'deny'", text)
@@ -36,12 +36,13 @@ class QuestionWatchdogTests(unittest.TestCase):
         self.assertIn("error.type === 'aborted'", text)
         self.assertIn('seenErrors', text)
         self.assertIn('event?.properties?.sessionID', text)
+        self.assertIn("part?.name !== 'oc-ui_show'", text)
 
     def test_fallback_is_visible_and_answerable(self):
         text = PLUGIN.read_text(encoding='utf-8')
         self.assertIn('Responda com o número da opção', text)
         self.assertIn('wait for the answer before writing or committing anything', text)
-        self.assertIn("event?.tool !== 'question'", text)
+        self.assertIn("event?.tool !== 'oc-ui_show'", text)
         self.assertIn('lastPublished', text, 'duplicate fallbacks must be suppressed')
         self.assertIn('clearSession(sessionID)', text)
 
@@ -50,9 +51,9 @@ class QuestionWatchdogTests(unittest.TestCase):
         for token in (
             'const detectLanguage',
             'const FALLBACK_TEXT',
-            "Question (widget not shown)",
-            'Pregunta (widget no visible)',
-            'Question (widget non affiché)',
+            "Question (card not shown)",
+            'Pregunta (tarjeta no visible)',
+            'Question (carte non affichée)',
             'prefixOption ?? strings.prefix',
             'Language matching:',
         ):

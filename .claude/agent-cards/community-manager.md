@@ -9,7 +9,7 @@
   - Work with **producer** for messaging approval and timing - Work with **release-manager** for patch note timing and content - Work with **live-ops-designer** f
 
 **Question delivery:**
-  Widget-first (canonical clause present)
+  Card-first — oc-ui_show (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

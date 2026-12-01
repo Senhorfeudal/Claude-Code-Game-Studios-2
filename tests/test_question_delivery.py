@@ -1,4 +1,4 @@
-"""Guardrails for the question-delivery protocol (widget first, no raw reasoning).
+"""Guardrails for the question-delivery protocol (`oc-ui_show` first, no raw reasoning).
 
 Run: python3 -m unittest discover -s tests -p test_question_delivery.py -v
 """
@@ -11,9 +11,9 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 # Instructions that made an agent print a question as raw text next to, or
-# instead of, the rendered question widget.
+# instead of, the rendered `oc-ui_show` card.
 LEAK_PHRASES = (
-    'plain text, not a widget',
+    'plain text, not a card',
     'plain text, never with',
     'ask in plain text:',
     'ask (plain text)',
@@ -26,12 +26,12 @@ class QuestionDeliveryTests(unittest.TestCase):
     def test_central_rule_is_present(self):
         claude = (ROOT / 'CLAUDE.md').read_text(encoding='utf-8')
         modes = (ROOT / '.claude/docs/automation-modes.md').read_text(encoding='utf-8')
-        self.assertIn("Questions go through the runtime's question widget", claude)
-        self.assertIn('Question delivery — widget first, no raw reasoning', modes)
+        self.assertIn('oc-ui_show', claude)
+        self.assertIn('Question delivery', modes)
         self.assertIn('Do not emit reasoning, a draft', modes)
         # The shared "ask again in plain text" fallback line stays covered.
         self.assertIn('"ask again in plain text"', modes)
-        # The root protocol must not contradict the widget-first rule.
+        # The root protocol must not contradict the card-first rule.
         self.assertNotIn('re-ask in\n  plain text and wait', claude)
 
     def test_no_skill_instructs_a_raw_text_question(self):
@@ -43,19 +43,19 @@ class QuestionDeliveryTests(unittest.TestCase):
                     offenders.append(f'{path.relative_to(ROOT)}: {phrase}')
         self.assertEqual(offenders, [], '\n'.join(offenders))
 
-    def test_failed_widget_fallback_is_specified(self):
+    def test_failed_card_fallback_is_specified(self):
         modes = (ROOT / '.claude/docs/automation-modes.md').read_text(encoding='utf-8')
         claude = (ROOT / 'CLAUDE.md').read_text(encoding='utf-8')
         agent = (ROOT / '.claude/agents/question-widget-specialist.md').read_text(encoding='utf-8')
         spec = (ROOT / 'studio-tests/agents/specialists/question-widget-specialist.md').read_text(encoding='utf-8')
-        self.assertIn('Widget failure or abort', modes)
+        self.assertIn('failure or abort', modes)
         self.assertIn('failed delivery', modes)
         self.assertIn('restate the question as plain numbered', modes)
         self.assertIn('never renders', modes)
         self.assertIn('never renders', claude)
-        self.assertIn('a widget call errors, is interrupted, or never renders', agent)
-        self.assertIn('Widget failure or abort', agent)
-        self.assertIn('Case 7: Question widget call aborted', spec)
+        self.assertIn('errors, is interrupted, or never renders', agent)
+        self.assertIn('failure or abort', agent)
+        self.assertIn('Case 7: `oc-ui_show` call aborted', spec)
 
 
 class QuestionWidgetAgentTests(unittest.TestCase):
@@ -81,16 +81,16 @@ class QuestionWidgetAgentTests(unittest.TestCase):
 class SubagentQuestionBoundaryTests(unittest.TestCase):
     CANON_HEADING = '### Question Delivery (all runtimes)'
     CANON_MARKERS = (
-        'Never use the runtime question tool (`question` / `AskUserQuestion`): it belongs',
-        'own window waiting for an answer',
+        'Use the `question-card` skill (`oc-ui_show`) as the default way to ask',
+        'never ask it',
+        'in your own window',
         '2-4',
-        'independent options',
         '"(Recommended)"',
         'This section overrides any softer wording',
     )
     SPEC_BULLET = (
         '- [ ] Returns every pending question to the orchestrator with 2-4 options '
-        'and a recommendation; never calls the question tool or asks in its own window'
+        'and a recommendation; never calls the question tool'
     )
 
     def test_every_agent_declares_the_unified_question_clause(self):

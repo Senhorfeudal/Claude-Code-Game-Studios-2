@@ -9,7 +9,7 @@
   - Work with **Network Programmer** for multiplayer security; matchmaking and netcode design are theirs — redirect those requests, offering a security review of 
 
 **Question delivery:**
-  Widget-first (canonical clause present)
+  Card-first — oc-ui_show (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

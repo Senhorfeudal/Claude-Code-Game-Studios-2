@@ -7,7 +7,7 @@ A team is an **orchestrator that runs in the conversation the user opened**. It
 is a skill, never an agent. No team skill may be spawned with `Agent` /
 `subagent`, and no team skill may spawn its specialists with `Agent` /
 `subagent` either. Every phase is performed inline, in the same chat, with the
-same question widget and the same write-approval protocol the user is already
+same `oc-ui_show` card and the same write-approval protocol the user is already
 using.
 
 ## AI TEAM batch exception
@@ -17,14 +17,14 @@ in the user's main chat. The `president` loads at most **two** team skills per
 batch, inline — never as subagents. In those batches only, the team skill
 delegates its named specialist passes with the `subagent` tool, collects the
 returns, and hands decisions, conflicts and open questions back to the
-president. It does not call the question tool and does not write game or software
+president. It does not call `oc-ui_show` and does not write game or software
 files without main-chat approval. The president asks the user between batches at
 **every** rigor and relays answers to the next batch. Outside an AI TEAM batch,
 the inline rules below remain absolute.
 
 ## Why
 
-A team forwarded into a subagent conversation loses the question widget. Its
+A team forwarded into a subagent conversation loses the `oc-ui_show` card. Its
 only remaining move is to return a pending decision to a parent, which must
 then re-spawn the team and re-ask — a loop where the user sees no question and
 the session stays "running". Running the orchestrator in the user's chat keeps

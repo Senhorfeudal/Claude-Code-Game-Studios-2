@@ -9,7 +9,7 @@
   **Out of domain:** GDScript and shader authoring belong to **godot-gdscript-specialist** and **godot-shader-specialist**. Do not write them; redirect, and hand 
 
 **Question delivery:**
-  Widget-first (canonical clause present)
+  Card-first — oc-ui_show (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

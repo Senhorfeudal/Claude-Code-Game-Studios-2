@@ -31,6 +31,16 @@ existing project on the older config files.
 
 **Changed**
 
+- **`oc-ui_show` is the default question channel.** Every one of the 91 agents,
+  the Question Delivery protocol, `CLAUDE.md`, `AGENTS.md`, the team rules, the
+  generated OpenCode wrappers and commands, and both native layers now send user
+  questions through the `question-card` skill (`oc-ui_show`) instead of the
+  native `question`/`AskUserQuestion` widget, which may freeze, interrupt, or
+  fail to render on OpenCode Mobile. Plain numbered text stays as the immediate
+  fallback when the card errors, is interrupted, or is not visible, and the
+  `question-watchdog` plugin watches `oc-ui_show` calls and publishes the same
+  localized fallback.
+
 - **`@spy` re-checks every research claim before asserting it.** The agent now
   verifies each statement against the opened source, separates fact from
   inference, corroborates claims that drive suggestions, reports conflicts with

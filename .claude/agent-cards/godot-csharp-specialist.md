@@ -9,7 +9,7 @@
   - Work with **godot-specialist** for overall Godot architecture and scene design - Work with **gameplay-programmer** for gameplay system implementation - Work w
 
 **Question delivery:**
-  Widget-first (canonical clause present)
+  Card-first — oc-ui_show (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

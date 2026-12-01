@@ -1,6 +1,6 @@
 # Senhorfeudal Game Studios — OpenCode edition
 
-Indie game and software development managed through 90 specialist subagents (52 game + 38 software), one `president` orchestrator, and 82 skills (79 current + 3 legacy aliases).
+Indie game and software development managed through 90 specialist subagents (52 game + 38 software), one `president` orchestrator, and 83 skills (80 current + 3 legacy aliases).
 Each agent owns a domain, enforcing separation of concerns and quality. This
 folder is the OpenCode port of the Claude Code template; `CLAUDE.md` is kept as
 the upstream source for Claude Code sessions.
@@ -26,9 +26,10 @@ or the general programmers for a Web project.
   `/start`, `/skill-test` etc. work. A command loads the corresponding skill.
 - **Agents** are in `.opencode/agents/<id>.md` as OpenCode subagents (same names
   as the original Claude Code agents). Delegate with the `subagent` tool.
-- **Question tool**: use `question` for every user decision — no reasoning before
-  the call, context and options in the tool input. If the widget fails or is not
-  visible, immediately restate the question as numbered text and wait.
+- **Question delivery**: use `oc-ui_show` (via the `question-card` skill) for
+  every user decision — no reasoning before the call, context and options in the
+  tool input. If the card fails or is not visible, immediately restate the
+  question as numbered text and wait.
 - **Language matching**: detect the user's language from their message and use it
   for all prose, explanations, questions, options, reports and approval asks.
   Keep code, paths, ids, commands and verdict keywords unchanged; with no signal
@@ -104,9 +105,9 @@ naming; skills resolve it through `.claude/hooks/yaml-helper.sh resolve_config`.
 - Show drafts or summaries before requesting approval; require explicit approval
   for multi-file changes.
 - No commits without user instruction.
-- A skipped or dismissed question is not an answer: re-ask through the widget
-  and wait. Plain text is a fallback only when no widget exists or the call
-  fails, is interrupted, or never renders.
+- A skipped or dismissed question is not an answer: re-ask through the
+  `oc-ui_show` card and wait. Plain text is a fallback only when `oc-ui_show` is
+  unavailable or the call fails, is interrupted, or never renders.
 - If started outside this folder, warn first: the local config, rules and hooks
   only load from this project root.
 

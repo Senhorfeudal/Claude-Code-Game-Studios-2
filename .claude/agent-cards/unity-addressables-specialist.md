@@ -9,7 +9,7 @@
   - Work with **unity-specialist** for overall Unity architecture - Work with **engine-programmer** for loading screen implementation - Redirect rendering code th
 
 **Question delivery:**
-  Widget-first (canonical clause present)
+  Card-first — oc-ui_show (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

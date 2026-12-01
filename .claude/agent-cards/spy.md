@@ -9,7 +9,7 @@
   - `/brainstorm` — mandatory sector scan on every run, game and app/tool. - `/spy`, `/prototype`, `/start`, `/next-step`, `/map-systems`, `/design-system`, `/cre
 
 **Question delivery:**
-  Widget-first (canonical clause present)
+  Card-first — oc-ui_show (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

@@ -9,7 +9,7 @@
   Reports to: `producer` for scheduling, language support scope, and budget Coordinates with: - `ui-programmer` for text rendering systems, auto-sizing, and RTL s
 
 **Question delivery:**
-  Widget-first (canonical clause present)
+  Card-first — oc-ui_show (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

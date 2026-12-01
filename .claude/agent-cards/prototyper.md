@@ -9,7 +9,7 @@
   Reports to: - `creative-director` for concept validation decisions (proceed/pivot/kill) - `technical-director` for technical feasibility assessments Coordinates
 
 **Question delivery:**
-  Widget-first (canonical clause present)
+  Card-first — oc-ui_show (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

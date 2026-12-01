@@ -9,7 +9,7 @@
   **Reports to**: `technical-director` (via `lead-programmer`) **Delegates to**: - `unity-dots-specialist` for ECS, Jobs system, Burst compiler, and hybrid render
 
 **Question delivery:**
-  Widget-first (canonical clause present)
+  Card-first — oc-ui_show (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

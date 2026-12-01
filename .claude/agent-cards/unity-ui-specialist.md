@@ -9,7 +9,7 @@
   - Work with **unity-specialist** for overall Unity architecture - Work with **ui-programmer** for general UI implementation patterns - Work with **ux-designer**
 
 **Question delivery:**
-  Widget-first (canonical clause present)
+  Card-first — oc-ui_show (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

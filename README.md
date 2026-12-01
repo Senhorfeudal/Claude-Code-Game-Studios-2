@@ -17,8 +17,8 @@
   <a href="https://code.claude.com/docs"><img src="https://img.shields.io/badge/built%20for-Claude%20Code-f5f5f5?logo=anthropic" alt="Original template: Claude Code"></a>
 </p>
 
-> **Current state — 2026-11-29:** 91 agents (90 specialists + `president`), 82 skills
-> and 82 commands. All agents carry the same anti-error contract. Only keyless
+> **Current state — 2026-11-29:** 91 agents (90 specialists + `president`), 83 skills
+> and 83 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
 > **179 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
@@ -30,7 +30,7 @@
 
 This repository is the OpenCode V2 port of Senhorfeudal Game Studios.
 `AGENTS.md` replaces the root instruction file; `.opencode/skills/` and
-`.opencode/commands/` expose all 82 skills as skills and slash commands;
+`.opencode/commands/` expose all 83 skills as skills and slash commands;
 `.opencode/agents/` exposes all 91 agents as subagents (52 game + 38 software +
 `president`). Three plugins load in the server: `.opencode/plugins/ccgs-bridge/`
 bridges the bash validators, `plugins/question-watchdog/` keeps questions
@@ -68,8 +68,8 @@ paths, agent/skill IDs, engine/API names and verdict keywords (`PROCEED`,
 surrounding prose is translated. In mixed-language messages, the language used
 for requests and decisions wins; with no signal, the default is Portuguese.
 The language is kept for the run and switched when the user switches. This adds
-to the question-widget rule and never weakens it. `question-watchdog` also
-localizes its fallback text (pt/en/es/fr) when the widget is not shown.
+to the question-card rule and never weakens it. `question-watchdog` also
+localizes its fallback text (pt/en/es/fr) when the card is not shown.
 
 ---
 
@@ -332,7 +332,7 @@ project.yaml                        # Project settings: engine, modes, goal
 .claude/
   settings.json                     # Hooks, permissions, safety rules
   agents/                           # 91 agent definitions (90 specialists + president)
-  skills/                           # 82 SKILL.md files: 79 current skills + 3 legacy aliases
+  skills/                           # 83 SKILL.md files: 80 current skills + 3 legacy aliases
                                     #   (changelog, help, settings)
   hooks/                            # 18 scripts (bash) — 15 hook commands across 8 events, two
                                     #   helpers they source (yaml-helper.sh, update-check.sh),
@@ -377,7 +377,7 @@ AGENTS.md                           # Root instructions for OpenCode
     git-push-with-token.sh          # Headless push using GITHUB_TOKEN
   templates/error-prevention.md     # Canonical anti-error contract
 plugins/
-  question-watchdog/                # Question fallback when the widget fails
+  question-watchdog/                # Question fallback when `oc-ui_show` fails
   keyless-no-tools/                 # Keyless provider adaptation
 tests/test_error_prevention.py      # Guardrails across all layers
 tests/test_keyless_providers.py     # Provider/plugin credential hygiene
@@ -457,7 +457,7 @@ sitting as it grows. For a team, a long project, or a person who wants the paper
 same project also has **studio mode**: 90 specialized agents (52 game + 38 software) plus a `president`
 hierarchy, a design document per system, architecture decisions, epics and
 sprints, phase gates, and `team-*` pipelines that perform specialist roles
-inline in your current chat — no subagent hand-off and no lost question widget.
+inline in your current chat — no subagent hand-off and no lost question delivery.
 `/next-step` suggests it once when a grown game gets big (about nine stories or
 features).
 
@@ -466,7 +466,7 @@ features).
 | Category | Count | Description |
 |----------|-------|-------------|
 | **Agents** | 91 | 90 specialists across game/software domains plus the `president` AI TEAM orchestrator |
-| **Skills** | 79 | Current skills (82 SKILL.md files including 3 legacy aliases), covering every workflow phase (`/prototype`, `/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, `/filesdelete`, `/cleartmp`, `/spy`, etc.) |
+| **Skills** | 80 | Current skills (83 SKILL.md files including 3 legacy aliases), covering every workflow phase (`/prototype`, `/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, `/filesdelete`, `/cleartmp`, `/spy`, etc.) |
 | **Hooks** | 15 | Automated validation on commits, pushes, asset changes, design-doc reads, writes and registries, session lifecycle, agent audit trail, and gap detection |
 | **Rules** | 14 | Path-scoped coding standards enforced when editing gameplay, engine, AI, UI, network code, scene and asset files, and more |
 | **Templates** | 63 | Document templates for GDDs, software briefs, UX specs, ADRs, sprint plans, HUD design, accessibility, and more |
@@ -515,7 +515,7 @@ Every one of the 91 agents has a one-page summary card in
 - **Tools** — which runtime tools it may use
 - **Model tier** — opus/sonnet/haiku inheritance
 - **Delegates / escalates** — which other agents it hands to
-- **Question delivery** — whether it uses the widget-first rule
+- **Question delivery** — whether it uses `oc-ui_show` (`question-card`)
 
 Cards are regenerated whenever an agent changes, via `sync-system-layer.py`,
 and are mirrored to both native OpenCode layers (`/etc/opencode` and the app
@@ -537,7 +537,7 @@ programmers keep engine-agnostic core systems.
 
 ### Slash Commands
 
-Type `/` in OpenCode (or Claude Code) to access all 82 skills (79 current plus three old names that point to their new ones):
+Type `/` in OpenCode (or Claude Code) to access all 83 skills (80 current plus three old names that point to their new ones):
 
 **Make a Game**
 `/prototype` `/cut`
@@ -692,7 +692,7 @@ next option — `game --brief @design/game-brief.md` or `software --brief
    `Software`.
 4. **Description and profile — before planning.** First: "What do you want to
    develop? Describe it in one sentence." Your exact words become `idea` —
-   never a summary. Then six questions in the widget:
+   never a summary. Then six questions in the card:
    - **Orientation** — horizontal (many shallow systems), vertical (one deep
      system), or both;
    - **Game type / App type** — small/jam, mid-size, ambitious/live, prototype
@@ -719,7 +719,7 @@ next option — `game --brief @design/game-brief.md` or `software --brief
    prototype from the brief/profile. Open it in a real browser (or device) and
    play it. Without a real play session, **do not** claim a verdict.
 
-   After the user has played it, ask with the question tool:
+   After the user has played it, ask with `oc-ui_show`:
 
    > The prototype is ready to play. What is the verdict?
    > 1. **PROCEED** — it works and is worth building on. (Recommended)

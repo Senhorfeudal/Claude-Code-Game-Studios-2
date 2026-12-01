@@ -1,7 +1,8 @@
 // question-watchdog — OpenCode server plugin.
-// Keeps a runtime question deliverable when the mobile question widget fails.
-// The question itself is created by OpenCode's built-in `question` tool; this
-// plugin only guarantees that a failed delivery becomes visible text.
+// Keeps a runtime question deliverable when the `oc-ui_show` card fails.
+// The question itself is created through the `question-card` skill, which calls
+// `oc-ui_show`; this plugin only guarantees that a failed delivery becomes
+// visible text, and that the native `question` widget is not used.
 
 type Pending = {
   sessionID: string
@@ -13,19 +14,19 @@ type Lang = 'pt' | 'en' | 'es' | 'fr'
 
 const FALLBACK_TEXT: Record<Lang, { prefix: string; answer: string }> = {
   pt: {
-    prefix: 'Pergunta (widget não exibido)',
+    prefix: 'Pergunta (card não exibido)',
     answer: 'Responda com o número da opção ou escreva sua resposta.',
   },
   en: {
-    prefix: 'Question (widget not shown)',
+    prefix: 'Question (card not shown)',
     answer: 'Reply with the option number or type your answer.',
   },
   es: {
-    prefix: 'Pregunta (widget no visible)',
+    prefix: 'Pregunta (tarjeta no visible)',
     answer: 'Responde con el número de la opción o escribe tu respuesta.',
   },
   fr: {
-    prefix: 'Question (widget non affiché)',
+    prefix: 'Question (carte non affichée)',
     answer: 'Répondez avec le numéro de l’option ou écrivez votre réponse.',
   },
 }
@@ -109,8 +110,9 @@ export default {
       return [prefixOption ?? strings.prefix, '', ...blocks].join('\n').trim()
     }
 
-    // A question aborted before execution never reaches execute.before/after,
-    // so also recover it from the persisted transcript at a step boundary.
+    // A `oc-ui_show` call aborted before execution never reaches
+    // execute.before/after, so also recover it from the persisted transcript
+    // at a step boundary.
     const scanSession = async (sessionID: string) => {
       try {
         const messages = await ctx.session.context({ sessionID })
@@ -118,13 +120,13 @@ export default {
         for (const message of list.slice(-3)) {
           const parts = (message as any)?.content ?? (message as any)?.parts ?? []
           for (const part of parts) {
-            if (part?.type !== 'tool' || part?.name !== 'question') continue
+            if (part?.type !== 'tool' || part?.name !== 'oc-ui_show') continue
             const state = part.state ?? {}
             if (state.status !== 'error') continue
             const error = state.error ?? {}
             const aborted = error.type === 'aborted' || /interrupt/i.test(String(error.message ?? ''))
             if (!aborted) continue
-            const callID = part.id ?? part.callID ?? state.callID ?? 'question'
+            const callID = part.id ?? part.callID ?? state.callID ?? 'oc-ui_show'
             const key = `${sessionID}:${callID}`
             if (seenErrors.has(key)) continue
             seenErrors.add(key)
@@ -145,20 +147,16 @@ export default {
       event?.sessionID ?? event?.context?.sessionID ?? event?.metadata?.sessionID ??
       event?.properties?.sessionID
 
-    // A form created by the built-in question tool means the widget was delivered.
+    // `oc-ui_show` does not emit `form.created`; rely on `session.idle` to
+    // recover aborted calls from the transcript.
     const controller = new AbortController()
     void (async () => {
       try {
         for await (const event of ctx.event.subscribe({
-          types: ['form.created', 'session.idle'],
+          types: ['session.idle'],
           signal: controller.signal,
         })) {
           const typed = event as any
-          if (typed.type === 'form.created') {
-            const sessionID = typed?.data?.form?.sessionID
-            if (sessionID) clearSession(sessionID)
-            continue
-          }
           const sessionID = sessionIDOf(typed)
           if (sessionID) void scanSession(sessionID)
         }
@@ -171,15 +169,15 @@ export default {
     await ctx.session.hook('context', (event: any) => {
       event.system.push({
         type: 'text',
-        text: 'Question delivery: call the question tool directly, with no reasoning before the call. If that call errors, is interrupted, or no widget is visible to the user, immediately restate the same question as short numbered text in your visible reply, keep a free-text answer option, and wait for the answer before writing or committing anything. Never leave the question only in reasoning. Language matching: detect the user\'s language from their message and use it for all prose, questions, option labels and descriptions, reports and approval asks; keep code, commands, paths, ids and verdict keywords unchanged, default to Portuguese when there is no signal, and switch when the user switches. This never weakens widget-first delivery.',
+        text: 'Question delivery: call `oc-ui_show` directly (via the `question-card` skill), with no reasoning before the call. The native `question`/`AskUserQuestion` widget is not used; it may freeze, interrupt, or fail to render. If `oc-ui_show` errors, is interrupted, or no card is visible to the user, immediately restate the same question as short numbered text in your visible reply, keep a free-text answer option, and wait for the answer before writing or committing anything. Never leave the question only in reasoning. Language matching: detect the user\'s language from their message and use it for all prose, questions, option labels and descriptions, reports and approval asks; keep code, commands, paths, ids and verdict keywords unchanged, default to Portuguese when there is no signal, and switch when the user switches.',
       })
     })
 
     await ctx.tool.hook('execute.before', (event: any) => {
-      if (event?.tool !== 'question') return
+      if (event?.tool !== 'oc-ui_show') return
       const sessionID = sessionIDOf(event)
       if (!sessionID) {
-        console.warn('[question-watchdog] question call without a sessionID; no fallback armed')
+        console.warn('[question-watchdog] oc-ui_show call without a sessionID; no fallback armed')
         return
       }
       const callID = event.id ?? event.messageID ?? Date.now()
@@ -204,9 +202,8 @@ export default {
       }
     })
 
-    // Agent rules are appended after global rules, so the last matching rule
-    // wins. Add the deny at runtime: the generated opencode.jsonc is rebuilt
-    // from the repo agents and drops frontmatter it does not map.
+    // Deny the native `question` tool for agents that carry the Question
+    // Delivery clause, since `oc-ui_show` is now the default channel.
     const agentRegistration = await ctx.agent.transform((editor: any) => {
       for (const agent of editor.list()) {
         const info = agent as any

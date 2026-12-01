@@ -1,6 +1,6 @@
 # OpenCode port notes
 
-This repository is the Senhorfeudal Game Studios template (90 specialists — 52 game + 38 software — plus 1 president, and 82 skills)
+This repository is the Senhorfeudal Game Studios template (90 specialists — 52 game + 38 software — plus 1 president, and 83 skills)
 with a native OpenCode V2 layer. The upstream Claude Code files are kept intact
 under `.claude/`; the generated layer lives under `.opencode/` and is produced by
 `.opencode/scripts/generate-opencode-layer.py`.
@@ -33,9 +33,10 @@ python3 .opencode/scripts/generate-opencode-layer.py
   runs. OpenCode does not. The wrapper tells the model to run them with the
   `shell` tool. Most are:
   `bash .claude/hooks/yaml-helper.sh resolve_config --keys …`
-- **Tool names.** `AskUserQuestion` → `question`; `Agent`/`Task` → `subagent`;
-  `Bash` → `shell`; `Write`/`Edit` → `write`/`edit`; `WebFetch`/`WebSearch` →
-  `webfetch`/`websearch`; `TaskCreate`/`TaskUpdate` → `todowrite` if available.
+- **Tool names.** `AskUserQuestion` → `oc-ui_show` (via the `question-card`
+  skill); `Agent`/`Task` → `subagent`; `Bash` → `shell`; `Write`/`Edit` →
+  `write`/`edit`; `WebFetch`/`WebSearch` → `webfetch`/`websearch`;
+  `TaskCreate`/`TaskUpdate` → `todowrite` if available.
 - **Language matching.** Every agent and skill detects the user's language and
   uses it for prose, questions, options, reports and approval asks. Code, paths,
   ids and verdict keywords stay unchanged; no signal → Portuguese. The native
