@@ -22,15 +22,17 @@ class NativeLayerSourceTests(unittest.TestCase):
         text = SYNC.read_text(encoding="utf-8")
         for token in (
             'OPENCODE_RUNTIME_DIR',
-            '/root/.oc-opencode2/config/opencode',
+            'OPENCODE_CONFIG_DIR',
             'def sync_runtime_layer(',
-            'runtime_agents, runtime_skills, runtime_commands = sync_runtime_layer()',
+            'runtime_agents, runtime_skills, runtime_commands, runtime_plugins',
             'runtime agent drift',
             'runtime mirror:',
             'opencode.json',
-            'RUNTIME / "agents"',
-            'RUNTIME / "skills"',
-            'RUNTIME / "commands"',
+            'Path("agents")',
+            'Path("skills")',
+            'Path("commands")',
+            '.claude/hooks',
+            '.ccgs-manifest.json',
         ):
             self.assertIn(token, text, f"sync script lost: {token}")
 
@@ -79,6 +81,18 @@ class SyncBehaviourTests(unittest.TestCase):
                 json.dumps(sentinel), encoding="utf-8"
             )
 
+            # A user-owned skill and a stale file from a previous install: the
+            # merge-based sync must keep the former and remove only the latter.
+            user_skill = runtime / "skills" / "user-owned"
+            user_skill.mkdir(parents=True)
+            (user_skill / "SKILL.md").write_text("user content", encoding="utf-8")
+            stale = runtime / "skills" / "stale-from-us"
+            stale.mkdir()
+            (stale / "SKILL.md").write_text("stale", encoding="utf-8")
+            (runtime / ".ccgs-manifest.json").write_text(
+                json.dumps(["skills/stale-from-us/SKILL.md"]), encoding="utf-8"
+            )
+
             env = dict(os.environ)
             env["OPENCODE_SYSTEM_DIR"] = str(system)
             env["OPENCODE_RUNTIME_DIR"] = str(runtime)
@@ -92,6 +106,8 @@ class SyncBehaviourTests(unittest.TestCase):
             expected_agents = sorted(p.name for p in (ROOT / ".claude/agents").glob("*.md"))
             expected_skills = sorted(p.parent.name for p in (ROOT / ".claude/skills").glob("*/SKILL.md"))
             expected_commands = sorted(p.stem for p in (ROOT / ".opencode/commands").glob("*.md"))
+            # The user-owned skill created above stays next to the studio ones.
+            expected_runtime_skills = sorted(expected_skills + ["user-owned"])
 
             # The system dir keeps upstream skills under `.claude/skills` and
             # source commands under `source/commands`; the runtime dir keeps
@@ -103,18 +119,27 @@ class SyncBehaviourTests(unittest.TestCase):
             runtime_skills = sorted(p.parent.name for p in (runtime / "skills").glob("*/SKILL.md"))
             runtime_commands = sorted(p.stem for p in (runtime / "commands").glob("*.md"))
 
-            for label, agents, skills, commands in (
-                ("system", system_agents, system_skills, system_commands),
-                ("runtime", runtime_agents, runtime_skills, runtime_commands),
+            for label, agents, skills, commands, want_skills in (
+                ("system", system_agents, system_skills, system_commands, expected_skills),
+                ("runtime", runtime_agents, runtime_skills, runtime_commands, expected_runtime_skills),
             ):
                 self.assertEqual(agents, expected_agents, f"{label}: agent drift")
-                self.assertEqual(skills, expected_skills, f"{label}: skill drift")
+                self.assertEqual(skills, want_skills, f"{label}: skill drift")
                 self.assertEqual(commands, expected_commands, f"{label}: command drift")
 
             self.assertEqual(
                 json.loads((runtime / "opencode.json").read_text(encoding="utf-8")),
                 sentinel,
                 "the app's own config must not be overwritten",
+            )
+            self.assertTrue(
+                (user_skill / "SKILL.md").is_file(),
+                "a user-owned skill must survive the sync",
+            )
+            self.assertFalse(stale.exists(), "a stale file listed in the manifest must be removed")
+            self.assertTrue(
+                (runtime / ".claude" / "hooks").is_dir(),
+                "ccgs-bridge needs the hooks in the runtime config",
             )
 
 

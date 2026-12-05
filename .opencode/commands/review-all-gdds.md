@@ -2,7 +2,7 @@
 description: "Holistic cross-GDD review — contradictions between systems, dominant strategies, economic imbalance, cognitive overload, pillar drift."
 ---
 
-Load the `review-all-gdds` skill with the `skill` tool, read `.claude/skills/review-all-gdds/SKILL.md` in full, and execute it to completion.
+Load the `review-all-gdds` skill with the `skill` tool, read `.claude/skills/review-all-gdds/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/review-all-gdds/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 

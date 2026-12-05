@@ -2,7 +2,7 @@
 description: "Architectural review of written code: coding standards, SOLID, testability, performance."
 ---
 
-Load the `code-review` skill with the `skill` tool, read `.claude/skills/code-review/SKILL.md` in full, and execute it to completion.
+Load the `code-review` skill with the `skill` tool, read `.claude/skills/code-review/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/code-review/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 

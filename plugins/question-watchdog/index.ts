@@ -79,6 +79,10 @@ export default {
       const previous = lastPublished.get(entry.sessionID)
       if (previous && previous.text === entry.text && Date.now() - previous.at < 60_000) return
       lastPublished.set(entry.sessionID, { text: entry.text, at: Date.now() })
+      if (lastPublished.size > 100) {
+        const oldest = lastPublished.keys().next().value
+        if (oldest !== undefined) lastPublished.delete(oldest)
+      }
       try {
         await ctx.session.synthetic({ sessionID: entry.sessionID, text: entry.text })
       } catch (error) {
@@ -130,6 +134,11 @@ export default {
             const key = `${sessionID}:${callID}`
             if (seenErrors.has(key)) continue
             seenErrors.add(key)
+            // Bound the cache: a long-lived server must not grow forever.
+            if (seenErrors.size > 500) {
+              const oldest = seenErrors.values().next().value
+              if (oldest !== undefined) seenErrors.delete(oldest)
+            }
             pending.set(key, {
               sessionID,
               text: format(state.input),

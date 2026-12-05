@@ -2,7 +2,7 @@
 description: "Show the current project's folder size and permanently delete one selected file or folder inside it. Irreversible; never touches paths outside the workspace."
 ---
 
-Load the `filesdelete` skill with the `skill` tool, read `.claude/skills/filesdelete/SKILL.md` in full, and execute it to completion.
+Load the `filesdelete` skill with the `skill` tool, read `.claude/skills/filesdelete/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/filesdelete/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 

@@ -2,7 +2,7 @@
 description: "Sprint or milestone retrospective from completed work, velocity, blockers. Actionable insights for the next iteration."
 ---
 
-Load the `retrospective` skill with the `skill` tool, read `.claude/skills/retrospective/SKILL.md` in full, and execute it to completion.
+Load the `retrospective` skill with the `skill` tool, read `.claude/skills/retrospective/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/retrospective/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 

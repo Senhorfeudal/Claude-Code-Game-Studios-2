@@ -24,3 +24,22 @@ jobs:
 
       - name: Check shell syntax
         run: find .claude -name '*.sh' -type f -print0 | xargs -0 -n 1 bash -n
+
+      - name: Check the generated OpenCode layer is up to date
+        run: |
+          python3 .opencode/scripts/generate-opencode-layer.py
+          git diff --exit-code
+
+      - name: Verify the OpenCode port (structural checks)
+        run: python3 .opencode/scripts/verify-port.py
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Typecheck the OpenCode plugins
+        working-directory: plugins
+        run: |
+          npm install --no-audit --no-fund
+          npm run typecheck

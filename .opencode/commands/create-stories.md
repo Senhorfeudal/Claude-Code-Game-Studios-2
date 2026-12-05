@@ -2,7 +2,7 @@
 description: "Breaks one epic into implementable stories with acceptance criteria. Use when the user wants stories for an epic or the next batch of work to build. Not for turning the whole design into epics."
 ---
 
-Load the `create-stories` skill with the `skill` tool, read `.claude/skills/create-stories/SKILL.md` in full, and execute it to completion.
+Load the `create-stories` skill with the `skill` tool, read `.claude/skills/create-stories/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/create-stories/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 

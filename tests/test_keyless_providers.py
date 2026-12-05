@@ -83,8 +83,9 @@ class KeylessPluginTests(unittest.TestCase):
 
     def test_sync_script_copies_repo_plugins(self):
         text = SYNC.read_text(encoding="utf-8")
-        self.assertIn("def sync_plugins(", text)
-        self.assertIn('sync_plugins(ROOT / "plugins", SYSTEM / "plugins")', text)
+        self.assertIn("def copy_tree(", text)
+        self.assertIn('sync.copy_tree(ROOT / "plugins", Path("plugins"))', text)
+        self.assertIn('sync.copy_tree(ROOT / ".opencode/plugins", Path("plugins"))', text)
 
     def test_provider_tiers_are_documented(self):
         text = PLUGIN_README.read_text(encoding="utf-8")

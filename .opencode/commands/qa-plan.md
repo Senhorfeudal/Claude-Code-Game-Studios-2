@@ -2,7 +2,7 @@
 description: "QA test plan for a sprint — classifies stories by Logic/Integration/Visual/UI, covers automated tests, manual cases, smoke scope."
 ---
 
-Load the `qa-plan` skill with the `skill` tool, read `.claude/skills/qa-plan/SKILL.md` in full, and execute it to completion.
+Load the `qa-plan` skill with the `skill` tool, read `.claude/skills/qa-plan/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/qa-plan/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 

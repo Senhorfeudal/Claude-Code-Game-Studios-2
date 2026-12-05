@@ -2,7 +2,7 @@
 description: "Builds a short list of must-do and never-do coding rules per system from accepted ADRs. Use when the user wants programmer rules or a cheat sheet from the ADRs, or needs it regenerated after ADR changes."
 ---
 
-Load the `create-control-manifest` skill with the `skill` tool, read `.claude/skills/create-control-manifest/SKILL.md` in full, and execute it to completion.
+Load the `create-control-manifest` skill with the `skill` tool, read `.claude/skills/create-control-manifest/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/create-control-manifest/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 
