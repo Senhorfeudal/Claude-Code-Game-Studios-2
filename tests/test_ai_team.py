@@ -32,9 +32,9 @@ class AiTeamStructureTests(unittest.TestCase):
 
     def test_sync_script_installs_runner_and_sector_map(self):
         text = (ROOT / ".opencode/scripts/sync-system-layer.py").read_text(encoding="utf-8")
-        self.assertIn("def sync_files(", text)
-        self.assertIn('sync_files(ROOT / ".opencode/scripts", SYSTEM / "scripts", "*.py")', text)
-        self.assertIn('sync_files(ROOT / ".opencode/config", SYSTEM / "config", "*.json")', text)
+        self.assertIn("def copy_files(", text)
+        self.assertIn('sync.copy_files(ROOT / ".opencode/scripts", Path("scripts"), "*.py")', text)
+        self.assertIn('sync.copy_files(ROOT / ".opencode/config", Path("config"), "*.json")', text)
 
     def test_runner_accepts_explicit_root_and_avoids_the_system_layer(self):
         text = SCRIPT.read_text(encoding="utf-8")

@@ -2,7 +2,7 @@
 description: "Localization pipeline — find hardcoded strings, extract string tables, cultural review, VO, RTL, enforce string freeze."
 ---
 
-Load the `localize` skill with the `skill` tool, read `.claude/skills/localize/SKILL.md` in full, and execute it to completion.
+Load the `localize` skill with the `skill` tool, read `.claude/skills/localize/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/localize/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 

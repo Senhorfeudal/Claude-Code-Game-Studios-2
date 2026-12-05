@@ -126,8 +126,8 @@ effective directory is `$OPENCODE_CONFIG_DIR`
 ```text
 /root/.oc-opencode2/config/opencode/
 ├── opencode.jsonc          # permissions, instructions, plugins, watcher
-├── skills/                 # 80 upstream skills, including references/
-├── commands/               # 80 slash commands
+├── skills/                 # 83 upstream skills, including references/
+├── commands/               # 83 slash commands
 ├── agents/                 # 91 subagents (90 specialists + president)
 ├── plugins/                # ccgs-bridge + question-watchdog + keyless-no-tools
 ├── instructions/           # copies of this note and the full report
@@ -140,8 +140,34 @@ wins inside this repo, while other projects use the global copy. The native
 regenerated from this repository by
 `python3 .opencode/scripts/sync-system-layer.py` after any change to agents,
 skills or commands. The same sync mirrors into the app's runtime config dir
-(`/root/.oc-opencode2/config/opencode`, override with `OPENCODE_RUNTIME_DIR`)
-when it exists, and preserves that directory's own `opencode.json`.
+(`/root/.oc-opencode2/config/opencode`, override with `OPENCODE_RUNTIME_DIR` or
+`OPENCODE_CONFIG_DIR`) when it exists, and preserves that directory's own
+`opencode.json`.
+
+### Permissions in a global install
+
+The sync deliberately never edits the user's `opencode.json` (MCP servers,
+providers and permissions belong to the person running the app). The safety
+rules from this repository's `.opencode/opencode.jsonc` therefore apply only
+when you run OpenCode from this repo. To opt in globally, merge the
+`permissions` array into `$OPENCODE_CONFIG_DIR/opencode.json` by hand, keeping
+the existing `mcp` and `plugins` keys:
+
+```jsonc
+{
+  "mcp": { /* untouched */ },
+  "plugins": [ /* untouched */ ],
+  // copied from .opencode/opencode.jsonc
+  "permissions": [
+    { "action": "shell", "resource": "rm -rf*", "effect": "deny" },
+    { "action": "shell", "resource": "sudo *", "effect": "deny" }
+    // ... the remaining rules
+  ]
+}
+```
+
+The same applies to the `watcher.ignore` list and the `instructions` entry
+(`instructions/OPENCODE-PORT.md` in the global layout).
 
 ## Known gaps (not silently ignored)
 
@@ -179,7 +205,7 @@ when it exists, and preserves that directory's own `opencode.json`.
 ## Verification
 
 ```bash
-# Structural linter shipped with the framework (80 upstream skills)
+# Structural linter shipped with the framework (83 upstream skills)
 bash .claude/scripts/skill-lint.sh all --root .
 
 # Other upstream read-only checks

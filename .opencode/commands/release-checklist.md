@@ -2,7 +2,7 @@
 description: "Pre-release checklist — build verification, certification requirements, store metadata, launch readiness."
 ---
 
-Load the `release-checklist` skill with the `skill` tool, read `.claude/skills/release-checklist/SKILL.md` in full, and execute it to completion.
+Load the `release-checklist` skill with the `skill` tool, read `.claude/skills/release-checklist/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/release-checklist/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 

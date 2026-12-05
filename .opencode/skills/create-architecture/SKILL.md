@@ -7,7 +7,7 @@ metadata:
 
 # OpenCode port — `create-architecture`
 
-Load the complete upstream skill at `.claude/skills/create-architecture/SKILL.md` with the `read` tool and follow it in full. Read any `references/` or scripts it names from that same directory, not from this wrapper.
+Load the complete upstream skill at `.claude/skills/create-architecture/SKILL.md` with the `read` tool and follow it in full. If this workspace has no `.claude/skills` directory (global install), read `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/create-architecture/SKILL.md` instead. Read any `references/` or scripts it names from that same directory, not from this wrapper.
 
 Expected arguments: [focus-area: full | layers | data-flow | api-boundaries | adr-audit] [--review full|lean|solo]
 
@@ -22,11 +22,15 @@ Expected arguments: [focus-area: full | layers | data-flow | api-boundaries | ad
 - `Bash` → `shell` tool. `Write` / `Edit` → `write` / `edit`.
 - `WebSearch` / `WebFetch` → `websearch` / `webfetch`.
 - `TaskCreate` / `TaskUpdate` → `todowrite` when available, otherwise plain text.
-- `${CLAUDE_SKILL_DIR}` → `.claude/skills/<id>`; `${CLAUDE_PROJECT_DIR}` → the
-  workspace root (the directory holding `project.yaml`).
+- `${CLAUDE_SKILL_DIR}` → the directory containing the loaded SKILL.md (project
+  install: `.claude/skills/<id>`; global install:
+  `$OPENCODE_CONFIG_DIR/skills/<id>`); `${CLAUDE_PROJECT_DIR}` → the workspace
+  root (the directory holding `project.yaml`).
 - Inline `!`…`` preloads in the original skill are Claude Code prompt expansions.
   OpenCode does not execute them: run the enclosed command with `shell` and use
   its output (most are `bash .claude/hooks/yaml-helper.sh resolve_config ...`).
+  If the workspace has no `.claude/hooks`, run the same script from
+  `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/.claude/hooks/`.
 - `$ARGUMENTS` in the original skill means the user's current request.
 - `model: opus|sonnet|haiku` frontmatter in the original files is ignored by
   OpenCode; agents inherit the session model unless explicitly configured.

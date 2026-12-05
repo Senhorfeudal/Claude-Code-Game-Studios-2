@@ -144,6 +144,13 @@ def check_files() -> None:
 
 
 def check_api() -> None:
+    if not os.environ.get("OPENCODE_BASE_URL"):
+        record(
+            "api: OpenCode service",
+            "NOT ASSESSED",
+            "OPENCODE_BASE_URL not set; skipped API checks",
+        )
+        return
     expected = {p.parent.name for p in (ROOT / ".opencode/skills").glob("*/SKILL.md")}
     expected_cmds = {p.stem for p in (ROOT / ".opencode/commands").glob("*.md")}
     expected_agents = {p.stem for p in (ROOT / ".opencode/agents").glob("*.md")}

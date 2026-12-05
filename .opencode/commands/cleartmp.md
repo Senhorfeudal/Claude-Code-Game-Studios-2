@@ -2,7 +2,7 @@
 description: "Permanently clear all contents of the OpenCode scratch directory /tmp/opencode after two explicit confirmations. The directory itself is kept; no path is accepted and nothing outside that directory is touched."
 ---
 
-Load the `cleartmp` skill with the `skill` tool, read `.claude/skills/cleartmp/SKILL.md` in full, and execute it to completion.
+Load the `cleartmp` skill with the `skill` tool, read `.claude/skills/cleartmp/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/cleartmp/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 
