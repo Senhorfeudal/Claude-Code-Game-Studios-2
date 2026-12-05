@@ -22,7 +22,10 @@ class InventoryIntegrityTests(unittest.TestCase):
     def setUpClass(cls):
         cls.catalog = yaml.safe_load((ROOT / 'studio-tests/catalog.yaml').read_text())
         cls.settings = json.loads((ROOT / '.claude/settings.json').read_text())
-        cls.readme = (ROOT / 'README.md').read_text()
+        cls.readme = (
+            (ROOT / 'README.md').read_text()
+            + (ROOT / 'docs/studio-mode.md').read_text()
+        )
         cls.quick = (ROOT / '.claude/docs/quick-start.md').read_text()
         cls.skill_dirs = {
             path.parent.name

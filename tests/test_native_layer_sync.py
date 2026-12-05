@@ -6,7 +6,6 @@ Run: python3 -m unittest discover -s tests -p test_native_layer_sync.py -v
 import json
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile

@@ -67,7 +67,6 @@ class InChatTeamTests(unittest.TestCase):
     def test_writes_are_ask_first_with_no_subagent_exception(self):
         for skill, text in self.texts.items():
             with self.subTest(skill=skill):
-                flat = re.sub(r'\s+', ' ', text)
                 self.assertIn('wait for approval', re.sub(r'\s+', ' ', text))
                 self.assertIn('ask \"May I write this\nto [path]?\"', text)
                 self.assertIn('There is no subagent exception', text)

@@ -23,7 +23,8 @@ def route_rows(text):
         cells = [cell.strip() for cell in line.strip('|').split('|')]
         if len(cells) != 4 or set(cells[0].replace('-', '').replace(' ', '')) == set():
             continue
-        strip = lambda value: re.sub(r'^`(.*)`$', r'\1', value)
+        def strip(value: str) -> str:
+            return re.sub(r'^`(.*)`$', r'\1', value)
         crew = re.findall(r'`([a-z0-9-]+)`', cells[2])
         yield strip(cells[0]), strip(cells[1]), crew, cells[3]
 
@@ -144,7 +145,7 @@ class QuestionDeliveryGuardTests(unittest.TestCase):
     def test_teams_are_loaded_in_chat_not_routed_to_a_crew(self):
         self.assertIn('`/team-*` actions are **not routed here**', self.routes)
         self.assertIn('.claude/docs/in-chat-teams.md', self.routes)
-        for action, command, crew, rationale in self.rows:
+        for _action, command, crew, _rationale in self.rows:
             with self.subTest(command=command):
                 self.assertNotIn('team-', command)
                 self.assertTrue(all('team-' not in agent for agent in crew))

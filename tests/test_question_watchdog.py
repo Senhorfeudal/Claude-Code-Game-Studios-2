@@ -57,12 +57,12 @@ class QuestionWatchdogTests(unittest.TestCase):
     def test_fallback_follows_the_question_language(self):
         text = PLUGIN.read_text(encoding='utf-8')
         for token in (
-            'const detectLanguage',
+            'export const detectLanguage',
             'const FALLBACK_TEXT',
             "Question (card not shown)",
             'Pregunta (tarjeta no visible)',
             'Question (carte non affichée)',
-            'prefixOption ?? strings.prefix',
+            'prefix ?? strings.prefix',
             'Language matching:',
         ):
             self.assertIn(token, text)

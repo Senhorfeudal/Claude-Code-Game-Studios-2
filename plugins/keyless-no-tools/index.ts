@@ -22,7 +22,7 @@ const OVH_FALLBACK_SYSTEM =
 // exposes the JSON schema as `input`; older shapes are checked as fallbacks.
 const TOP_LEVEL_COMPOSITION = ['oneOf', 'anyOf', 'allOf', 'not', 'const', 'enum']
 
-const sanitizeSchemas = (event: any): number => {
+export const sanitizeSchemas = (event: any): number => {
   if (!event || typeof event !== 'object') return 0
   const tools = event.tools
   if (!tools || typeof tools !== 'object') return 0

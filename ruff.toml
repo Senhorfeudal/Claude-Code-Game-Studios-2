@@ -1,0 +1,5 @@
+target-version = "py312"
+
+[lint]
+# Correctness-first set: real bugs and portability, not formatting taste.
+select = ["E4", "E7", "E9", "F", "W", "UP", "B", "ISC", "S110"]

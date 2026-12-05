@@ -345,7 +345,7 @@ fi
 if [ -n "$STAGE" ]; then
     STORY_COUNT=$(find production/epics -name "story-*.md" 2>/dev/null | wc -l | tr -d ' ')
     case "$STAGE" in
-      Concept|concept|Pre-Production|"Pre-Production")
+      Concept|concept|Pre-Production)
         if [ "$STORY_COUNT" -gt 0 ] && [ "$SRC_FILES" -gt 0 ]; then
             echo "⚠️  GAP: project.stage says '$STAGE', but $STORY_COUNT stories and $SRC_FILES source files exist"
             echo "    The stage only advances on a /gate-check PASS (or a CONCERNS whose risks you accepted),"

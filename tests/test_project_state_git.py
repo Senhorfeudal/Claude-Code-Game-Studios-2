@@ -1,5 +1,4 @@
 """Run the observation helper in isolated, local-only Git fixtures."""
-import os
 from pathlib import Path
 import shutil
 import subprocess

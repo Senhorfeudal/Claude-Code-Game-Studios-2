@@ -5,7 +5,6 @@ patched copy whose allowed root is a temporary sandbox, never the real scratch
 directory. Run: python3 -m unittest discover -s tests -p test_cleartmp.py -v
 """
 
-import os
 import pathlib
 import re
 import subprocess

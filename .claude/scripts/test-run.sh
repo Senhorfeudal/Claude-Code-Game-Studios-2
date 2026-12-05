@@ -360,7 +360,7 @@ if [ "$ENGINE" = web ] && [ "$HALVES" = 0 ] && [ -n "$CMD" ]; then
     else case "$_ts" in *"no test specified"*) NO_TEST_SCRIPT="package.json's test script is npm's placeholder: $_ts" ;; esac; fi
   fi
   for _r in vitest jest playwright; do
-    printf ' %s ' "$_txt" | grep -qE "[ /&;|(\"']$_r[ ;&|)\"']" && WEB_RUNNERS="${WEB_RUNNERS:+$WEB_RUNNERS }$_r"
+    printf ' %s ' "$_txt" | grep -qE "[ /&;|(\"']${_r}[ ;&|)\"']" && WEB_RUNNERS="${WEB_RUNNERS:+$WEB_RUNNERS }$_r"
   done
   if [ -n "$_named" ] && [ -n "$PJ_FLAT" ]; then WEB_RSRC="the command, and package.json's scripts.$_named"
   else WEB_RSRC="the command"; fi

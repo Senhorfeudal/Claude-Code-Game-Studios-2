@@ -32,8 +32,7 @@ import argparse
 import json
 import os
 import re
-import sys
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 from typing import Any
 
@@ -284,7 +283,7 @@ def cmd_profile(args: argparse.Namespace) -> None:
         "genre": args.genre,
         "platform": args.platform,
         "engine": args.engine,
-        "collectedAt": datetime.now(timezone.utc).isoformat(),
+        "collectedAt": datetime.now(UTC).isoformat(),
     }
     WORK.mkdir(parents=True, exist_ok=True)
     write_json(PROFILE_JSON, profile)
@@ -421,7 +420,7 @@ def cmd_prototype(args: argparse.Namespace) -> None:
         "idea": idea,
         "verdict": None,
         "dir": str(version_dir.relative_to(ROOT)),
-        "createdAt": datetime.now(timezone.utc).isoformat(),
+        "createdAt": datetime.now(UTC).isoformat(),
     }
     write_prototype_state(state)
     print(
@@ -439,7 +438,7 @@ def cmd_prototype_verdict(args: argparse.Namespace) -> None:
         raise SystemExit("no prototype state found — run prototype first")
     state = current["state"]
     state["verdict"] = verdict
-    state["verdictAt"] = datetime.now(timezone.utc).isoformat()
+    state["verdictAt"] = datetime.now(UTC).isoformat()
     write_prototype_state(state)
     print(f"PROTOTYPE_VERDICT — v{current['version']}: {verdict}")
     if verdict == "PIVOT":
@@ -587,7 +586,6 @@ def cmd_plan(args: argparse.Namespace) -> None:
     mapping = sector_map()
     if args.kind not in mapping["kinds"]:
         raise SystemExit(f"unknown kind {args.kind!r}; use game or software")
-    available = mapping["kinds"][args.kind]
     _require_prototype_approved(args.skip_prototype)
     brief = resolve_brief(args.brief)
     profile = load_profile()
@@ -616,7 +614,7 @@ def cmd_plan(args: argparse.Namespace) -> None:
 
     batches = make_batches(wanted, batch_size)
     plan = {
-        "runID": datetime.now(timezone.utc).strftime("ai-team-%Y%m%dT%H%M%SZ"),
+        "runID": datetime.now(UTC).strftime("ai-team-%Y%m%dT%H%M%SZ"),
         "kind": args.kind,
         "rigor": rigor(),
         "phase": phase,
@@ -633,7 +631,7 @@ def cmd_plan(args: argparse.Namespace) -> None:
             for index, batch in enumerate(batches, 1)
         ],
         "sectors": [definitions[s] for s in wanted],
-        "createdAt": datetime.now(timezone.utc).isoformat(),
+        "createdAt": datetime.now(UTC).isoformat(),
     }
     state = {
         "runID": plan["runID"],
@@ -781,8 +779,10 @@ def cmd_report(_: argparse.Namespace) -> None:
     lines = [
         f"# AI TEAM consolidated result — {plan['runID']}",
         "",
-        f"Kind: {plan['kind']} · Rigor: {plan['rigor']} · Mode: {plan['mode']} · "
-        f"Main session: `{state.get('mainSessionID') or 'UNKNOWN'}`",
+        (
+            f"Kind: {plan['kind']} · Rigor: {plan['rigor']} · Mode: {plan['mode']} · "
+            f"Main session: `{state.get('mainSessionID') or 'UNKNOWN'}`"
+        ),
         "",
         f"Phase: {plan.get('phase', 'UNVERIFIED')} — {plan.get('phaseGoal', 'UNVERIFIED')}",
         "",
@@ -790,8 +790,10 @@ def cmd_report(_: argparse.Namespace) -> None:
         "",
         "Phase warnings: " + ("; ".join(plan.get("phaseWarnings", [])) or "none"),
         "",
-        f"Batches: {len(plan['batches'])} · Batch size: {plan['batchSize']} · "
-        f"Sectors: {len(plan['sectors'])}",
+        (
+            f"Batches: {len(plan['batches'])} · Batch size: {plan['batchSize']} · "
+            f"Sectors: {len(plan['sectors'])}"
+        ),
         "",
         "| Batch | Sector | Team skill | Status | Result |",
         "|---|---|---|---|---|",
