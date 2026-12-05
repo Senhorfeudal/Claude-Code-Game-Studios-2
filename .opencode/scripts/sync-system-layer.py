@@ -37,6 +37,8 @@ RUNTIME = Path(
 )
 MARKER = "## Error-Prevention Rules (non-negotiable)"
 MANIFEST = ".ccgs-manifest.json"
+# Development artifacts that must never be mirrored into a config directory.
+EXCLUDED = {"node_modules", ".git", "__pycache__", ".venv"}
 
 
 class OwnedSync:
@@ -81,9 +83,20 @@ class OwnedSync:
         if not source.is_dir():
             return 0
         for path in sorted(source.rglob("*")):
-            if path.is_file():
+            parts = set(path.relative_to(source).parts)
+            if path.is_file() and not parts & EXCLUDED:
                 self.copy_file(path, relative / path.relative_to(source))
                 count += 1
+        return count
+
+    def copy_plugins(self, source: Path, relative: Path) -> int:
+        """Copy plugin folders only: no package.json, lockfiles or node_modules."""
+        count = 0
+        if not source.is_dir():
+            return 0
+        for plugin in sorted(source.iterdir()):
+            if plugin.is_dir() and plugin.name not in EXCLUDED:
+                count += self.copy_tree(plugin, relative / plugin.name)
         return count
 
     def finish(self) -> int:
@@ -117,7 +130,13 @@ def count_skills() -> int:
 
 def count_plugins() -> int:
     roots = (ROOT / "plugins", ROOT / ".opencode/plugins")
-    return sum(1 for root in roots if root.is_dir() for item in root.iterdir() if item.is_dir())
+    return sum(
+        1
+        for root in roots
+        if root.is_dir()
+        for item in root.iterdir()
+        if item.is_dir() and item.name not in EXCLUDED
+    )
 
 
 def sync_system_layer() -> tuple[int, int, int, int, int, int, int]:
@@ -127,8 +146,8 @@ def sync_system_layer() -> tuple[int, int, int, int, int, int, int]:
     native_agents = sync.copy_tree(ROOT / ".opencode/agents", Path("source/agents"))
     commands = sync.copy_tree(ROOT / ".opencode/commands", Path("source/commands"))
     sync.copy_tree(ROOT / ".claude/skills", Path(".claude/skills"))
-    sync.copy_tree(ROOT / "plugins", Path("plugins"))
-    sync.copy_tree(ROOT / ".opencode/plugins", Path("plugins"))
+    sync.copy_plugins(ROOT / "plugins", Path("plugins"))
+    sync.copy_plugins(ROOT / ".opencode/plugins", Path("plugins"))
     sync.copy_files(ROOT / ".opencode/scripts", Path("scripts"), "*.py")
     sync.copy_files(ROOT / ".opencode/config", Path("config"), "*.json")
     skills, plugins = count_skills(), count_plugins()
@@ -157,8 +176,8 @@ def sync_runtime_layer(source_agents: Path | None = None) -> tuple[int, int, int
         sync.copy_tree(SYSTEM / ".claude/agent-cards", Path(".claude/agent-cards"))
     sync.copy_tree(ROOT / ".claude/skills", Path("skills"))
     commands = sync.copy_tree(ROOT / ".opencode/commands", Path("commands"))
-    sync.copy_tree(ROOT / "plugins", Path("plugins"))
-    sync.copy_tree(ROOT / ".opencode/plugins", Path("plugins"))
+    sync.copy_plugins(ROOT / "plugins", Path("plugins"))
+    sync.copy_plugins(ROOT / ".opencode/plugins", Path("plugins"))
     skills, plugins = count_skills(), count_plugins()
     scripts = sync.copy_files(ROOT / ".opencode/scripts", Path("scripts"), "*.py")
     config = sync.copy_files(ROOT / ".opencode/config", Path("config"), "*.json")
