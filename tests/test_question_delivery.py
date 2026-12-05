@@ -10,6 +10,14 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
+
+def _readable(path: pathlib.Path) -> bool:
+    """True when the path is a readable file; False instead of raising on CI."""
+    try:
+        return path.is_file()
+    except OSError:
+        return False
+
 # Instructions that made an agent print a question as raw text next to, or
 # instead of, the rendered `oc-ui_show` card.
 LEAK_PHRASES = (
@@ -125,7 +133,7 @@ class RuntimeAgentConfigTests(unittest.TestCase):
     ))
     MARKER = '### Question Delivery (all runtimes)'
 
-    @unittest.skipUnless(CONFIG.is_file(), 'runtime config not present on this machine')
+    @unittest.skipUnless(_readable(CONFIG), 'runtime config not present on this machine')
     def test_registered_studio_agents_deny_question(self):
         # The runtime config is JSONC: strip full-line comments before parsing.
         text = re.sub(r'^\s*//.*$', '', self.CONFIG.read_text(encoding='utf-8'), flags=re.M)
