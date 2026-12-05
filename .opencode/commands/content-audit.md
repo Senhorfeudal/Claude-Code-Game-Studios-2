@@ -2,7 +2,7 @@
 description: "Audit GDD content counts against what's implemented — planned vs built."
 ---
 
-Load the `content-audit` skill with the `skill` tool, read `.claude/skills/content-audit/SKILL.md` in full, and execute it to completion.
+Load the `content-audit` skill with the `skill` tool, read `.claude/skills/content-audit/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/content-audit/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 

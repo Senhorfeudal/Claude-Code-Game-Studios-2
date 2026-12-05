@@ -2,7 +2,7 @@
 description: "Orchestrate the combat team — game-designer, gameplay-programmer, ai-programmer, technical-artist, sound-designer, qa-tester — design through implement and validate."
 ---
 
-Load the `team-combat` skill with the `skill` tool, read `.claude/skills/team-combat/SKILL.md` in full, and execute it to completion.
+Load the `team-combat` skill with the `skill` tool, read `.claude/skills/team-combat/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/team-combat/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 

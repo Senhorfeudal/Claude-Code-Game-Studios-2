@@ -2,7 +2,7 @@
 description: "Estimate task effort from complexity, dependencies, velocity, risk. Structured estimate with confidence levels."
 ---
 
-Load the `estimate` skill with the `skill` tool, read `.claude/skills/estimate/SKILL.md` in full, and execute it to completion.
+Load the `estimate` skill with the `skill` tool, read `.claude/skills/estimate/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/estimate/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 

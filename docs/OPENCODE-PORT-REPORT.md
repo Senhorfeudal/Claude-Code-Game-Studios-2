@@ -8,7 +8,7 @@
 ## 1. Objetivo
 
 Tornar o template Senhorfeudal Game Studios operacional no OpenCode V2 sem
-modificar a fonte de verdade Claude Code (`.claude/`), e testar as 80 skills de
+modificar a fonte de verdade Claude Code (`.claude/`), e testar as 83 skills de
 forma headless para encontrar falhas reais de portabilidade.
 
 A estratégia foi adicionar uma camada adaptadora em `.opencode/`: wrappers de
@@ -128,7 +128,7 @@ pertence a outra fase. Após `/brainstorm` escrever o brief, a skill oferece
 | Plugins carregados | `/api/plugin` | `ccgs-bridge`, `question-watchdog` e `keyless-no-tools` `active` |
 | Ativação de skill em sessão | `/api/experimental/session/{id}/skill` | HTTP `204`, incluindo aliases ocultos (`changelog`, `story-done`) |
 | Linter estático das skills | `bash .claude/scripts/skill-lint.sh all --root .` | 80 skills × 7 checks processados, sem falha dura |
-| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **179 testes OK, 2 skipped** |
+| Suíte Python (original + guardrails) | `python3 -m unittest discover -s tests -p 'test_*.py'` | **181 testes OK**, skips variam por aparelho |
 | Sintaxe dos hooks | `find .claude -name '*.sh' -print0 \| xargs -0 -n 1 bash -n` | OK |
 | Smoke dos validators | payloads de exemplo para `validate-commit.sh` e `validate-write.sh` | exit `0` |
 | Verificação de agents | `bash .claude/scripts/agent-check.sh .` | concluído sem erro |
@@ -261,7 +261,7 @@ OPENCODE_SYSTEM_DIR=/etc/opencode \
 /tmp/opencode/venv/bin/python -m unittest discover -s tests -p 'test_*.py'
 ```
 
-No app, `/skill-test static all` executa o modo estático das 80 skills e
+No app, `/skill-test static all` executa o modo estático das 83 skills e
 `/prototype` inicia o fluxo de criação de jogo já com os nomes de ferramentas
 traduzidos.
 
@@ -290,7 +290,7 @@ foi fechada como release `v1.5.0` em `fb7f019` (atualização de README, CHANGEL
 versão do framework).
 
 A camada também foi instalada de forma global em `$OPENCODE_CONFIG_DIR`
-(`/root/.oc-opencode2/config/opencode/`): 80 skills completas (com `references/`),
+(`/root/.oc-opencode2/config/opencode/`): 83 skills completas (com `references/`),
 83 commands, 91 agents, plugins, instruções e permissões, todos copiados do
 repositório (sem symlink). A verificação em `/tmp/opencode/global-check`
 confirmou 82/83 skills, 82/83 commands, 91/91 agents, 3/3 plugins ativos

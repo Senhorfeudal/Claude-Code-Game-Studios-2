@@ -7,11 +7,21 @@ the native files. Run after changing any agent, skill or command:
 
     python3 .opencode/scripts/sync-system-layer.py
 
-Override the destination with OPENCODE_SYSTEM_DIR when testing elsewhere.
+Destinations are configurable: OPENCODE_SYSTEM_DIR for the system layer
+(default /etc/opencode) and OPENCODE_RUNTIME_DIR for the app config directory
+(default OPENCODE_CONFIG_DIR when set, otherwise ~/.config/opencode). A
+destination that does not exist, or a system layer without the native-layer
+generator, is skipped with a warning instead of aborting the whole sync.
+
+Copies are merge-based: a manifest records which files this repository
+installed, so only those are removed when they disappear from the source. A
+user's own agents, skills or plugins in the same directory are never deleted,
+and a running OpenCode server cannot leave a half-deleted layer behind.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -20,140 +30,225 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SYSTEM = Path(os.environ.get("OPENCODE_SYSTEM_DIR", "/etc/opencode"))
-# OpenCode Mobile keeps a second, app-owned config directory. When both exist
-# they must carry the same layer; otherwise a session started from the app sees
-# an older copy (for example 80 skills / 89 agents vs 81 / 91 here).
-RUNTIME = Path(os.environ.get(
-    "OPENCODE_RUNTIME_DIR", "/root/.oc-opencode2/config/opencode"
-))
+RUNTIME = Path(
+    os.environ.get("OPENCODE_RUNTIME_DIR")
+    or os.environ.get("OPENCODE_CONFIG_DIR")
+    or (Path.home() / ".config" / "opencode")
+)
 MARKER = "## Error-Prevention Rules (non-negotiable)"
+MANIFEST = ".ccgs-manifest.json"
+# Development artifacts that must never be mirrored into a config directory.
+EXCLUDED = {"node_modules", ".git", "__pycache__", ".venv"}
 
 
-def sync_markdown(source: Path, destination: Path) -> int:
-    destination.mkdir(parents=True, exist_ok=True)
-    for stale in destination.glob("*.md"):
-        stale.unlink()
-    paths = sorted(source.glob("*.md"))
-    for path in paths:
-        shutil.copy2(path, destination / path.name)
-    return len(paths)
+class OwnedSync:
+    """Merge a tree into a shared directory, removing only files we installed.
 
-
-def sync_tree(source: Path, destination: Path) -> int:
-    if destination.exists():
-        shutil.rmtree(destination)
-    shutil.copytree(source, destination)
-    return sum(1 for _ in source.glob("*/SKILL.md"))
-
-
-def sync_plugins(source: Path, destination: Path) -> int:
-    """Copy only plugin folders owned by the repo; keep other system plugins."""
-    destination.mkdir(parents=True, exist_ok=True)
-    count = 0
-    for plugin in sorted(p for p in source.iterdir() if p.is_dir()):
-        target = destination / plugin.name
-        if target.exists():
-            shutil.rmtree(target)
-        shutil.copytree(plugin, target)
-        count += 1
-    return count
-
-
-def sync_files(source: Path, destination: Path, pattern: str = "*") -> int:
-    """Copy flat files such as scripts and config; keep unrelated system files."""
-    if not source.is_dir():
-        return 0
-    destination.mkdir(parents=True, exist_ok=True)
-    paths = sorted(p for p in source.glob(pattern) if p.is_file())
-    for path in paths:
-        shutil.copy2(path, destination / path.name)
-    return len(paths)
-
-
-def sync_runtime_layer() -> tuple[int, int, int]:
-    """Mirror the same layer into the app's runtime config dir when present.
-
-    The runtime dir has no `tools/generate-native-layer.py`, so copy the already
-    generated native layer from SYSTEM instead of the upstream Claude files:
-    OpenCode V2 rejects the Claude `tools: Read, Glob, ...` frontmatter and would
-    skip every agent (404). Skills are upstream copies; commands are native.
-    `opencode.json` (MCP servers, permissions, providers) is left untouched — it
-    belongs to the person running the app.
+    The manifest at ``destination/.ccgs-manifest.json`` lists the relative
+    paths installed by the previous run. Files that are gone from the source
+    are deleted one by one (never with ``rmtree``), so unrelated content and a
+    half-finished directory survive a failing or interrupted sync.
     """
-    if not RUNTIME.is_dir():
-        return 0, 0, 0
-    agents = sync_markdown(SYSTEM / "agents", RUNTIME / "agents")
+
+    def __init__(self, destination: Path) -> None:
+        self.destination = destination
+        self.manifest_path = destination / MANIFEST
+        self.previous: set[str] = set()
+        if self.manifest_path.is_file():
+            try:
+                data = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                self.previous = {str(item) for item in data}
+            except (json.JSONDecodeError, OSError, TypeError):
+                self.previous = set()
+        self.current: set[str] = set()
+
+    def copy_file(self, source: Path, relative: Path) -> None:
+        target = self.destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+        self.current.add(relative.as_posix())
+
+    def copy_files(self, source: Path, relative: Path, pattern: str = "*") -> int:
+        count = 0
+        if not source.is_dir():
+            return 0
+        for path in sorted(source.glob(pattern)):
+            if path.is_file():
+                self.copy_file(path, relative / path.name)
+                count += 1
+        return count
+
+    def copy_tree(self, source: Path, relative: Path = Path(".")) -> int:
+        count = 0
+        if not source.is_dir():
+            return 0
+        for path in sorted(source.rglob("*")):
+            parts = set(path.relative_to(source).parts)
+            if path.is_file() and not parts & EXCLUDED:
+                self.copy_file(path, relative / path.relative_to(source))
+                count += 1
+        return count
+
+    def copy_plugins(self, source: Path, relative: Path) -> int:
+        """Copy plugin folders only: no package.json, lockfiles or node_modules."""
+        count = 0
+        if not source.is_dir():
+            return 0
+        for plugin in sorted(source.iterdir()):
+            if plugin.is_dir() and plugin.name not in EXCLUDED:
+                count += self.copy_tree(plugin, relative / plugin.name)
+        return count
+
+    def finish(self) -> int:
+        removed = 0
+        for item in sorted(self.previous - self.current, reverse=True):
+            target = self.destination / item
+            try:
+                if target.is_file() or target.is_symlink():
+                    target.unlink()
+                    removed += 1
+                parent = target.parent
+                while parent != self.destination and parent.is_dir() and not any(parent.iterdir()):
+                    parent.rmdir()
+                    parent = parent.parent
+            except OSError:
+                # A running server may hold or recreate entries; skip quietly.
+                continue
+        self.manifest_path.write_text(
+            json.dumps(sorted(self.current), indent=2) + "\n", encoding="utf-8"
+        )
+        return removed
+
+
+def has_generator() -> bool:
+    return (SYSTEM / "tools/generate-native-layer.py").is_file()
+
+
+def count_skills() -> int:
+    return sum(1 for _ in (ROOT / ".claude/skills").glob("*/SKILL.md"))
+
+
+def count_plugins() -> int:
+    roots = (ROOT / "plugins", ROOT / ".opencode/plugins")
+    return sum(
+        1
+        for root in roots
+        if root.is_dir()
+        for item in root.iterdir()
+        if item.is_dir() and item.name not in EXCLUDED
+    )
+
+
+def sync_system_layer() -> tuple[int, int, int, int, int, int, int]:
+    """Mirror the repository sources into the system layer and regenerate it."""
+    sync = OwnedSync(SYSTEM)
+    agents = sync.copy_tree(ROOT / ".claude/agents", Path(".claude/agents"))
+    native_agents = sync.copy_tree(ROOT / ".opencode/agents", Path("source/agents"))
+    commands = sync.copy_tree(ROOT / ".opencode/commands", Path("source/commands"))
+    sync.copy_tree(ROOT / ".claude/skills", Path(".claude/skills"))
+    sync.copy_plugins(ROOT / "plugins", Path("plugins"))
+    sync.copy_plugins(ROOT / ".opencode/plugins", Path("plugins"))
+    sync.copy_files(ROOT / ".opencode/scripts", Path("scripts"), "*.py")
+    sync.copy_files(ROOT / ".opencode/config", Path("config"), "*.json")
+    skills, plugins = count_skills(), count_plugins()
+    cards = 0
+    if (ROOT / ".claude/agent-cards").is_dir():
+        cards = sync.copy_tree(ROOT / ".claude/agent-cards", Path(".claude/agent-cards"))
+    removed = sync.finish()
+
+    subprocess.run([sys.executable, str(SYSTEM / "tools/generate-native-layer.py")], check=True)
+    return agents, native_agents, commands, skills, plugins, removed, cards
+
+
+def sync_runtime_layer(source_agents: Path | None = None) -> tuple[int, int, int, int, int, int]:
+    """Mirror the same layer into the app config dir, hooks included.
+
+    The runtime dir has no ``tools/generate-native-layer.py``, so use the
+    already generated native agents from the system layer when it exists and
+    fall back to this repository's native layer otherwise. ``opencode.json``
+    (MCP servers, permissions, providers) belongs to the person running the
+    app and is left untouched.
+    """
+    sync = OwnedSync(RUNTIME)
+    agent_source = source_agents or ROOT / ".opencode/agents"
+    agents = sync.copy_tree(agent_source, Path("agents"))
     if (SYSTEM / ".claude/agent-cards").is_dir():
-        sync_tree(SYSTEM / ".claude/agent-cards", RUNTIME / ".claude/agent-cards")
-    skills = sync_tree(ROOT / ".claude/skills", RUNTIME / "skills")
-    commands = sync_markdown(ROOT / ".opencode/commands", RUNTIME / "commands")
-    sync_plugins(ROOT / "plugins", RUNTIME / "plugins")
-    sync_files(ROOT / ".opencode/scripts", RUNTIME / "scripts", "*.py")
-    sync_files(ROOT / ".opencode/config", RUNTIME / "config", "*.json")
-    instructions = RUNTIME / "instructions"
-    instructions.mkdir(parents=True, exist_ok=True)
+        sync.copy_tree(SYSTEM / ".claude/agent-cards", Path(".claude/agent-cards"))
+    sync.copy_tree(ROOT / ".claude/skills", Path("skills"))
+    commands = sync.copy_tree(ROOT / ".opencode/commands", Path("commands"))
+    sync.copy_plugins(ROOT / "plugins", Path("plugins"))
+    sync.copy_plugins(ROOT / ".opencode/plugins", Path("plugins"))
+    skills, plugins = count_skills(), count_plugins()
+    scripts = sync.copy_files(ROOT / ".opencode/scripts", Path("scripts"), "*.py")
+    config = sync.copy_files(ROOT / ".opencode/config", Path("config"), "*.json")
+    # ccgs-bridge resolves <config>/.claude/hooks; without these copies the
+    # validators silently no-op in a global install.
+    hooks = sync.copy_tree(ROOT / ".claude/hooks", Path(".claude/hooks"))
+    helpers = sync.copy_tree(ROOT / ".claude/scripts", Path(".claude/scripts"))
+    instructions = 0
     for source in (
         ROOT / ".opencode/OPENCODE-PORT.md",
         ROOT / "docs/OPENCODE-PORT-REPORT.md",
     ):
         if source.is_file():
-            shutil.copy2(source, instructions / source.name)
-    return agents, skills, commands
+            sync.copy_file(source, Path("instructions") / source.name)
+            instructions += 1
+    removed = sync.finish()
+    return agents, skills, commands, plugins, hooks + helpers + scripts + config + instructions, removed
 
 
 def main() -> None:
-    if not SYSTEM.is_dir():
-        raise SystemExit(f"system directory not found: {SYSTEM}")
-    if not (SYSTEM / "tools/generate-native-layer.py").is_file():
-        raise SystemExit(f"generator not found in {SYSTEM}")
+    system_ran = SYSTEM.is_dir() and has_generator()
+    runtime_ran = RUNTIME.is_dir()
 
-    claude_agents = sync_markdown(ROOT / ".claude/agents", SYSTEM / ".claude/agents")
-    if (ROOT / ".claude/agent-cards").is_dir():
-        dest_cards = SYSTEM / ".claude/agent-cards"
-        if dest_cards.exists():
-            shutil.rmtree(dest_cards)
-        shutil.copytree(ROOT / ".claude/agent-cards", dest_cards)
-        agent_cards = sum(1 for _ in dest_cards.glob("*.md"))
-    else:
-        agent_cards = 0
-    native_agents = sync_markdown(ROOT / ".opencode/agents", SYSTEM / "source/agents")
-    commands = sync_markdown(ROOT / ".opencode/commands", SYSTEM / "source/commands")
-    skills = sync_tree(ROOT / ".claude/skills", SYSTEM / ".claude/skills")
-    plugins = sync_plugins(ROOT / "plugins", SYSTEM / "plugins")
-    scripts = sync_files(ROOT / ".opencode/scripts", SYSTEM / "scripts", "*.py")
-    config = sync_files(ROOT / ".opencode/config", SYSTEM / "config", "*.json")
-
-    subprocess.run([sys.executable, str(SYSTEM / "tools/generate-native-layer.py")], check=True)
-
-    runtime_agents, runtime_skills, runtime_commands = sync_runtime_layer()
-
-    generated = sorted((SYSTEM / "agents").glob("*.md"))
-    missing = [path.name for path in generated if MARKER not in path.read_text(encoding="utf-8")]
-    if missing:
-        raise SystemExit(f"guardrails missing after sync: {missing[:5]}")
-    if len(generated) != claude_agents or len(generated) != native_agents:
+    if not system_ran:
+        if SYSTEM.is_dir():
+            print(f"warning: skipping system layer: generator not found in {SYSTEM}")
+        else:
+            print(f"warning: skipping system layer: {SYSTEM} not found")
+    if not runtime_ran:
+        print(f"warning: skipping runtime layer: {RUNTIME} not found")
+    if not system_ran and not runtime_ran:
         raise SystemExit(
-            f"agent count drift: claude={claude_agents} source={native_agents} generated={len(generated)}"
+            "no OpenCode destination available: set OPENCODE_SYSTEM_DIR or "
+            "OPENCODE_RUNTIME_DIR to an existing directory"
         )
-    if RUNTIME.is_dir():
-        runtime_generated = sorted((RUNTIME / "agents").glob("*.md"))
-        if len(runtime_generated) != claude_agents:
-            raise SystemExit(
-                f"runtime agent drift: claude={claude_agents} runtime={len(runtime_generated)}"
-            )
 
-    print(
-        f"synced {skills} skills, {commands} commands, {plugins} plugins, "
-        f"{scripts} scripts, {config} config files, {agent_cards} agent cards, "
-        f"{claude_agents}/{native_agents}/{len(generated)} agents into {SYSTEM}"
-    )
-    if runtime_agents or runtime_skills or runtime_commands:
+    cards = 0
+    if system_ran:
+        agents, native_agents, commands, skills, plugins, removed, cards = sync_system_layer()
+        print(
+            f"system layer: {skills} skills, {commands} commands, {plugins} plugins, "
+            f"{agents}/{native_agents} agents, {cards} agent cards, {removed} stale files removed "
+            f"into {SYSTEM}"
+        )
+        generated = sorted((SYSTEM / "agents").glob("*.md"))
+        missing = [path.name for path in generated if MARKER not in path.read_text(encoding="utf-8")]
+        if missing:
+            raise SystemExit(f"guardrails missing after sync: {missing[:5]}")
+        if len(generated) != agents or len(generated) != native_agents:
+            raise SystemExit(
+                f"agent count drift: claude={agents} source={native_agents} generated={len(generated)}"
+            )
+    else:
+        agents = len(list((ROOT / ".opencode/agents").glob("*.md")))
+
+    if runtime_ran:
+        source_agents = SYSTEM / "agents" if system_ran else ROOT / ".opencode/agents"
+        runtime_agents, runtime_skills, runtime_commands, runtime_plugins, extras, runtime_removed = (
+            sync_runtime_layer(source_agents)
+        )
         print(
             f"runtime mirror: {runtime_skills} skills, {runtime_commands} commands, "
-            f"{runtime_agents} agents into {RUNTIME}"
+            f"{runtime_plugins} plugins, {runtime_agents} agents, {extras} helper files, "
+            f"{runtime_removed} stale files removed into {RUNTIME}"
         )
+        if runtime_agents != agents:
+            raise SystemExit(
+                f"runtime agent drift: expected={agents} runtime={runtime_agents}"
+            )
     else:
-        print(f"runtime mirror: skipped — {RUNTIME} not present")
+        print(f"runtime mirror: skipped - {RUNTIME} not present")
 
 
 if __name__ == "__main__":

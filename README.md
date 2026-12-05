@@ -20,7 +20,7 @@
 > **Current state — 2026-11-29:** 91 agents (90 specialists + `president`), 83 skills
 > and 83 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **179 Python tests OK (2 skipped)** and `verify-port.py` **10 PASS / 0 FAIL**.
+> **181 Python tests OK** (skips depend on the device) and `verify-port.py` **4 PASS / 0 FAIL** without a server (API checks are `NOT ASSESSED`).
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
 > browser is installed. Current release: **v1.6.0** (2026-11-29).
 
@@ -49,7 +49,7 @@ python3 .opencode/scripts/sync-system-layer.py
 `/etc/opencode` and the app's native config
 (`/root/.oc-opencode2/config/opencode`, configurable with `OPENCODE_RUNTIME_DIR`).
 This prevents a session started from the app from seeing an older copy (for
-example 80 skills/89 agents instead of 81/91). The app's own `opencode.json` —
+example a stale copy with 80 skills/89 agents instead of the current 83/91). The app's own `opencode.json` —
 MCP servers, permissions and providers — is never overwritten.
 
 See `.opencode/OPENCODE-PORT.md` for the tool-name mapping, keyless lanes and
@@ -387,7 +387,7 @@ tests/test_keyless_providers.py     # Provider/plugin credential hygiene
 
 Senhorfeudal Game Studios is a template you are meant to edit. `studio-tests/` is how
 you check that an edited or newly written skill still holds up — a catalog of all
-78 skills and 91 agents, per-category quality rubrics, behavioral specs, and
+83 skills and 91 agents, per-category quality rubrics, behavioral specs, and
 templates for writing specs of your own.
 
 ```

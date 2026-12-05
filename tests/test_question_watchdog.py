@@ -15,6 +15,14 @@ RUNTIME_CONFIG = pathlib.Path(os.environ.get(
 ))
 
 
+def readable(path: pathlib.Path) -> bool:
+    """True when the path is a readable file; False instead of raising on CI."""
+    try:
+        return path.is_file()
+    except OSError:
+        return False
+
+
 class QuestionWatchdogTests(unittest.TestCase):
     def test_plugin_registers_delivery_hooks(self):
         text = PLUGIN.read_text(encoding='utf-8')
@@ -66,7 +74,7 @@ class QuestionWatchdogTests(unittest.TestCase):
         self.assertIn('verification', text.lower())
         self.assertIn('language-matching rule', text)
 
-    @unittest.skipUnless(RUNTIME_CONFIG.is_file(), 'runtime config not present on this machine')
+    @unittest.skipUnless(readable(RUNTIME_CONFIG), 'runtime config not present on this machine')
     def test_runtime_registers_the_plugin(self):
         text = RUNTIME_CONFIG.read_text(encoding='utf-8')
         self.assertIn('plugins/question-watchdog', text)

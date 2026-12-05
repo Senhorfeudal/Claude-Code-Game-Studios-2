@@ -2,7 +2,7 @@
 description: "Player-facing patch notes from git history and changelogs. Translates developer language into player communication."
 ---
 
-Load the `patch-notes` skill with the `skill` tool, read `.claude/skills/patch-notes/SKILL.md` in full, and execute it to completion.
+Load the `patch-notes` skill with the `skill` tool, read `.claude/skills/patch-notes/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/patch-notes/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 

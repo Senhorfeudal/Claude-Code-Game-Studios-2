@@ -2,7 +2,7 @@
 description: "Author the architecture blueprint before code is written. Validates decisions against the pinned engine, flags knowledge gaps."
 ---
 
-Load the `create-architecture` skill with the `skill` tool, read `.claude/skills/create-architecture/SKILL.md` in full, and execute it to completion.
+Load the `create-architecture` skill with the `skill` tool, read `.claude/skills/create-architecture/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/create-architecture/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 

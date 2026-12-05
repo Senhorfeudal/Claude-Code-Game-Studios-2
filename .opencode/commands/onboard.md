@@ -2,7 +2,7 @@
 description: "Onboarding doc for a new contributor or agent — project state, conventions, priorities relevant to the specified role."
 ---
 
-Load the `onboard` skill with the `skill` tool, read `.claude/skills/onboard/SKILL.md` in full, and execute it to completion.
+Load the `onboard` skill with the `skill` tool, read `.claude/skills/onboard/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/onboard/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 

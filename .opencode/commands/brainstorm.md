@@ -2,7 +2,7 @@
 description: "Decides game vs app/tool first, then guides the user to a written concept and the right agents/skills. Use for game ideas, app/tool ideas, new concepts, or exploring other directions."
 ---
 
-Load the `brainstorm` skill with the `skill` tool, read `.claude/skills/brainstorm/SKILL.md` in full, and execute it to completion.
+Load the `brainstorm` skill with the `skill` tool, read `.claude/skills/brainstorm/SKILL.md` in full (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/brainstorm/SKILL.md`), and execute it to completion.
 
 User request / arguments: $ARGUMENTS
 
