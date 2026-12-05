@@ -38,7 +38,7 @@ const LANGUAGE_MARKERS: Record<Lang, string[]> = {
   fr: ['vous', 'question', 'réponse', 'reponse', 'option', 'écrivez', 'ecrivez', 'numéro', 'numero', 'quel', 'quelle', 'voulez', 'peut', 's il vous plaît', 'oui', 'non'],
 }
 
-const detectLanguage = (text: string): Lang => {
+export const detectLanguage = (text: string): Lang => {
   const lower = text.toLowerCase()
   const score: Record<Lang, number> = { pt: 0, en: 0, es: 0, fr: 0 }
   for (const lang of Object.keys(LANGUAGE_MARKERS) as Lang[]) {
@@ -48,6 +48,30 @@ const detectLanguage = (text: string): Lang => {
   }
   const ranked = (Object.entries(score) as [Lang, number][]).sort((a, b) => b[1] - a[1])
   return ranked[0][1] > 0 ? ranked[0][0] : 'pt'
+}
+
+export const formatQuestion = (input: any, prefix: string | null = null): string => {
+  const questions = Array.isArray(input?.questions) ? input.questions : []
+  const sourceText = questions.map((question: any) => {
+    const options = Array.isArray(question.options) ? question.options : []
+    return [question.question, question.header,
+      ...options.flatMap((option: any) => [option.label, option.description])]
+      .filter((part: any) => part != null).join(' ')
+  }).join(' ')
+  const lang = detectLanguage(sourceText)
+  const strings = FALLBACK_TEXT[lang]
+  const blocks = questions.map((question: any, index: number) => {
+    const lines = [`${index + 1}. ${question.question ?? question.header ?? strings.prefix}`]
+    const options = Array.isArray(question.options) ? question.options : []
+    options.forEach((option: any, optionIndex: number) => {
+      const label = String(option.label ?? '').trim()
+      const description = String(option.description ?? '').trim()
+      lines.push(`   ${optionIndex + 1}) ${label}${description ? ` — ${description}` : ''}`)
+    })
+    lines.push(`   ${strings.answer}`)
+    return lines.join('\n')
+  })
+  return [prefix ?? strings.prefix, '', ...blocks].join('\n').trim()
 }
 
 export default {
@@ -90,30 +114,6 @@ export default {
       }
     }
 
-    const format = (input: any): string => {
-      const questions = Array.isArray(input?.questions) ? input.questions : []
-      const sourceText = questions.map((question: any) => {
-        const options = Array.isArray(question.options) ? question.options : []
-        return [question.question, question.header,
-          ...options.flatMap((option: any) => [option.label, option.description])]
-          .filter((part: any) => part != null).join(' ')
-      }).join(' ')
-      const lang = detectLanguage(sourceText)
-      const strings = FALLBACK_TEXT[lang]
-      const blocks = questions.map((question: any, index: number) => {
-        const lines = [`${index + 1}. ${question.question ?? question.header ?? strings.prefix}`]
-        const options = Array.isArray(question.options) ? question.options : []
-        options.forEach((option: any, optionIndex: number) => {
-          const label = String(option.label ?? '').trim()
-          const description = String(option.description ?? '').trim()
-          lines.push(`   ${optionIndex + 1}) ${label}${description ? ` — ${description}` : ''}`)
-        })
-        lines.push(`   ${strings.answer}`)
-        return lines.join('\n')
-      })
-      return [prefixOption ?? strings.prefix, '', ...blocks].join('\n').trim()
-    }
-
     // A `oc-ui_show` call aborted before execution never reaches
     // execute.before/after, so also recover it from the persisted transcript
     // at a step boundary.
@@ -141,7 +141,7 @@ export default {
             }
             pending.set(key, {
               sessionID,
-              text: format(state.input),
+              text: formatQuestion(state.input, prefixOption),
               timer: setTimeout(() => void publish(key), 0),
             })
             void publish(key)
@@ -191,7 +191,7 @@ export default {
       }
       const callID = event.id ?? event.messageID ?? Date.now()
       const key = `${sessionID}:${callID}`
-      const text = format(event.input)
+      const text = formatQuestion(event.input, prefixOption)
       clear(key)
       pending.set(key, {
         sessionID,

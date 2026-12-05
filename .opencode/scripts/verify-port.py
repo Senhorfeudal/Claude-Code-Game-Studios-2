@@ -48,6 +48,29 @@ def frontmatter(path: Path) -> dict[str, str]:
     return data
 
 
+def credentials() -> tuple[str, str]:
+    """Username/password for the local server.
+
+    ``service.json`` in the config dir is authoritative for the local service;
+    the ``OPENCODE_SERVER_*`` environment variables are only a fallback (the app
+    may export a different password than the running server accepts).
+    """
+    user = os.environ.get("OPENCODE_SERVER_USERNAME", "")
+    config_dir = Path(
+        os.environ.get("OPENCODE_CONFIG_DIR")
+        or os.environ.get("OPENCODE_RUNTIME_DIR")
+        or (Path.home() / ".config" / "opencode")
+    )
+    try:
+        data = json.loads((config_dir / "service.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return user, os.environ.get("OPENCODE_SERVER_PASSWORD", "")
+    password = str(data.get("password", ""))
+    if password:
+        return user or "opencode", password
+    return user, os.environ.get("OPENCODE_SERVER_PASSWORD", "")
+
+
 def api(path: str, *, method: str = "GET", body: object | None = None, location: bool = True):
     query = ""
     if location:
@@ -56,8 +79,7 @@ def api(path: str, *, method: str = "GET", body: object | None = None, location:
     data = json.dumps(body).encode() if body is not None else None
     request = urllib.request.Request(url, data=data, method=method)
     request.add_header("Content-Type", "application/json")
-    user = os.environ.get("OPENCODE_SERVER_USERNAME", "")
-    password = os.environ.get("OPENCODE_SERVER_PASSWORD", "")
+    user, password = credentials()
     if user and password:
         token = base64.b64encode(f"{user}:{password}".encode()).decode()
         request.add_header("Authorization", "Basic " + token)
@@ -218,8 +240,8 @@ def check_api() -> None:
         finally:
             try:
                 api(f"/api/session/{session_id}", method="DELETE", location=False)
-            except Exception:
-                pass
+            except Exception as error:  # cleanup must never fail the check
+                print(f"warning: could not delete test session: {error}")
     except (urllib.error.URLError, TimeoutError, OSError) as error:
         record("api: OpenCode service", "NOT ASSESSED", str(error))
 

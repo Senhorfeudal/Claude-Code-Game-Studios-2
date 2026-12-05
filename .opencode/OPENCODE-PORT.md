@@ -1,7 +1,7 @@
 # OpenCode port notes
 
 This repository is the Senhorfeudal Game Studios template (90 specialists — 52 game + 38 software — plus 1 president, and 83 skills)
-with a native OpenCode V2 layer. The upstream Claude Code files are kept intact
+with a native OpenCode V2 layer, tested with OpenCode 2.1.1. The upstream Claude Code files are kept intact
 under `.claude/`; the generated layer lives under `.opencode/` and is produced by
 `.opencode/scripts/generate-opencode-layer.py`.
 

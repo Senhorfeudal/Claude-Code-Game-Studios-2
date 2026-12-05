@@ -115,12 +115,14 @@ def generate_skills() -> list[str]:
             "",
             f"# OpenCode port — `{skill_id}`",
             "",
-            f"Load the complete upstream skill at `.claude/skills/{skill_id}/SKILL.md` "
-            "with the `read` tool and follow it in full. If this workspace has no "
-            f"`.claude/skills` directory (global install), read "
-            f"`${{OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}}/skills/{skill_id}/SKILL.md` "
-            "instead. Read any `references/` or scripts it names from that same "
-            "directory, not from this wrapper.",
+            (
+                f"Load the complete upstream skill at `.claude/skills/{skill_id}/SKILL.md` "
+                "with the `read` tool and follow it in full. If this workspace has no "
+                f"`.claude/skills` directory (global install), read "
+                f"`${{OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}}/skills/{skill_id}/SKILL.md` "
+                "instead. Read any `references/` or scripts it names from that same "
+                "directory, not from this wrapper."
+            ),
             "",
         ]
         if hint:
@@ -129,25 +131,31 @@ def generate_skills() -> list[str]:
         lines += [
             "## Rules that stay in force",
             "",
-            "- Keep the ask-first protocol: show options, get a decision, draft, then ask "
-            '“May I write this to [path]?” before writing.',
-            "- The framework never runs a skill for you: after loading it, carry out its "
-            "phases in this session and report the verdicts it specifies.",
+            (
+                "- Keep the ask-first protocol: show options, get a decision, draft, then ask "
+                '“May I write this to [path]?” before writing.'
+            ),
+            (
+                "- The framework never runs a skill for you: after loading it, carry out its "
+                "phases in this session and report the verdicts it specifies."
+            ),
             "",
         ]
         if skill_id.startswith("team-"):
             lines += [
                 "## In-chat orchestration (mandatory for teams)",
                 "",
-                f"This is an in-chat orchestrator: perform every phase inline in the "
-                "conversation the user opened and never use the `subagent` tool for the "
-                "team or for any specialist role. Read the role's rules from "
-                "`.claude/agents/<id>.md` instead (global install: "
-                "`${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/agents/<id>.md`). "
-                "Ask every decision and write approval "
-                "with `oc-ui_show` in this chat; if the card is invisible, "
-                "immediately use numbered text and wait. See "
-                "`.claude/docs/in-chat-teams.md`.",
+                (
+                    "This is an in-chat orchestrator: perform every phase inline in the "
+                    "conversation the user opened and never use the `subagent` tool for the "
+                    "team or for any specialist role. Read the role's rules from "
+                    "`.claude/agents/<id>.md` instead (global install: "
+                    "`${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/agents/<id>.md`). "
+                    "Ask every decision and write approval "
+                    "with `oc-ui_show` in this chat; if the card is invisible, "
+                    "immediately use numbered text and wait. See "
+                    "`.claude/docs/in-chat-teams.md`."
+                ),
                 "",
             ]
         target = OUT_SKILLS / skill_id / "SKILL.md"
@@ -159,10 +167,12 @@ def generate_skills() -> list[str]:
             f"description: {scalar(description)}",
             "---",
             "",
-            f"Load the `{skill_id}` skill with the `skill` tool, read "
-            f"`.claude/skills/{skill_id}/SKILL.md` in full (global install: "
-            f"`${{OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}}/skills/{skill_id}/SKILL.md`), "
-            "and execute it to completion.",
+            (
+                f"Load the `{skill_id}` skill with the `skill` tool, read "
+                f"`.claude/skills/{skill_id}/SKILL.md` in full (global install: "
+                f"`${{OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}}/skills/{skill_id}/SKILL.md`), "
+                "and execute it to completion."
+            ),
             "",
             "User request / arguments: $ARGUMENTS",
             "",

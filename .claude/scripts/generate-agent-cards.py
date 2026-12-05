@@ -81,7 +81,7 @@ def first_domain_section(sections: list[tuple[str | None, list[str]]]) -> str:
     """Return content of the first section whose heading matches a domain keyword."""
     for heading, lines in sections:
         if heading and any(kw in heading.lower() for kw in DOMAIN_KEYWORDS):
-            text = " ".join(l.strip() for l in lines if l.strip())
+            text = " ".join(line.strip() for line in lines if line.strip())
             return text[:160]
     return ""
 
@@ -90,7 +90,7 @@ def first_delegate_section(sections: list[tuple[str | None, list[str]]]) -> str:
     """Return content of the first section whose heading matches a delegate keyword."""
     for heading, lines in sections:
         if heading and any(kw in heading.lower() for kw in DELEGATE_KEYWORDS):
-            text = " ".join(l.strip() for l in lines if l.strip())
+            text = " ".join(line.strip() for line in lines if line.strip())
             return text[:160]
     return ""
 
@@ -104,8 +104,8 @@ def fallback_domain(sections: list[tuple[str | None, list[str]]], body: str) -> 
             # Text before the first heading — skip canonical clauses.
             text_lines = []
             skip = False
-            for l in lines:
-                ls = l.strip()
+            for line in lines:
+                ls = line.strip()
                 if not ls:
                     continue
                 if any(ls.lower().startswith(c) for c in CANONICAL_HEADINGS):
