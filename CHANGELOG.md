@@ -10,6 +10,11 @@ existing project on the older config files.
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-05
+
+A safer global install, a green CI and a shorter README. Backward compatible:
+no configuration change is required to upgrade.
+
 **Added**
 
 - **Agent cards.** One-page summary card for every one of the 91 studio agents,
@@ -29,6 +34,20 @@ existing project on the older config files.
   `COMPLETE`, `REFUSED`, `NOT ASSESSED`. Registered in the skill catalog with a
   spec and behavioral tests.
 
+- **Install tooling for the OpenCode layer.** `sync-system-layer.py` gained
+  `--dry-run` (preview without writing) and `--uninstall` (remove exactly what a
+  previous install recorded). Installation is merge-based: a manifest records
+  the files the repository owns, so a user's own agents, skills or plugins are
+  never deleted and an interrupted sync cannot leave a half-deleted layer.
+
+- **Behavioral tests for the OpenCode plugins.** `detectLanguage`,
+  `formatQuestion` and `sanitizeSchemas` are exported and covered with
+  `node:test`, run by `npm test` in CI.
+
+- **CI gates for the port.** Python lint (`ruff`), shell errors (`shellcheck`),
+  generated-layer drift, structural `verify-port.py` checks and the plugin
+  typecheck/tests run on every push and pull request.
+
 **Changed**
 
 - **`oc-ui_show` is the default question channel.** Every one of the 91 agents,
@@ -46,6 +65,40 @@ existing project on the older config files.
   inference, corroborates claims that drive suggestions, reports conflicts with
   both URLs, and prefers `NOT ASSESSED` over a confident guess. The shared
   external-scan protocol, the spec and the tests carry the same discipline.
+
+- **The runtime mirror installs the hooks it needs.** `.claude/hooks`, the helper
+  scripts and the `ccgs-bridge` plugin are copied into the app config directory;
+  without them the bridge silently skipped every validator.
+
+- **`verify-port.py` finds the local credentials itself.** It reads the server
+  password from `service.json` (environment variables are only a fallback) and
+  skips API checks when no base URL is set. Against a running server it reports
+  10 PASS / 0 FAIL.
+
+- **The `ccgs-bridge` validators run in parallel** and only the ones relevant to
+  the command, instead of up to four sequential 1.5 s scripts per edit.
+
+- **Plugin caches are bounded.** `question-watchdog` no longer grows its
+  seen-error and last-published maps forever.
+
+- **Global paths are documented in the generated wrappers** for skills, hooks,
+  agents and `CLAUDE_SKILL_DIR`, so the layer also works outside this repository.
+
+- **The README shrank from ~50 KB to ~30 KB** by moving Studio Mode and the AI
+  TEAM manual to `docs/studio-mode.md` and `docs/ai-team-manual.md`.
+
+**Fixed**
+
+- **Stale counts in the docs.** Old numbers (80/78 skills, 179 tests) were
+  replaced with the real ones (83 skills, 91 agents, 181 tests) and a test now
+  keeps them honest.
+
+- **Two shell bugs found by shellcheck.** `$_r[...]` was parsed as an array
+  subscript, and a `case` pattern was unreachable because an identical one came
+  first.
+
+- **CI was red on main.** Tests touched `/root/...` at import time and raised
+  `PermissionError` on GitHub runners; an unreadable path now counts as absent.
 
 ## [1.6.0] — 2026-11-29
 

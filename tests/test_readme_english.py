@@ -11,6 +11,8 @@ import pathlib
 import re
 import unittest
 
+import yaml
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
 
@@ -67,7 +69,13 @@ class ReadmeLanguageTests(unittest.TestCase):
 
     def test_release_state_is_current(self):
         text = README.read_text(encoding="utf-8")
-        self.assertIn("Current release: **v1.6.0** (2026-11-29)", text)
+        config = yaml.safe_load((ROOT / "project.yaml").read_text(encoding="utf-8"))
+        version = str(config["framework"]["version"])
+        self.assertRegex(
+            text,
+            rf"Current release: \*\*v{re.escape(version)}\*\* \(\d{{4}}-\d{{2}}-\d{{2}}\)",
+            "the README release line does not match project.yaml",
+        )
 
 
 if __name__ == "__main__":
