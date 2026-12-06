@@ -55,6 +55,11 @@ card question.
    - `body`: one or more text elements containing the question and any needed
      context
    - `ask`: the choice or form
+   
+   Always repeat the question and the numbered options inside `body` as text,
+   even when `ask` is present: a renderer may show the card without its `ask`,
+   or show the options but not accept a tap. The body copy keeps the question
+   answerable by number or free text.
 4. End your turn immediately after the call. The user's answer arrives as a
    later message tagged `[oc-ui answer <id>]`.
 5. Parse that answer and continue. If the answer is missing or ambiguous, ask
@@ -68,6 +73,22 @@ If `oc-ui_show` errors, is unavailable, or the user cannot answer the card:
 2. Include a free-text answer option.
 3. Wait for the answer before writing or committing anything.
 
+Never paste the tool call, its JSON payload or a shell-style command as the
+question. If the card cannot be shown, the numbered prose *is* the question.
+
+## Limits
+
+`oc-ui_show` rejects a card that breaks these limits, so stay within them:
+
+- `id`: lowercase letters, digits and `-`, at most 48 characters, unique per question.
+- `title`: 1-120 characters.
+- `body`: at most 40 elements; the whole card stays under 32 KB of JSON.
+- `ask.choice`: 2-8 options; `ask.form`: at most 12 fields.
+- One question per card; split unrelated decisions into separate cards.
+
+If a card is rejected, do not retry the same payload: fix the limit, or use the
+numbered-text fallback.
+
 ## Rules
 
 - One question per card. Do not batch unrelated decisions.
@@ -75,7 +96,8 @@ If `oc-ui_show` errors, is unavailable, or the user cannot answer the card:
 - Put context in option descriptions, not in a long preamble.
 - Do not use the native `question` tool while this card question is pending.
 - If the user answers in free text, interpret it against the offered options and
-  confirm when needed.
+  confirm when needed. A numbered or free-text reply is as valid as a widget
+  selection.
 - Never treat a skipped or dismissed answer as an answer: re-ask or fall back to
   numbered text.
 

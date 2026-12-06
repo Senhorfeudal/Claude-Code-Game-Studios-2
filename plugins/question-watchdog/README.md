@@ -21,7 +21,9 @@ nobody can answer it — which blocks any later question.
 2. Arms a watchdog on every `oc-ui_show` tool call. If no delivery is confirmed
    within four seconds (default), it publishes the same question as a visible
    synthetic message in the session, with numbered options and a free-text
-   answer line.
+   answer line. It renders both payload shapes: the native `question` body
+   (`questions`) and the `oc-ui_show` card (`title`, `body`, `ask`), so a failed
+   card still shows its actual question instead of just a prefix.
 3. Clears the watchdog when the tool completes, and publishes it immediately on
    a tool error. A call aborted before execution never reaches the tool hooks,
    so `session.idle` also scans the transcript for a failed `oc-ui_show` part

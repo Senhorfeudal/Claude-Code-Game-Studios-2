@@ -12,22 +12,28 @@ type Pending = {
 
 type Lang = 'pt' | 'en' | 'es' | 'fr'
 
-const FALLBACK_TEXT: Record<Lang, { prefix: string; answer: string }> = {
+type FallbackStrings = { prefix: string; answer: string; form: string }
+
+const FALLBACK_TEXT: Record<Lang, FallbackStrings> = {
   pt: {
     prefix: 'Pergunta (card não exibido)',
     answer: 'Responda com o número da opção ou escreva sua resposta.',
+    form: 'Responda no formato: campo: valor.',
   },
   en: {
     prefix: 'Question (card not shown)',
     answer: 'Reply with the option number or type your answer.',
+    form: 'Reply with: field: value.',
   },
   es: {
     prefix: 'Pregunta (tarjeta no visible)',
     answer: 'Responde con el número de la opción o escribe tu respuesta.',
+    form: 'Responde con: campo: valor.',
   },
   fr: {
     prefix: 'Question (carte non affichée)',
     answer: 'Répondez avec le numéro de l’option ou écrivez votre réponse.',
+    form: 'Répondez avec : champ : valeur.',
   },
 }
 
@@ -50,27 +56,91 @@ export const detectLanguage = (text: string): Lang => {
   return ranked[0][1] > 0 ? ranked[0][0] : 'pt'
 }
 
+// Render one body element of an `oc-ui_show` card as plain text lines.
+const bodyLines = (element: any): string[] => {
+  if (!element || typeof element !== 'object') return []
+  const text = String(element.text ?? '').trim()
+  switch (element.type) {
+    case 'text':
+    case 'callout':
+    case 'code':
+      return text ? [text] : []
+    case 'list':
+      return (Array.isArray(element.items) ? element.items : [])
+        .map((item: any) => `- ${String(item?.text ?? item).trim()}`)
+    case 'keyValue':
+      return (Array.isArray(element.rows) ? element.rows : [])
+        .map((row: any) => `${row?.key}: ${row?.value}`)
+    case 'link':
+      return element.url ? [`${element.label ?? element.url}: ${element.url}`] : []
+    case 'table': {
+      const rows = Array.isArray(element.rows) ? element.rows : []
+      return rows.map((row: any) => (Array.isArray(row) ? row.join(' | ') : String(row)))
+    }
+    default:
+      return text ? [text] : []
+  }
+}
+
+// Render an `oc-ui_show` card payload (title, body, ask) as answerable text.
+const cardLines = (input: any, strings: FallbackStrings): string[] => {
+  const lines: string[] = []
+  const title = String(input?.title ?? '').trim()
+  if (title) lines.push(title)
+  const body = Array.isArray(input?.body) ? input.body : []
+  for (const element of body) lines.push(...bodyLines(element))
+
+  const ask = input?.ask
+  if (ask?.kind === 'choice') {
+    const options = Array.isArray(ask.options) ? ask.options : []
+    lines.push('')
+    options.forEach((option: any, index: number) => {
+      const label = String(option?.label ?? '').trim()
+      const detail = String(option?.detail ?? option?.description ?? '').trim()
+      lines.push(`${index + 1}) ${label}${detail ? ` — ${detail}` : ''}`)
+    })
+    lines.push(strings.answer)
+  } else if (ask?.kind === 'form') {
+    const fields = Array.isArray(ask.fields) ? ask.fields : []
+    lines.push('')
+    for (const field of fields) {
+      const label = String(field?.label ?? field?.id ?? '').trim()
+      const choices = Array.isArray(field?.options)
+        ? ' (' + field.options.map((option: any) => option?.label ?? option?.id).join(' / ') + ')'
+        : ''
+      lines.push(`- ${label}${choices}`)
+    }
+    lines.push(strings.form)
+  }
+  return lines
+}
+
 export const formatQuestion = (input: any, prefix: string | null = null): string => {
   const questions = Array.isArray(input?.questions) ? input.questions : []
-  const sourceText = questions.map((question: any) => {
-    const options = Array.isArray(question.options) ? question.options : []
-    return [question.question, question.header,
-      ...options.flatMap((option: any) => [option.label, option.description])]
-      .filter((part: any) => part != null).join(' ')
-  }).join(' ')
+  const sourceText = questions.length
+    ? questions.map((question: any) => {
+        const options = Array.isArray(question.options) ? question.options : []
+        return [question.question, question.header,
+          ...options.flatMap((option: any) => [option.label, option.description])]
+          .filter((part: any) => part != null).join(' ')
+      }).join(' ')
+    // Draft the card with neutral strings just to feed language detection.
+    : cardLines(input, { prefix: '', answer: '', form: '' }).join(' ')
   const lang = detectLanguage(sourceText)
   const strings = FALLBACK_TEXT[lang]
-  const blocks = questions.map((question: any, index: number) => {
-    const lines = [`${index + 1}. ${question.question ?? question.header ?? strings.prefix}`]
-    const options = Array.isArray(question.options) ? question.options : []
-    options.forEach((option: any, optionIndex: number) => {
-      const label = String(option.label ?? '').trim()
-      const description = String(option.description ?? '').trim()
-      lines.push(`   ${optionIndex + 1}) ${label}${description ? ` — ${description}` : ''}`)
-    })
-    lines.push(`   ${strings.answer}`)
-    return lines.join('\n')
-  })
+  const blocks = questions.length
+    ? questions.map((question: any, index: number) => {
+        const lines = [`${index + 1}. ${question.question ?? question.header ?? strings.prefix}`]
+        const options = Array.isArray(question.options) ? question.options : []
+        options.forEach((option: any, optionIndex: number) => {
+          const label = String(option.label ?? '').trim()
+          const description = String(option.description ?? '').trim()
+          lines.push(`   ${optionIndex + 1}) ${label}${description ? ` — ${description}` : ''}`)
+        })
+        lines.push(`   ${strings.answer}`)
+        return lines.join('\n')
+      })
+    : [cardLines(input, strings).join('\n')]
   return [prefix ?? strings.prefix, '', ...blocks].join('\n').trim()
 }
 
@@ -178,7 +248,7 @@ export default {
     await ctx.session.hook('context', (event: any) => {
       event.system.push({
         type: 'text',
-        text: 'Question delivery: call `oc-ui_show` directly (via the `question-card` skill), with no reasoning before the call. The native `question`/`AskUserQuestion` widget is not used; it may freeze, interrupt, or fail to render. If `oc-ui_show` errors, is interrupted, or no card is visible to the user, immediately restate the same question as short numbered text in your visible reply, keep a free-text answer option, and wait for the answer before writing or committing anything. Never leave the question only in reasoning. Language matching: detect the user\'s language from their message and use it for all prose, questions, option labels and descriptions, reports and approval asks; keep code, commands, paths, ids and verdict keywords unchanged, default to Portuguese when there is no signal, and switch when the user switches.',
+        text: 'Question delivery: call `oc-ui_show` directly (via the `question-card` skill), with no reasoning before the call. The native `question`/`AskUserQuestion` widget is not used; it may freeze, interrupt, or fail to render. Repeat the question and its numbered options in the card body as text too: the card may render without them or refuse a tap, and a numbered or free-text reply is a valid answer. If `oc-ui_show` errors, is interrupted, or no card is visible to the user, immediately restate the same question as short numbered text in your visible reply, keep a free-text answer option, and wait for the answer before writing or committing anything. Never write the tool call, its JSON or a shell-style command as the question: if the card cannot be shown, the numbered prose is the question. Never leave the question only in reasoning. Language matching: detect the user\'s language from their message and use it for all prose, questions, option labels and descriptions, reports and approval asks; keep code, commands, paths, ids and verdict keywords unchanged, default to Portuguese when there is no signal, and switch when the user switches.',
       })
     })
 

@@ -10,6 +10,16 @@ existing project on the older config files.
 
 ## [Unreleased]
 
+**Fixed**
+
+- **The question fallback shows the actual question.** When an `oc-ui_show`
+  card fails, the `question-watchdog` fallback now renders the card payload
+  (`title`, `body`, choice options or form fields) instead of only the
+  "card not shown" prefix. The delivery rule and the `question-card` skill also
+  forbid leaving the raw tool call, its JSON or a shell-style command as the
+  question text, and the skill documents the card limits that get a payload
+  rejected.
+
 ## [1.7.0] — 2026-12-05
 
 A safer global install, a green CI and a shorter README. Backward compatible:
