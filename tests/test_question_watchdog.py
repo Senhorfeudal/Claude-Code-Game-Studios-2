@@ -42,6 +42,12 @@ class QuestionWatchdogTests(unittest.TestCase):
         self.assertIn('waitMs', text)
         self.assertIn('ctx.options?.waitMs ?? 10_000', text)
 
+    def test_fallback_only_follows_a_recorded_failure(self):
+        text = PLUGIN.read_text(encoding='utf-8')
+        # The grace timer verifies the transcript; it never publishes blindly.
+        self.assertIn('setTimeout(() => void scanSession(sessionID), waitMs)', text)
+        self.assertNotIn('setTimeout(() => void publish(key), waitMs)', text)
+
     def test_aborted_call_is_recovered_from_the_transcript(self):
         text = PLUGIN.read_text(encoding='utf-8')
         self.assertIn('const scanSession', text)

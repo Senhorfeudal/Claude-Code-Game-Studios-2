@@ -1,8 +1,8 @@
 // question-watchdog — OpenCode server plugin.
-// Keeps a runtime question deliverable when the native `question` widget fails
-// to render. The question itself is asked through the `question-card` skill;
-// this plugin guarantees that an invisible or failed widget becomes formatted
-// numbered text instead of raw tool JSON, after a configurable wait.
+// Keeps a runtime question deliverable when the native `question` widget fails.
+// The question itself is asked through the `question-card` skill; this plugin
+// republishes a question as formatted numbered text only after the call is
+// recorded as failed or aborted, never merely because it is slow.
 
 type Pending = {
   sessionID: string
@@ -195,7 +195,9 @@ export default {
       pending.set(key, {
         sessionID,
         text,
-        timer: setTimeout(() => void publish(key), waitMs),
+        // Verify after the grace period instead of assuming failure: the
+        // transcript scan publishes only a question part recorded as errored.
+        timer: setTimeout(() => void scanSession(sessionID), waitMs),
       })
     })
 

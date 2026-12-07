@@ -16,10 +16,11 @@ answer it, which blocks any later question.
    (via the `question-card` skill) with no reasoning before it; on an error,
    interruption or invisible widget, immediately restate the question as
    numbered text and wait for the answer, and never print tool-call JSON.
-2. Arms a watchdog on every `question` tool call. If no delivery is confirmed
-   within ten seconds (default, `waitMs`), it publishes the same question as a
-   visible synthetic message in the session, with numbered options and a
-   free-text answer line.
+2. Arms a watchdog on every `question` tool call. After ten seconds (default,
+   `waitMs`) it re-reads the transcript and publishes the same question as a
+   visible synthetic message with numbered options and a free-text answer line
+   **only if the call is recorded as failed**. A slow widget or a user still
+   thinking is never duplicated.
 3. Clears the watchdog when the tool completes, and publishes it immediately on
    a tool error. A call aborted before execution never reaches the tool hooks,
    so `session.idle` also scans the transcript for a failed `question` part and
@@ -62,9 +63,10 @@ Restart the OpenCode service after changing the plugin list.
 ## Verification
 
 - `python3 -m unittest discover -s tests -p test_question_watchdog.py -v`
-- Trigger a `question` call: the widget should appear. To exercise the
-  fallback, block the widget delivery and confirm a numbered-text message
-  reaches the session within `waitMs`.
+- Trigger a `question` call: the widget should appear and no fallback text
+  should follow, even if the answer takes longer than `waitMs`.
+- To exercise the fallback, force the call to fail and confirm a numbered-text
+  message reaches the session.
 - Interrupt the call before execution (`Tool execution interrupted`) and
   confirm the numbered text still appears at the next `session.idle`.
 - Check the server log for `[question-watchdog]` warnings; a warning means a
