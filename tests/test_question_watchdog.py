@@ -74,6 +74,9 @@ class QuestionWatchdogTests(unittest.TestCase):
         self.assertIn('Never print tool-call JSON', text)
         self.assertIn('lastPublished', text, 'duplicate fallbacks must be suppressed')
         self.assertIn('clearSession(sessionID)', text)
+        # Cross-instance dedupe: check the shared transcript before publishing.
+        self.assertIn("message?.type === 'synthetic'", text)
+        self.assertIn('Math.random()', text)
 
     def test_fallback_follows_the_question_language(self):
         text = PLUGIN.read_text(encoding='utf-8')

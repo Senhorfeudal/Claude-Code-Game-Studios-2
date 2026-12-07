@@ -158,13 +158,30 @@ export default {
       }
     }
 
+    // Several watchdog instances can run at once (global + project + reloads),
+    // each with its own memory. Before publishing, wait a little and check the
+    // shared transcript so one question produces exactly one fallback.
     const publishText = async (sessionID: string, text: string) => {
+      const normalized = text.replace(/\s+/g, ' ').trim().toLowerCase()
       const previous = lastPublished.get(sessionID)
-      if (previous && previous.text === text && Date.now() - previous.at < 60_000) return
-      lastPublished.set(sessionID, { text, at: Date.now() })
+      if (previous && previous.text === normalized && Date.now() - previous.at < 10 * 60_000) return
+      lastPublished.set(sessionID, { text: normalized, at: Date.now() })
       if (lastPublished.size > 100) {
         const oldest = lastPublished.keys().next().value
         if (oldest !== undefined) lastPublished.delete(oldest)
+      }
+      await new Promise((resolve) => setTimeout(resolve, 150 + Math.random() * 250))
+      try {
+        const messages = await ctx.session.context({ sessionID })
+        const list = Array.isArray(messages) ? messages : []
+        const exists = list.slice(-8).some(
+          (message: any) =>
+            message?.type === 'synthetic' &&
+            String(message.text ?? '').replace(/\s+/g, ' ').trim().toLowerCase() === normalized,
+        )
+        if (exists) return
+      } catch {
+        // fall through: publishing is better than losing the fallback
       }
       try {
         await ctx.session.synthetic({ sessionID, text })
