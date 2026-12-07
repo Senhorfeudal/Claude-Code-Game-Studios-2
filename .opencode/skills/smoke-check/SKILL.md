@@ -15,7 +15,9 @@ Expected arguments: [sprint | quick | --platform pc|console|mobile|all]
 
 - `AskUserQuestion` → OpenCode native `question` widget (via the
   `question-card` skill). Call it **before** explaining or drafting; a failed or
-  invisible widget must immediately become numbered text.
+  invisible widget must immediately become numbered text. Keep the payload
+  widget-safe: one question per call, 2-4 options, no `multiple: true`, plain
+  text, header up to 30 characters.
 - `Agent` / `Task` → OpenCode `subagent` tool. Agent IDs are the file names in
   `.opencode/agents/` (same names as the original studio agents). Team skills
   are the exception: they stay in this chat and never use it.

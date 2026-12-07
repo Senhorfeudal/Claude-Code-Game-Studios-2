@@ -37,7 +37,7 @@ optional multiple-choice flag.
 ## How to ask
 
 1. Decide the answer shape:
-   - **Choice:** 2 to 6 short options with a one-sentence description each.
+   - **Choice:** 2 to 4 short options with a one-sentence description each.
    - **Free text:** the native tool always offers a free-text answer; put the
      requested format in the question text.
    - **Confirmation:** two options, usually "Sim" and "Não".
@@ -55,6 +55,21 @@ If `question` errors, is interrupted, or renders no visible widget:
 1. Restate the question as short numbered text in your visible reply.
 2. Include a free-text answer option.
 3. Wait for the answer before writing or committing anything.
+
+## Widget-safe payload
+
+The app widget is happiest with one small, plain question. Keep every call
+inside these limits:
+
+- **One question per call.** Ask the next question only after the answer.
+- **2 to 4 options**, never more. If a decision needs more, split it.
+- **No `multiple: true`.** Ask the choices one by one instead.
+- **Plain text only**: no markdown tables, code blocks or JSON inside the
+  question text, header or option labels.
+- Header up to 30 characters, question up to two short sentences, labels 1-5
+  words and one-sentence descriptions.
+
+Long context belongs in your message before the question, not in the widget.
 
 ## Rules
 

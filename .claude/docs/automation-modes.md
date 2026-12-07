@@ -133,6 +133,9 @@ tool (see the `question-card` skill). Every user question goes through it.
 - Put the context the user needs in the question text and in each option's
   description. Keep option labels short; the widget always accepts a free-text
   answer for open questions.
+- Widget-safe payload: one question per call, 2-4 options, no `multiple: true`,
+  plain text only (no markdown tables, code blocks or JSON in the question),
+  header up to 30 characters. Ask the next question after the answer.
 - Plain text is a **fallback only**: use it when `question` is unavailable,
   errors, or renders no visible widget. In that case say so in one short line,
   then ask in plain text.

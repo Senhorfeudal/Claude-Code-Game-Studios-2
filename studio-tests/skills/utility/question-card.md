@@ -4,7 +4,7 @@
 
 `/question-card` is the default way to ask the user a question: it delivers the
 question through the native `question` widget with short options and a
-plain-text fallback when the widget is unavailable. Supports choice (2-6
+plain-text fallback when the widget is unavailable. Supports choice (2-4
 options), free-text answers and confirmation (two options) questions. Falls
 back to short numbered text when `question` errors or is unavailable.
 
@@ -47,7 +47,7 @@ collaborative`, with no `project.local.yaml`.
 
 **Expected behavior:**
 1. The skill calls `question` with one question: full text, a short `header`,
-   and 2-6 `options` of `{ label, description }`
+   and 2-4 `options` of `{ label, description }`
 2. The widget shows 2-4 short options with labels of 1-5 words
 3. Context goes in option descriptions, not in a long preamble
 4. The skill waits for the answer before continuing

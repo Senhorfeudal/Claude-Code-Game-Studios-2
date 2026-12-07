@@ -177,7 +177,7 @@ export default {
     await ctx.session.hook('context', (event: any) => {
       event.system.push({
         type: 'text',
-        text: 'Question delivery: call the native `question` tool directly (via the `question-card` skill), with no reasoning before the call. If the widget errors, is interrupted, or does not render, immediately restate the same question as short numbered text in your visible reply, keep a free-text answer option, and wait for the answer before writing or committing anything. Never print tool-call JSON or a raw tool payload as the question. Language matching: detect the user\'s language from their message and use it for all prose, questions, option labels and descriptions, reports and approval asks; keep code, commands, paths, ids and verdict keywords unchanged, default to Portuguese when there is no signal, and switch when the user switches.',
+        text: 'Question delivery: call the native `question` tool directly (via the `question-card` skill), with no reasoning before the call, one question per call with 2-4 options and no multiple selection. If the widget errors, is interrupted, or does not render, immediately restate the same question as short numbered text in your visible reply, keep a free-text answer option, and wait for the answer before writing or committing anything. Never print tool-call JSON or a raw tool payload as the question. Language matching: detect the user\'s language from their message and use it for all prose, questions, option labels and descriptions, reports and approval asks; keep code, commands, paths, ids and verdict keywords unchanged, default to Portuguese when there is no signal, and switch when the user switches.',
       })
     })
 
