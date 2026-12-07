@@ -26,7 +26,11 @@ answer it, which blocks any later question.
    so `session.idle` also scans the transcript for a failed `question` part and
    publishes the same fallback. Duplicate fallbacks for the same question are
    suppressed for 60 seconds.
-4. Injects the language-matching rule into every model request and localizes the
+4. Reformats a leaked tool call: when the model writes its native tool-call
+   markup as plain text instead of calling the tool, the question payload is
+   extracted from the text and republished as formatted numbered text instead of
+   raw JSON.
+5. Injects the language-matching rule into every model request and localizes the
    fallback prefix and answer line (Portuguese, English, Spanish or French)
    from the question text, so a failed widget stays in the user's language.
 

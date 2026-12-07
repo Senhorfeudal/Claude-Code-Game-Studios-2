@@ -50,6 +50,43 @@ export const detectLanguage = (text: string): Lang => {
   return ranked[0][1] > 0 ? ranked[0][0] : 'pt'
 }
 
+// The model sometimes emits its native tool-call markup as plain text, e.g.
+// parameter name="questions">[{...}]. The runtime does not understand that
+// syntax, so the payload reaches the user as raw JSON. Extract the JSON array
+// (balanced brackets, string-aware) so it can be reformatted.
+export const extractQuestionsJson = (text: string): any[] | null => {
+  const marker = text.search(/parameter\s+name=["']questions["']\s*>/i)
+  if (marker < 0) return null
+  const start = text.indexOf('[', marker)
+  if (start < 0) return null
+  let depth = 0
+  let inString = false
+  let escaped = false
+  for (let index = start; index < text.length; index += 1) {
+    const char = text[index]
+    if (inString) {
+      if (escaped) escaped = false
+      else if (char === '\\') escaped = true
+      else if (char === '"') inString = false
+      continue
+    }
+    if (char === '"') inString = true
+    else if (char === '[') depth += 1
+    else if (char === ']') {
+      depth -= 1
+      if (depth === 0) {
+        try {
+          const parsed = JSON.parse(text.slice(start, index + 1))
+          return Array.isArray(parsed) && parsed.length ? parsed : null
+        } catch {
+          return null
+        }
+      }
+    }
+  }
+  return null
+}
+
 export const formatQuestion = (input: any, prefix: string | null = null): string => {
   const questions = Array.isArray(input?.questions) ? input.questions : []
   const sourceText = questions.map((question: any) => {
@@ -97,22 +134,26 @@ export default {
       }
     }
 
-    const publish = async (key: string) => {
-      const entry = pending.get(key)
-      if (!entry) return
-      clear(key)
-      const previous = lastPublished.get(entry.sessionID)
-      if (previous && previous.text === entry.text && Date.now() - previous.at < 60_000) return
-      lastPublished.set(entry.sessionID, { text: entry.text, at: Date.now() })
+    const publishText = async (sessionID: string, text: string) => {
+      const previous = lastPublished.get(sessionID)
+      if (previous && previous.text === text && Date.now() - previous.at < 60_000) return
+      lastPublished.set(sessionID, { text, at: Date.now() })
       if (lastPublished.size > 100) {
         const oldest = lastPublished.keys().next().value
         if (oldest !== undefined) lastPublished.delete(oldest)
       }
       try {
-        await ctx.session.synthetic({ sessionID: entry.sessionID, text: entry.text })
+        await ctx.session.synthetic({ sessionID, text })
       } catch (error) {
         console.warn('[question-watchdog] could not publish fallback', error)
       }
+    }
+
+    const publish = async (key: string) => {
+      const entry = pending.get(key)
+      if (!entry) return
+      clear(key)
+      await publishText(entry.sessionID, entry.text)
     }
 
     // A `question` call aborted before execution never reaches
@@ -125,6 +166,18 @@ export default {
         for (const message of list.slice(-3)) {
           const parts = (message as any)?.content ?? (message as any)?.parts ?? []
           for (const part of parts) {
+            if (part?.type === 'text') {
+              const raw = String(part.text ?? '')
+              const leaked = extractQuestionsJson(raw)
+              if (leaked) {
+                const key = `${sessionID}:sqml:${raw.length}:${raw.slice(-40)}`
+                if (!seenErrors.has(key)) {
+                  seenErrors.add(key)
+                  void publishText(sessionID, formatQuestion({ questions: leaked }, prefixOption))
+                }
+              }
+              continue
+            }
             if (part?.type !== 'tool' || part?.name !== 'question') continue
             const state = part.state ?? {}
             if (state.status !== 'error') continue
@@ -177,7 +230,7 @@ export default {
     await ctx.session.hook('context', (event: any) => {
       event.system.push({
         type: 'text',
-        text: 'Question delivery: call the native `question` tool directly (via the `question-card` skill), with no reasoning before the call, one question per call with 2-4 options and no multiple selection. If the widget errors, is interrupted, or does not render, immediately restate the same question as short numbered text in your visible reply, keep a free-text answer option, and wait for the answer before writing or committing anything. Never print tool-call JSON or a raw tool payload as the question. Language matching: detect the user\'s language from their message and use it for all prose, questions, option labels and descriptions, reports and approval asks; keep code, commands, paths, ids and verdict keywords unchanged, default to Portuguese when there is no signal, and switch when the user switches.',
+        text: 'Question delivery: call the native `question` tool directly (via the `question-card` skill), with no reasoning before the call, one question per call with 2-4 options and no multiple selection. If the widget errors, is interrupted, or does not render, immediately restate the same question as short numbered text in your visible reply, keep a free-text answer option, and wait for the answer before writing or committing anything. Never print tool-call JSON or a raw tool payload as the question, and never write tool-call markup (SQML, XML or JSON) as text instead of calling the tool. Language matching: detect the user\'s language from their message and use it for all prose, questions, option labels and descriptions, reports and approval asks; keep code, commands, paths, ids and verdict keywords unchanged, default to Portuguese when there is no signal, and switch when the user switches.',
       })
     })
 

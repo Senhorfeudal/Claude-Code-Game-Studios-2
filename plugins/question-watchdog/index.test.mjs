@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { detectLanguage, formatQuestion } from './index.ts'
+import { detectLanguage, extractQuestionsJson, formatQuestion } from './index.ts'
 
 test('detectLanguage recognises the four supported languages', () => {
   assert.equal(detectLanguage('Qual opção você quer?'), 'pt')
@@ -41,4 +41,18 @@ test('formatQuestion never emits raw tool JSON', () => {
 test('formatQuestion honours an explicit prefix', () => {
   assert.equal(formatQuestion({ questions: [] }, 'Pergunta (widget não exibido)'), 'Pergunta (widget não exibido)')
   assert.equal(formatQuestion({}).split('\n')[0], 'Pergunta (widget não exibido)')
+})
+
+test('extractQuestionsJson recovers a leaked question payload', () => {
+  const leaked = 'parameter name="questions">[{"header": "Gravar", "question": "Posso gravar?", "options": [{"label": "Sim", "description": "Cria o ficheiro."}, {"label": "Não", "description": "Cancela."}]}]'
+  const parsed = extractQuestionsJson(leaked)
+  assert.equal(parsed?.length, 1)
+  assert.equal(parsed?.[0].header, 'Gravar')
+  assert.match(formatQuestion({ questions: parsed }), /1\) Sim — Cria o ficheiro\./)
+})
+
+test('extractQuestionsJson ignores text without a payload', () => {
+  assert.equal(extractQuestionsJson('nothing here'), null)
+  assert.equal(extractQuestionsJson('parameter name="questions">[not json]'), null)
+  assert.equal(extractQuestionsJson('parameter name="questions">[{"unclosed": 1'), null)
 })

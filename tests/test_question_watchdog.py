@@ -58,6 +58,13 @@ class QuestionWatchdogTests(unittest.TestCase):
         self.assertIn('event?.properties?.sessionID', text)
         self.assertIn("part?.name !== 'question'", text)
 
+    def test_leaked_tool_markup_text_is_reformatted(self):
+        text = PLUGIN.read_text(encoding='utf-8')
+        self.assertIn('export const extractQuestionsJson', text)
+        self.assertIn("part?.type === 'text'", text)
+        self.assertIn('formatQuestion({ questions: leaked }', text)
+        self.assertIn('never write tool-call markup', text)
+
     def test_fallback_is_visible_and_answerable(self):
         text = PLUGIN.read_text(encoding='utf-8')
         self.assertIn('Responda com o número da opção', text)

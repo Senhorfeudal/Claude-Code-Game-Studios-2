@@ -82,6 +82,9 @@ Long context belongs in your message before the question, not in the widget.
 - Never print tool-call JSON or a raw payload as the question. If the widget does
   not render, rewrite it as formatted numbered text (the question, one line per
   option, a free-text line) and wait.
+- Never write tool-call markup (SQML, XML or JSON) as text instead of calling
+  the tool. If the tool cannot be called, ask the question as plain numbered
+  text.
 - If the user answers in free text, interpret it against the offered options and
   confirm when needed.
 - Do not repeat the same question through two channels in the same turn.
