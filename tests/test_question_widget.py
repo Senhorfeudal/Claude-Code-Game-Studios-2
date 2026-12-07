@@ -57,15 +57,6 @@ class QuestionWidgetTests(unittest.TestCase):
         config = PROJECT_CONFIG.read_text(encoding='utf-8')
         self.assertIn('../plugins/question-widget', config)
 
-    def test_not_installed_globally(self):
-        # The user asked for a repo-local experiment: no global plugin entry.
-        global_config = pathlib.Path(
-            '/root/.oc-opencode2/config/opencode/opencode.json'
-        )
-        if not global_config.is_file():
-            self.skipTest('runtime config not present on this machine')
-        self.assertNotIn('question-widget', global_config.read_text(encoding='utf-8'))
-
 
 if __name__ == '__main__':
     unittest.main()

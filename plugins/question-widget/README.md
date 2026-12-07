@@ -2,8 +2,8 @@
 
 Repo-native question tool for OpenCode V2. It registers an `ask` tool that
 creates a **native OpenCode form** — the same widget the built-in `question`
-tool renders — and waits for the user's answer. Local to this repository; it is
-not installed in the global layer.
+tool renders — and waits for the user's answer. Load it per project or from the
+global layer (`$OPENCODE_CONFIG_DIR/opencode.json`).
 
 ## Why forms
 
