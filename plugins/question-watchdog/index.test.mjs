@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { detectLanguage, extractQuestionsJson, formatQuestion } from './index.ts'
+import { detectLanguage, extractQuestionsJson, formatQuestion, payloadKey } from './index.ts'
 
 test('detectLanguage recognises the four supported languages', () => {
   assert.equal(detectLanguage('Qual opção você quer?'), 'pt')
@@ -55,4 +55,12 @@ test('extractQuestionsJson ignores text without a payload', () => {
   assert.equal(extractQuestionsJson('nothing here'), null)
   assert.equal(extractQuestionsJson('parameter name="questions">[not json]'), null)
   assert.equal(extractQuestionsJson('parameter name="questions">[{"unclosed": 1'), null)
+})
+
+test('payloadKey deduplicates the same question across wording differences', () => {
+  const a = payloadKey('ses_1', [{ header: 'Gravar', question: 'Posso?', options: [{ label: 'Sim' }] }])
+  const b = payloadKey('ses_1', [{ header: 'Gravar', question: ' Posso? ', options: [{ label: 'Sim' }] }])
+  assert.equal(a, b)
+  assert.notEqual(a, payloadKey('ses_2', [{ header: 'Gravar', question: 'Posso?' }]))
+  assert.notEqual(a, payloadKey('ses_1', [{ header: 'Outra', question: 'Posso?' }]))
 })

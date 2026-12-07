@@ -54,6 +54,15 @@ export const detectLanguage = (text: string): Lang => {
 // parameter name="questions">[{...}]. The runtime does not understand that
 // syntax, so the payload reaches the user as raw JSON. Extract the JSON array
 // (balanced brackets, string-aware) so it can be reformatted.
+// Stable key for a question payload: whitespace and casing differences in the
+// same leaked question must not produce a second fallback message.
+export const payloadKey = (sessionID: string, payload: unknown): string =>
+  `${sessionID}:${JSON.stringify(payload)
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{}\[\]:,"])\s*/g, '$1')
+    .trim()
+    .toLowerCase()}`
+
 export const extractQuestionsJson = (text: string): any[] | null => {
   const marker = text.search(/parameter\s+name=["']questions["']\s*>/i)
   if (marker < 0) return null
@@ -121,6 +130,21 @@ export default {
     const pending = new Map<string, Pending>()
     const lastPublished = new Map<string, { text: string; at: number }>()
     const seenErrors = new Set<string>()
+    // A leaked payload can be repeated 2-3 times in one answer with small
+    // wording differences; dedupe on the normalized content for ten minutes.
+    const publishedPayloads = new Map<string, number>()
+    const DEDUPE_MS = 10 * 60 * 1000
+    const alreadyPublished = (sessionID: string, payload: string): boolean => {
+      const key = payloadKey(sessionID, payload)
+      const at = publishedPayloads.get(key)
+      if (at && Date.now() - at < DEDUPE_MS) return true
+      publishedPayloads.set(key, Date.now())
+      if (publishedPayloads.size > 200) {
+        const oldest = publishedPayloads.keys().next().value
+        if (oldest !== undefined) publishedPayloads.delete(oldest)
+      }
+      return false
+    }
 
     const clear = (key: string) => {
       const entry = pending.get(key)
@@ -169,12 +193,8 @@ export default {
             if (part?.type === 'text') {
               const raw = String(part.text ?? '')
               const leaked = extractQuestionsJson(raw)
-              if (leaked) {
-                const key = `${sessionID}:sqml:${raw.length}:${raw.slice(-40)}`
-                if (!seenErrors.has(key)) {
-                  seenErrors.add(key)
-                  void publishText(sessionID, formatQuestion({ questions: leaked }, prefixOption))
-                }
+              if (leaked && !alreadyPublished(sessionID, JSON.stringify(leaked))) {
+                void publishText(sessionID, formatQuestion({ questions: leaked }, prefixOption))
               }
               continue
             }
