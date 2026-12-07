@@ -4,9 +4,10 @@
   // Repo guidance in OpenCode-native form. CLAUDE.md stays for Claude Code users.
   "instructions": [".opencode/OPENCODE-PORT.md"],
 
-  // Local plugins: watchdog for the question widget + bridge for the bash hooks.
+  // Local plugins: question widget + watchdog + bridge for the bash hooks.
   // Relative paths resolve from this config file's directory (.opencode/).
   "plugins": [
+    "../plugins/question-widget",
     "../plugins/question-watchdog",
     "./plugins/ccgs-bridge"
   ],
