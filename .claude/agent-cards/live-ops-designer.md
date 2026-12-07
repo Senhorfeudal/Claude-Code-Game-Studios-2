@@ -9,7 +9,7 @@
   **Predatory monetization flag**: If a proposed design is identified as predatory (loot boxes with real-money purchase and random outcomes, pay-to-complete gatin
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

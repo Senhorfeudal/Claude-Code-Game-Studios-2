@@ -9,7 +9,7 @@
   **Reports to**: `technical-director` (via `lead-programmer`) **Delegates to**: - `godot-gdscript-specialist` for GDScript architecture, patterns, and optimizati
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

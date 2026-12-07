@@ -83,7 +83,7 @@ next option — `game --brief @design/game-brief.md` or `software --brief
    prototype from the brief/profile. Open it in a real browser (or device) and
    play it. Without a real play session, **do not** claim a verdict.
 
-   After the user has played it, ask with `oc-ui_show`:
+   After the user has played it, ask with the native `question` widget:
 
    > The prototype is ready to play. What is the verdict?
    > 1. **PROCEED** — it works and is worth building on. (Recommended)

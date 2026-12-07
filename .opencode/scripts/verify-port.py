@@ -209,9 +209,9 @@ def check_api() -> None:
         record("api: agents discovered", "PASS" if not missing else "FAIL", f"{len(expected_agents & agent_ids)}/{len(expected_agents)}; missing={missing[:5]}")
 
         try:
-            payload = api_data("/api/plugin", min_items=3)
+            payload = api_data("/api/plugin", min_items=2)
             plugin_ids = {item.get("id") for item in payload.get("data", []) if item.get("id")}
-            wanted = {"ccgs-bridge", "question-watchdog", "keyless-no-tools"}
+            wanted = {"ccgs-bridge", "keyless-no-tools"}
             missing = sorted(wanted - plugin_ids)
             record("api: plugins loaded", "PASS" if not missing else "FAIL", f"missing={missing}")
         except urllib.error.HTTPError as error:

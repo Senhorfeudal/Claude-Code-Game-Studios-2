@@ -9,7 +9,7 @@
   Delegates to: - `gameplay-programmer` for gameplay feature implementation - `engine-programmer` for core engine systems - `ai-programmer` for AI and behavior sy
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

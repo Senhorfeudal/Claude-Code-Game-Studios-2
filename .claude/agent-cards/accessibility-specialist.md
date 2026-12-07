@@ -9,7 +9,7 @@
   - Work with **UX Designer** for accessible interaction patterns - Work with **UI Programmer** for text scaling, colorblind modes, navigation, and screen-reader 
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

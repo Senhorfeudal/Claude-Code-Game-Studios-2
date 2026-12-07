@@ -6,7 +6,7 @@
 **Model tier:** inherit  (maxTurns: 60)
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

@@ -9,7 +9,7 @@
   Delegates to: - `lead-programmer` for code-level architecture within approved patterns - `engine-programmer` for core engine implementation - `network-programme
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

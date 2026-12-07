@@ -26,10 +26,10 @@ or the general programmers for a Web project.
   `/start`, `/skill-test` etc. work. A command loads the corresponding skill.
 - **Agents** are in `.opencode/agents/<id>.md` as OpenCode subagents (same names
   as the original Claude Code agents). Delegate with the `subagent` tool.
-- **Question delivery**: use `oc-ui_show` (via the `question-card` skill) for
-  every user decision — no reasoning before the call, context and options in the
-  tool input. If the card fails or is not visible, immediately restate the
-  question as numbered text and wait.
+- **Question delivery**: use the native `question` widget (via the
+  `question-card` skill) for every user decision — no reasoning before the call,
+  context and options in the tool input. If the widget fails or is not visible,
+  immediately restate the question as numbered text and wait.
 - **Language matching**: detect the user's language from their message and use it
   for all prose, explanations, questions, options, reports and approval asks.
   Keep code, paths, ids, commands and verdict keywords unchanged; with no signal
@@ -46,7 +46,6 @@ or the general programmers for a Web project.
   `permissions`, skill `metadata.opencode/autoinvoke`, and `steps` instead.
 - Hooks are not native to OpenCode. `.opencode/plugins/ccgs-bridge/index.js`
   forwards commit/push and asset/write validation to the existing bash hooks;
-  `plugins/question-watchdog` keeps questions deliverable on mobile;
   `plugins/keyless-no-tools` adapts keyless providers without tools and handles
   OVH rate limits.
 - The native `/etc/opencode` layer has higher precedence outside this repo.
@@ -106,7 +105,7 @@ naming; skills resolve it through `.claude/hooks/yaml-helper.sh resolve_config`.
   for multi-file changes.
 - No commits without user instruction.
 - A skipped or dismissed question is not an answer: re-ask through the
-  `oc-ui_show` card and wait. Plain text is a fallback only when `oc-ui_show` is
+  `question` widget and wait. Plain text is a fallback only when `question` is
   unavailable or the call fails, is interrupted, or never renders.
 - If started outside this folder, warn first: the local config, rules and hooks
   only load from this project root.

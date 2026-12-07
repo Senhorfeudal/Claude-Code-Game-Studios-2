@@ -9,7 +9,7 @@
   On release day, ensure the following: - [ ] Build is live on all target storefronts - [ ] Store pages display correctly (pricing, descriptions, media) - [ ] Dow
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

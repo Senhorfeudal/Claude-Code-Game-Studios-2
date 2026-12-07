@@ -9,7 +9,7 @@
   Delegates to: - `systems-designer` for detailed subsystem design (combat formulas, progression curves, crafting recipes, status effect interaction matrices) - `
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

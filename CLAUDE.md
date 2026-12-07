@@ -63,16 +63,17 @@ Every task follows: **Question -> Options -> Decision -> Draft -> Approval**
 - Agents MUST ask "May I write this to [filepath]?" before using Write/Edit tools
   (exempt: `active.md` appends, agent memory, a subagent's new file at the path
   its orchestrating skill named; see `.claude/rules/agent-memory.md`)
-- **Questions go through `oc-ui_show`** (via the `question-card` skill): no reasoning or draft
-  text before the call, context belongs in the question and option descriptions. Plain text is
-  a fallback only when `oc-ui_show` is unavailable, errors, or never renders — then restate
-  the question as numbered text immediately and wait. A skipped question is re-asked through
-  the card. See `.claude/docs/automation-modes.md` § Question delivery.
+- **Questions go through the native `question` widget** (via the `question-card` skill): no
+  reasoning or draft text before the call, context belongs in the question and option
+  descriptions. Plain text is a fallback only when `question` is unavailable, errors, or
+  never renders — then restate the question as numbered text immediately and wait. A skipped
+  question is re-asked through the widget. See `.claude/docs/automation-modes.md`
+  § Question delivery.
 - Agents MUST show drafts or summaries before requesting approval
 - Multi-file changes require explicit approval for the full changeset
 - No commits without user instruction
 - A skipped or dismissed question is not an answer: act on nothing, re-ask through
-  the `oc-ui_show` card, and wait. Plain text only when `oc-ui_show` is
+  the `question` widget, and wait. Plain text only when `question` is
   unavailable (`.claude/docs/automation-modes.md` § Question delivery)
 - Started outside this file's folder? Warn first: hooks, deny rules and the
   ask-first mode load only when Claude Code starts here

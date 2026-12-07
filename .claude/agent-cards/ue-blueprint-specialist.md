@@ -9,7 +9,7 @@
   - Work with **unreal-specialist** for C++/BP boundary architecture decisions - Work with **gameplay-programmer** for exposing C++ hooks to Blueprint - Work with
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

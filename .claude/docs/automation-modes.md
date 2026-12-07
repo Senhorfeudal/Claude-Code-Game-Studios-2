@@ -72,7 +72,7 @@ commands and verdict keywords unchanged; translate only surrounding prose. Use
 the language for the whole run, switch when the user switches, and default to
 Portuguese when there is no signal. A subagent returning a pending question
 writes it in the user's language so the orchestrator can render it unchanged.
-This rule sits above every mode below and never weakens `oc-ui_show`-first
+This rule sits above every mode below and never weakens `question`-widget-first
 delivery.
 
 ### Collaborative (current v1.0 behavior — no change)
@@ -122,48 +122,44 @@ returns every question as skipped, a reply that picks nothing.
 
 ---
 
-## Question delivery — `question-card` (`oc-ui_show`) first, no raw reasoning
+## Question delivery — native `question` widget first, no raw reasoning
 
-The default delivery channel for every user question is the `question-card`
-skill, which renders through `oc-ui_show`. It is independent of the native
-`question`/`AskUserQuestion` widget, which may freeze, interrupt, or fail to
-render — especially on OpenCode Mobile. Where `oc-ui_show` is available, every
-user question goes through it.
+The default delivery channel for every user question is the native `question`
+tool (see the `question-card` skill). Every user question goes through it.
 
-- Call `oc-ui_show` directly. Do not emit reasoning, a draft, or a
-  "thinking" paragraph immediately before the call: that text reaches the user
-  as raw text next to the card and reads like leaked internal reasoning.
-- Put the context the user needs in the card body and in each option's
-  description. Keep option labels short, and keep a free-text answer available
-  through the card's "type your own answer" affordance for open questions.
-- Plain text is a **fallback only**: use it when `oc-ui_show` is unavailable,
-  errors, or cannot accept the needed free text. In that case say so in one
-  short line, then ask in plain text.
+- Call `question` directly. Do not emit reasoning, a draft, or a "thinking"
+  paragraph immediately before the call: that text reaches the user as raw text
+  next to the widget and reads like leaked internal reasoning.
+- Put the context the user needs in the question text and in each option's
+  description. Keep option labels short; the widget always accepts a free-text
+  answer for open questions.
+- Plain text is a **fallback only**: use it when `question` is unavailable,
+  errors, or renders no visible widget. In that case say so in one short line,
+  then ask in plain text.
 - When a skill says "ask in plain text", "ask again in plain text", or "not a
-  widget", read it as "plain text only if `oc-ui_show` is unavailable" — the
-  card wins whenever available. This applies to the shared "a skipped or
+  widget", read it as "plain text only if `question` is unavailable" — the
+  widget wins whenever available. This applies to the shared "a skipped or
   dismissed question is not an answer: ask again in plain text" line in skill
   front matter. Reports and result lines that are meant to be plain text (for
   example `Run result:`) are output, not questions, and are unaffected.
 - A question returned skipped, dismissed or empty is still not an answer (see
-  § Every mode: a question with no answer): re-ask through `oc-ui_show` once.
-  If the card is again skipped, or `oc-ui_show` is unavailable, state briefly
-  what is waiting and ask in plain text — do not dump a reasoning draft as the
-  question.
+  § Every mode: a question with no answer): re-ask through `question` once.
+  If it is again skipped, or `question` is unavailable, state briefly what is
+  waiting and ask in plain text — do not dump a reasoning draft as the question.
 - A question drafted in reasoning or printed as chat text is **not a question**
-  when `oc-ui_show` is available — the card is the delivery channel, and a
+  when `question` is available — the widget is the delivery channel, and a
   timer running under that text is not a running prompt. If you are a subagent
-  or are otherwise in a context with no `oc-ui_show`, return the pending
+  or are otherwise in a context with no `question` tool, return the pending
   decision to the orchestrating conversation with 2–4 options and a
   recommendation, then stop; do not ask in your own output, where nobody can
   answer.
 - Use the tool the current runtime provides. Never mention a question tool the
   runtime does not have, and never narrate the tool choice to the user.
 
-### `oc-ui_show` failure or abort
+### `question` failure or abort
 
-A `oc-ui_show` call that errors, is interrupted, or never renders a visible
-card is a **failed delivery**, not an answered question and not a skipped
+A `question` call that errors, is interrupted, or never renders a visible
+widget is a **failed delivery**, not an answered question and not a skipped
 question to silently retry.
 
 - On the **first** failure, immediately restate the question as plain numbered
@@ -173,11 +169,10 @@ question to silently retry.
 - Wait for that answer before writing, committing, pushing, or picking an option
   on the user's behalf. A text fallback is still a question; silence is not
   consent.
-- When `oc-ui_show` works again, the next question goes through the card first.
+- When `question` works again, the next question goes through the widget first.
   The fallback applies per failed call; it is not a switch to text mode.
-- A server-side watchdog (for example the `question-watchdog` OpenCode plugin)
-  may publish the same fallback automatically. Do not duplicate it — answer the
-  copy you can see.
+- No server-side watchdog is needed: a widget call either returns the answer or
+  fails visibly. Do not duplicate the fallback.
 
 `question-widget-specialist` audits this protocol and recommends wording,
 option shapes and fallbacks. It owns the harness question widget only — not

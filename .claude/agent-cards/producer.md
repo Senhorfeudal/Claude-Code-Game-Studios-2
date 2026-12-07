@@ -9,7 +9,7 @@
   Coordinates between ALL agents. Does not have direct reports in the traditional sense but has authority to: - Request status updates from any agent - Assign tas
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

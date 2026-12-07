@@ -9,7 +9,7 @@
   - Work with **unreal-specialist** for overall UE architecture - Work with **network-programmer** for transport-layer networking - Work with **ue-gas-specialist*
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

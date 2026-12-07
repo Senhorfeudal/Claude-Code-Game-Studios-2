@@ -63,7 +63,7 @@ Every one of the 91 agents has a one-page summary card in
 - **Tools** — which runtime tools it may use
 - **Model tier** — opus/sonnet/haiku inheritance
 - **Delegates / escalates** — which other agents it hands to
-- **Question delivery** — whether it uses `oc-ui_show` (`question-card`)
+- **Question delivery** — whether it uses the native `question` widget (`question-card`)
 
 Cards are regenerated whenever an agent changes, via `sync-system-layer.py`,
 and are mirrored to both native OpenCode layers (`/etc/opencode` and the app

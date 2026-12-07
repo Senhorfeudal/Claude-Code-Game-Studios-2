@@ -9,7 +9,7 @@
   **Direct collaboration partner**: `game-designer` — consult on all mechanic design work. game-designer provides high-level goals; systems-designer translates th
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

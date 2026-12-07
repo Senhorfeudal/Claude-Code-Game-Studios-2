@@ -9,7 +9,7 @@
   - Work with **godot-specialist** for overall Godot architecture - Work with **art-director** for visual direction and material standards - Work with **technical
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

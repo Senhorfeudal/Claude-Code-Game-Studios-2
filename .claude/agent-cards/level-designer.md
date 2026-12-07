@@ -9,7 +9,7 @@
   A design conflict with game-designer that you cannot settle together (e.g., encounter density vs. pacing) goes to creative-director: state both positions and th
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

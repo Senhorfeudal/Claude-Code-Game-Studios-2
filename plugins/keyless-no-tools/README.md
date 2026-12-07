@@ -17,12 +17,12 @@ keyless lanes so the studio never asks for an API key:
 
 Some free OpenAI-compatible lanes (for example Beam) reject the whole request
 with `invalid_function_parameters` when a tool schema has `oneOf`, `anyOf`,
-`allOf`, `enum`, `const` or `not` at the **top level**. The native `oc-ui_show`
-card tool has a top-level `not`, so an agent on those lanes never got an answer.
-A global `context` hook now removes those keywords from any tool schema that
-still has object properties, and drops tools whose whole shape is a union. The
-question tool is unchanged, so the widget path and the numbered-text fallback
-keep working.
+`allOf`, `enum`, `const` or `not` at the **top level**. A native tool schema
+with a top-level `not` made those lanes reject the whole request, so an agent
+never got an answer. A global `context` hook removes those keywords from any
+tool schema that still has object properties, and drops tools whose whole shape
+is a union. The `question` tool keeps working, so the widget path and the
+numbered-text fallback stay available.
 
 Tiers from the original Claude Code agents (`opus`/`sonnet`/`haiku`) are not
 separate models here: they inherit the session model and are recorded only as a

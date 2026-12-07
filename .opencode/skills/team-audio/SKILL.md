@@ -13,9 +13,9 @@ Expected arguments: [feature or area to design audio for] [--review full|lean|so
 
 ## Tool-name mapping (Claude Code → OpenCode)
 
-- `AskUserQuestion` → OpenCode `oc-ui_show` card (via the `question-card` skill).
-  Call it **before** explaining or drafting; a failed or invisible card must
-  immediately become numbered text.
+- `AskUserQuestion` → OpenCode native `question` widget (via the
+  `question-card` skill). Call it **before** explaining or drafting; a failed or
+  invisible widget must immediately become numbered text.
 - `Agent` / `Task` → OpenCode `subagent` tool. Agent IDs are the file names in
   `.opencode/agents/` (same names as the original studio agents). Team skills
   are the exception: they stay in this chat and never use it.
@@ -42,7 +42,7 @@ questions, option labels and descriptions, reports and approval asks. Keep code,
 commands, file paths, agent/skill ids, engine/API names and verdict keywords
 unchanged; translate only the surrounding prose. Mixed-language requests follow
 the language used for decisions; with no signal use Portuguese, and switch when
-the user switches. This adds to, and never weakens, the `oc-ui_show`-first
+the user switches. This adds to, and never weakens, the `question`-widget-first
 question rule.
 
 ## Rules that stay in force
@@ -52,4 +52,4 @@ question rule.
 
 ## In-chat orchestration (mandatory for teams)
 
-This is an in-chat orchestrator: perform every phase inline in the conversation the user opened and never use the `subagent` tool for the team or for any specialist role. Read the role's rules from `.claude/agents/<id>.md` instead (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/agents/<id>.md`). Ask every decision and write approval with `oc-ui_show` in this chat; if the card is invisible, immediately use numbered text and wait. See `.claude/docs/in-chat-teams.md`.
+This is an in-chat orchestrator: perform every phase inline in the conversation the user opened and never use the `subagent` tool for the team or for any specialist role. Read the role's rules from `.claude/agents/<id>.md` instead (global install: `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/agents/<id>.md`). Ask every decision and write approval with the native `question` widget in this chat; if it is invisible, immediately use numbered text and wait. See `.claude/docs/in-chat-teams.md`.

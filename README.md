@@ -33,10 +33,9 @@ with OpenCode V2 (2.1.1).
 `AGENTS.md` replaces the root instruction file; `.opencode/skills/` and
 `.opencode/commands/` expose all 83 skills as skills and slash commands;
 `.opencode/agents/` exposes all 91 agents as subagents (52 game + 38 software +
-`president`). Three plugins load in the server: `.opencode/plugins/ccgs-bridge/`
-bridges the bash validators, `plugins/question-watchdog/` keeps questions
-deliverable on mobile, and `plugins/keyless-no-tools/` adapts keyless providers
-that reject tools or rate-limit anonymous traffic.
+`president`). Two plugins load in the server: `.opencode/plugins/ccgs-bridge/`
+bridges the bash validators, and `plugins/keyless-no-tools/` adapts keyless
+providers that reject tools or rate-limit anonymous traffic.
 
 The native `/etc/opencode/` layer has higher precedence outside this repo. After
 editing agents, skills, commands or plugins, regenerate and mirror it with:
@@ -77,8 +76,7 @@ paths, agent/skill IDs, engine/API names and verdict keywords (`PROCEED`,
 surrounding prose is translated. In mixed-language messages, the language used
 for requests and decisions wins; with no signal, the default is Portuguese.
 The language is kept for the run and switched when the user switches. This adds
-to the question-card rule and never weakens it. `question-watchdog` also
-localizes its fallback text (pt/en/es/fr) when the card is not shown.
+to the question-card rule and never weakens it.
 
 ---
 
@@ -386,7 +384,6 @@ AGENTS.md                           # Root instructions for OpenCode
     git-push-with-token.sh          # Headless push using GITHUB_TOKEN
   templates/error-prevention.md     # Canonical anti-error contract
 plugins/
-  question-watchdog/                # Question fallback when `oc-ui_show` fails
   keyless-no-tools/                 # Keyless provider adaptation
 tests/test_error_prevention.py      # Guardrails across all layers
 tests/test_keyless_providers.py     # Provider/plugin credential hygiene

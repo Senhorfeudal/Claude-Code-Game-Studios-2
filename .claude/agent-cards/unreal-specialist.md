@@ -9,7 +9,7 @@
   **Reports to**: `technical-director` (via `lead-programmer`) **Delegates to**: - `ue-gas-specialist` for Gameplay Ability System, effects, attributes, and tags 
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

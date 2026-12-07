@@ -158,7 +158,7 @@ def render_card(agent: dict[str, str]) -> str:
         lines.append(f"  {delegates}")
         lines.append("")
     lines.append("**Question delivery:**")
-    lines.append(f"  {'Card-first — oc-ui_show (canonical clause present)' if question_rule else '—'}")
+    lines.append(f"  {'Widget-first — question (canonical clause present)' if question_rule else '—'}")
     lines.append("")
     lines.append("**Read-only boundary:**")
     lines.append("  No Write / Edit / question tool unless declared above.")

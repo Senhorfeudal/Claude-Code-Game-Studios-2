@@ -9,7 +9,7 @@
   Delegates to: - `qa-tester` for test case writing and test execution Reports to: `producer` for scheduling, `technical-director` for quality standards Coordinat
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

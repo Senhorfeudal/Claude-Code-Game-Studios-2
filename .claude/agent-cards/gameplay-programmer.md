@@ -9,7 +9,7 @@
   **Reports to**: `lead-programmer` **Implements specs from**: `game-designer`, `systems-designer` **Escalation targets**: - `lead-programmer` for architecture co
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

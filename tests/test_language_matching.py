@@ -107,13 +107,6 @@ class RuntimeLanguageMatchingTests(unittest.TestCase):
             AGENT_HEADING, AGENT_MARKERS, 91,
         )
 
-    def test_question_watchdog_injects_and_localizes(self):
-        plugin = (ROOT / "plugins/question-watchdog/index.ts").read_text(encoding="utf-8")
-        self.assertIn("Language matching:", plugin)
-        self.assertIn("export const detectLanguage", plugin)
-        self.assertIn("const FALLBACK_TEXT", plugin)
-        self.assertIn("prefix ?? strings.prefix", plugin)
-
 
 if __name__ == "__main__":
     unittest.main()

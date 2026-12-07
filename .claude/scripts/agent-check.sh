@@ -141,7 +141,7 @@ MENTION_ONLY = re.compile(
     r"^\s*\||"                                                   # table row
     r"\brender(?:s|ed)? for\b|"                                  # "the UI a harness renders for ..."
     r"\b(?:never|not|do not|don't|does not|doesn't|no)\b[^.!?]{0,100}\bask|"
-    r"\bquestion-card\b|\boc-ui_show\b|"
+    r"\bquestion-card\b|\bnative `question` tool\b|"
     r"\bindependent of the native\b|\bnot the native\b|\bnever use the native\b",
     re.I)
 

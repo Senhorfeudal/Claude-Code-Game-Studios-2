@@ -9,7 +9,7 @@
   - `producer` — routes you to skills or agents whose questions need review. - `skill-test` owner — your findings are observations; the test suite decides any ver
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

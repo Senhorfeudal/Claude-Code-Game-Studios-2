@@ -15,7 +15,7 @@ under `.claude/`; the generated layer lives under `.opencode/` and is produced b
 | `.claude/agents/<id>.md` | `.opencode/agents/<id>.md` with `mode: subagent` |
 | `.claude/settings.json` permissions | `permissions` in `.opencode/opencode.jsonc` |
 | `.claude/hooks/*.sh` validators | `.opencode/plugins/ccgs-bridge/index.js` (tool hooks) |
-| Optional question watchdog | `plugins/question-watchdog/index.ts` loaded from config |
+| ~~Optional question watchdog~~ | ~~`plugins/question-watchdog/index.ts` loaded from config~~ — removed: the native `question` widget needs no watchdog |
 | `project.yaml` | unchanged — framework behaviour config, not OpenCode config |
 
 Regenerate the layer after editing upstream skills or agents:
@@ -33,10 +33,10 @@ python3 .opencode/scripts/generate-opencode-layer.py
   runs. OpenCode does not. The wrapper tells the model to run them with the
   `shell` tool. Most are:
   `bash .claude/hooks/yaml-helper.sh resolve_config --keys …`
-- **Tool names.** `AskUserQuestion` → `oc-ui_show` (via the `question-card`
-  skill); `Agent`/`Task` → `subagent`; `Bash` → `shell`; `Write`/`Edit` →
-  `write`/`edit`; `WebFetch`/`WebSearch` → `webfetch`/`websearch`;
-  `TaskCreate`/`TaskUpdate` → `todowrite` if available.
+- **Tool names.** `AskUserQuestion` → native `question` widget (via the
+  `question-card` skill); `Agent`/`Task` → `subagent`; `Bash` → `shell`;
+  `Write`/`Edit` → `write`/`edit`; `WebFetch`/`WebSearch` →
+  `webfetch`/`websearch`; `TaskCreate`/`TaskUpdate` → `todowrite` if available.
 - **Language matching.** Every agent and skill detects the user's language and
   uses it for prose, questions, options, reports and approval asks. Code, paths,
   ids and verdict keywords stay unchanged; no signal → Portuguese. The native
@@ -100,7 +100,7 @@ separate accounts. The `keyless-no-tools` plugin strips tool schemas on
 before handing the task back for a `kilo-free` fallback. It also removes
 top-level composition keywords (`oneOf`/`anyOf`/`allOf`/`enum`/`const`/`not`)
 from any tool schema, so strict lanes such as Beam accept requests carrying the
-`oc-ui_show` card tool. See `plugins/keyless-no-tools/README.md`.
+`question` widget tool. See `plugins/keyless-no-tools/README.md`.
 
 ## Hooks bridge
 
@@ -129,7 +129,7 @@ effective directory is `$OPENCODE_CONFIG_DIR`
 ├── skills/                 # 83 upstream skills, including references/
 ├── commands/               # 83 slash commands
 ├── agents/                 # 91 subagents (90 specialists + president)
-├── plugins/                # ccgs-bridge + question-watchdog + keyless-no-tools
+├── plugins/                # ccgs-bridge + keyless-no-tools
 ├── instructions/           # copies of this note and the full report
 └── .claude/                # validators and helper scripts used by the bridge
 ```

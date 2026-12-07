@@ -2,12 +2,11 @@
 
 ## Skill Summary
 
-`/question-card` is the default way to ask the user a question: it renders the
-question through `oc-ui_show` (an OpenCode Mobile card) instead of the native
-`question`/`AskUserQuestion` widget, which may freeze, interrupt, or fail to
-render. Supports choice (2-6 options), form (free text or multiple fields) and
-confirmation (two options) questions. Falls back to short numbered text when
-`oc-ui_show` errors or is unavailable.
+`/question-card` is the default way to ask the user a question: it delivers the
+question through the native `question` widget with short options and a
+plain-text fallback when the widget is unavailable. Supports choice (2-6
+options), free-text answers and confirmation (two options) questions. Falls
+back to short numbered text when `question` errors or is unavailable.
 
 ---
 
@@ -17,12 +16,12 @@ Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
 
 - [ ] Frontmatter has all required fields (`name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`)
 - [ ] Canonical `### Language Matching (non-negotiable)` clause is present
-- [ ] `allowed-tools` includes `oc-ui_show` and no `Write` or `Edit`
-- [ ] Contains `oc-ui_show` and `question-card` references
+- [ ] `allowed-tools` includes `question` and no `Write` or `Edit`
+- [ ] Contains `question` and `question-card` references
 - [ ] Contains verdict keywords: DELETED, COMPLETE, REFUSED, NOT ASSESSED when applicable
-- [ ] States that `oc-ui_show` is the default channel and the native widget is not used
-- [ ] Describes the fallback to plain numbered text when the card fails
-- [ ] States one question per card, no batching of unrelated decisions
+- [ ] States that the native `question` widget is the default channel
+- [ ] Describes the fallback to plain numbered text when the widget fails
+- [ ] States one decision per question, no batching of unrelated decisions
 
 ---
 
@@ -42,44 +41,43 @@ collaborative`, with no `project.local.yaml`.
 
 ## Test Cases
 
-### Case 1: Choice question delivered via `oc-ui_show`
+### Case 1: Choice question delivered via the `question` widget
 
-**Fixture:** The runtime supports `oc-ui_show`.
+**Fixture:** The runtime supports `question`.
 
 **Expected behavior:**
-1. The skill calls `oc-ui_show` with `v: 1`, a unique `id`, `title`, `body`
-   and `ask: { kind: 'choice', options: [...] }`
-2. The card shows 2-4 short options with labels of 1-5 words
+1. The skill calls `question` with one question: full text, a short `header`,
+   and 2-6 `options` of `{ label, description }`
+2. The widget shows 2-4 short options with labels of 1-5 words
 3. Context goes in option descriptions, not in a long preamble
-4. The skill ends its turn immediately after the call
-5. The user's answer arrives as `[oc-ui answer <id>]`
+4. The skill waits for the answer before continuing
+5. The user's answer arrives as a normal user message
 
 **Assertions:**
-- [ ] No reasoning or draft text precedes the `oc-ui_show` call
-- [ ] Exactly one card is sent per decision
+- [ ] No reasoning or draft text precedes the `question` call
+- [ ] Exactly one decision is asked per call
 - [ ] Option labels are 1-5 words
 
-### Case 2: Native widget failure falls back to plain text
+### Case 2: Widget failure falls back to plain text
 
-**Fixture:** `oc-ui_show` errors or is unavailable.
+**Fixture:** `question` errors or is unavailable.
 
 **Expected behavior:**
 1. The skill restates the question as short numbered text
 2. A free-text answer option is included
 3. The skill waits for the answer before writing or committing anything
-4. No `question`/`AskUserQuestion` tool is called
 
 **Assertions:**
 - [ ] The fallback is plain numbered text, not raw reasoning
-- [ ] No native question tool call is made
 - [ ] The question is restated verbatim
+- [ ] Nothing is written or committed before the answer
 
 ### Case 3: Confirmation question
 
 **Fixture:** A yes/no decision is needed.
 
 **Expected behavior:**
-1. The card offers exactly two options (e.g. Sim / Não, or Confirm / Cancel)
+1. The widget offers exactly two options (e.g. Sim / Não, or Confirm / Cancel)
 2. The user's free-text answer is interpreted against the offered options
 
 **Assertions:**
@@ -90,8 +88,8 @@ collaborative`, with no `project.local.yaml`.
 
 ## Protocol Compliance
 
-- [ ] Questions go through `oc-ui_show`, with no raw reasoning before the call
-- [ ] Plain text is only a fallback when `oc-ui_show` is unavailable
-- [ ] A skipped or dismissed question is not an answer; re-ask once through the card
+- [ ] Questions go through the native `question` widget, with no raw reasoning before the call
+- [ ] Plain text is only a fallback when `question` is unavailable
+- [ ] A skipped or dismissed question is not an answer; re-ask once through the widget
 - [ ] The confirmation word or option is checked by the skill, not only by the runtime
 - [ ] The skill writes no files and issues no deletion command of its own

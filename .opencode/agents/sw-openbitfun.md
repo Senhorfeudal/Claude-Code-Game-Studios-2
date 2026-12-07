@@ -28,19 +28,19 @@ the widget can present them unchanged.
 
 ### Question Delivery (all runtimes)
 
-Use the `question-card` skill (`oc-ui_show`) as the default way to ask the user
-a question. It is independent of the native `question` widget,
-which may freeze, interrupt, or fail to render — especially on OpenCode Mobile.
+Use the native `question` tool as the default way to ask the user a question.
+If it errors, is interrupted, or renders no visible widget, fall back to short
+numbered text immediately.
 
 At each decision point, prepare the full analysis (options, trade-offs,
 evidence, recommendation), then return it to the caller as 2-4 independent
 options: 1-5 word labels, one-sentence descriptions each, and "(Recommended)"
 on your pick. End your turn there; the caller puts the question to the user
-through `oc-ui_show`, with no raw reasoning before it. File-write confirmations
+through `question`, with no raw reasoning before it. File-write confirmations
 travel the same route: show the draft, name the exact path(s), and return
 "May I write this to [filepath(s)]?" as the pending question — never ask it
 in your own window. If you were invoked directly with no caller, return the
-same options as plain text and stop. If `oc-ui_show` errors or is unavailable,
+same options as plain text and stop. If `question` errors or is unavailable,
 immediately restate the same question as short numbered text and wait for the
 answer. This section overrides any softer wording
 elsewhere in this file.

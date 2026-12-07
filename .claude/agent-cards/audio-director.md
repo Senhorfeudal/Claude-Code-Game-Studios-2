@@ -9,7 +9,7 @@
   Delegates to: - `sound-designer` for detailed SFX design documents and event lists Reports to: `creative-director` for vision alignment Coordinates with: `game-
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

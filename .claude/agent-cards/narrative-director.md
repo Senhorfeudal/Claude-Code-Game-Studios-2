@@ -9,7 +9,7 @@
   Delegates to: - `writer` for dialogue writing, lore entries, and text content - `world-builder` for detailed world design and lore consistency When writer and w
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

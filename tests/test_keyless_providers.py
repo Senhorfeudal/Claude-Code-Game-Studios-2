@@ -42,7 +42,7 @@ class KeylessPluginTests(unittest.TestCase):
             "TOP_LEVEL_COMPOSITION",
             "'oneOf', 'anyOf', 'allOf', 'not', 'const', 'enum'",
             "invalid_function_parameters",
-            "oc-ui_show",
+            "top-level `not`",
             "sanitizeSchemas(event)",
             "No system note is",
         ):

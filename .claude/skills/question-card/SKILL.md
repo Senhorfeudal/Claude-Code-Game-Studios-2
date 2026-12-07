@@ -1,9 +1,9 @@
 ---
 name: question-card
-description: "Default way to ask the user any question: render it as an OpenCode Mobile card with oc-ui_show instead of the native question widget, which may freeze, interrupt, or fail to render."
+description: "Default way to ask the user any question: use the native `question` widget with short options and an immediate plain-text fallback when it is unavailable."
 argument-hint: "[question and options]"
 user-invocable: true
-allowed-tools: oc-ui_show
+allowed-tools: question
 model: inherit
 ---
 
@@ -20,49 +20,37 @@ language used for requests and decisions; if there is no signal, use Portuguese
 language, switch with them. This adds to, and never weakens, the
 `### Question Delivery (all runtimes)` rule: when a pending question is returned
 to an orchestrator, write the question and its options in the user's language so
-the card can present them unchanged.
+the widget can present them unchanged.
 
-# Question card — the default question channel
+# Question delivery — the native `question` widget
 
-This is the default way to ask the user anything. It asks through `oc-ui_show`,
-so it does not depend on the native `question` widget, which may freeze,
-interrupt, or fail to render — especially on OpenCode Mobile.
+This is the default way to ask the user anything: the native `question` tool.
+One call carries one or more questions, each with a header, options and an
+optional multiple-choice flag.
 
 ## When to use
 
 - Every user decision, confirmation and open question.
-- The user explicitly asks for the card/question widget.
-- The native `question` tool errors, is interrupted, or produces no visible
-  widget.
-- A previous question was left unanswered because the widget froze.
-- You are in a lane where the native widget is unreliable.
-
-Do **not** call the native `question` tool in the same turn after starting a
-card question.
+- A write approval ("May I write this to [path]?").
+- A choice between designs, engines, names or next steps.
 
 ## How to ask
 
 1. Decide the answer shape:
-   - **Choice:** 2 to 6 short options. Use `ask: { "kind": "choice", "options": [...] }`.
-   - **Form:** free text, multiple fields, or structured input. Use
-     `ask: { "kind": "form", "fields": [...], "submitLabel": "..." }`.
+   - **Choice:** 2 to 6 short options with a one-sentence description each.
+   - **Free text:** the native tool always offers a free-text answer; put the
+     requested format in the question text.
    - **Confirmation:** two options, usually "Sim" and "Não".
-2. Build a unique card id, for example `question-card-<topic>-<n>`.
-3. Call `oc-ui_show` directly, with no reasoning or draft text before it:
-   - `v`: `1`
-   - `id`: the unique id
-   - `title`: short title
-   - `body`: one or more text elements containing the question and any needed
-     context
-   - `ask`: the choice or form
-4. End your turn immediately after the call. The user's answer arrives as a
-   later message tagged `[oc-ui answer <id>]`.
-5. Parse that answer and continue. If the answer is missing or ambiguous, ask
-   again with a clearer card or use the numbered-text fallback below.
+2. Call `question` directly, with no reasoning or draft text before it:
+   - `question`: the full question, in the user's language
+   - `header`: a very short label (max 30 characters)
+   - `options`: `{ label, description }` pairs; add "(Recommended)" to your pick
+   - `multiple`: only when the user may pick more than one option
+3. Wait for the answer before writing or committing anything.
 
 ## Fallback
 
-If `oc-ui_show` errors, is unavailable, or the user cannot answer the card:
+If `question` errors, is interrupted, or renders no visible widget:
 
 1. Restate the question as short numbered text in your visible reply.
 2. Include a free-text answer option.
@@ -70,32 +58,28 @@ If `oc-ui_show` errors, is unavailable, or the user cannot answer the card:
 
 ## Rules
 
-- One question per card. Do not batch unrelated decisions.
+- One decision per question. Do not batch unrelated decisions.
 - Keep option labels to 1-5 words.
-- Put context in option descriptions, not in a long preamble.
-- Do not use the native `question` tool while this card question is pending.
-- If the user answers in free text, interpret it against the offered options and
-  confirm when needed.
+- Put context in the question text or option descriptions, not in a long
+  preamble.
 - Never treat a skipped or dismissed answer as an answer: re-ask or fall back to
   numbered text.
+- If the user answers in free text, interpret it against the offered options and
+  confirm when needed.
+- Do not repeat the same question through two channels in the same turn.
 
 ## Example
 
 ```text
-oc-ui_show:
-  v: 1
-  id: question-card-engine-1
-  title: Escolha do engine
-  body: [{ "type": "text", "text": "Qual engine usar neste projeto?" }]
-  ask:
-    kind: choice
-    options:
-      - id: web
-        label: Web
-        detail: Browser/Android, sem instalação local
-      - id: godot
-        label: Godot 4
-        detail: GDScript/C#, 2D/3D
+question:
+  questions:
+    - question: "Qual engine usar neste projeto?"
+      header: "Engine"
+      options:
+        - label: "Web (Recomendado)"
+          description: "Browser/Android, sem instalação local"
+        - label: "Godot 4"
+          description: "GDScript/C#, 2D/3D"
 ```
 
-Then wait for `[oc-ui answer question-card-engine-1]`.
+Then wait for the user's answer before writing anything.

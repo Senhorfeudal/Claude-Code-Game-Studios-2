@@ -46,7 +46,7 @@ class NativeLayerSourceTests(unittest.TestCase):
             'payload = api_data("/api/skill", min_items=len(expected))',
             'payload = api_data("/api/command", min_items=len(expected_cmds))',
             'payload = api_data("/api/agent", min_items=len(expected_agents))',
-            'payload = api_data("/api/plugin", min_items=3)',
+            'payload = api_data("/api/plugin", min_items=2)',
         ):
             self.assertIn(token, text, f"verify-port lost: {token}")
 
@@ -75,7 +75,7 @@ class SyncBehaviourTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            sentinel = {"mcp": {"servers": {"oc-ui": {"disabled": False}}}}
+            sentinel = {"mcp": {"servers": {"example-server": {"disabled": False}}}}
             (runtime / "opencode.json").write_text(
                 json.dumps(sentinel), encoding="utf-8"
             )

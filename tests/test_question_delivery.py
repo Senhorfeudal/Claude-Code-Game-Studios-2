@@ -1,4 +1,4 @@
-"""Guardrails for the question-delivery protocol (`oc-ui_show` first, no raw reasoning).
+"""Guardrails for the question-delivery protocol (native `question` widget first, no raw reasoning).
 
 Run: python3 -m unittest discover -s tests -p test_question_delivery.py -v
 """
@@ -19,7 +19,7 @@ def _readable(path: pathlib.Path) -> bool:
         return False
 
 # Instructions that made an agent print a question as raw text next to, or
-# instead of, the rendered `oc-ui_show` card.
+# instead of, the rendered `question` widget.
 LEAK_PHRASES = (
     'plain text, not a card',
     'plain text, never with',
@@ -34,7 +34,7 @@ class QuestionDeliveryTests(unittest.TestCase):
     def test_central_rule_is_present(self):
         claude = (ROOT / 'CLAUDE.md').read_text(encoding='utf-8')
         modes = (ROOT / '.claude/docs/automation-modes.md').read_text(encoding='utf-8')
-        self.assertIn('oc-ui_show', claude)
+        self.assertIn('`question` widget', claude)
         self.assertIn('Question delivery', modes)
         self.assertIn('Do not emit reasoning, a draft', modes)
         # The shared "ask again in plain text" fallback line stays covered.
@@ -61,9 +61,8 @@ class QuestionDeliveryTests(unittest.TestCase):
         self.assertIn('restate the question as plain numbered', modes)
         self.assertIn('never renders', modes)
         self.assertIn('never renders', claude)
-        self.assertIn('errors, is interrupted, or never renders', agent)
-        self.assertIn('failure or abort', agent)
-        self.assertIn('Case 7: `oc-ui_show` call aborted', spec)
+        self.assertIn('errors, is interrupted', agent)
+        self.assertIn('Case 7:', spec)
 
 
 class QuestionWidgetAgentTests(unittest.TestCase):
@@ -89,7 +88,7 @@ class QuestionWidgetAgentTests(unittest.TestCase):
 class SubagentQuestionBoundaryTests(unittest.TestCase):
     CANON_HEADING = '### Question Delivery (all runtimes)'
     CANON_MARKERS = (
-        'Use the `question-card` skill (`oc-ui_show`) as the default way to ask',
+        'Use the native `question` tool as the default way to ask the user',
         'never ask it',
         'in your own window',
         '2-4',

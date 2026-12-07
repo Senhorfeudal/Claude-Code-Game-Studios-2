@@ -9,7 +9,7 @@
   Delegates to: - `technical-artist` for shader implementation, VFX creation, optimization - `ux-designer` for interaction design and user flow Reports to: `creat
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.

@@ -13,9 +13,9 @@ const OVH_FALLBACK_SYSTEM =
   'If this lane returns HTTP 429, retry once with a short delay. If it still fails, tell the orchestrator to switch to kilo-free (kilo-auto/free or openrouter/free). Never ask the user for an API key.'
 
 // Some free OpenAI-compatible lanes (for example Beam) reject an entire
-// request when a tool schema has a composition keyword at the TOP level. The
-// native `oc-ui_show` card tool has a top-level `not`, which triggers
-// `invalid_function_parameters` before the model can answer. Keep the useful
+// request when a tool schema has a composition keyword at the TOP level. A
+// native tool with a top-level `not` triggers `invalid_function_parameters`
+// before the model can answer. Keep the useful
 // object properties and drop only the offending top-level keywords. If a tool
 // has no object properties at all (its shape lives entirely in a union), drop
 // that tool instead of sending a schema the model cannot fill. OpenCode V2

@@ -9,7 +9,7 @@
   - Work with **unity-specialist** for overall Unity architecture - Work with **gameplay-programmer** for ECS gameplay system design; MonoBehaviour-only gameplay 
 
 **Question delivery:**
-  Card-first — oc-ui_show (canonical clause present)
+  Widget-first — question (canonical clause present)
 
 **Read-only boundary:**
   No Write / Edit / question tool unless declared above.
