@@ -158,12 +158,12 @@ export default {
 
     // A `question` call aborted before execution never reaches
     // execute.before/after, so also recover it from the persisted transcript
-    // at a step boundary.
+    // at every step boundary, together with tool-call markup leaked as text.
     const scanSession = async (sessionID: string) => {
       try {
         const messages = await ctx.session.context({ sessionID })
         const list = Array.isArray(messages) ? messages : []
-        for (const message of list.slice(-3)) {
+        for (const message of list.slice(-6)) {
           const parts = (message as any)?.content ?? (message as any)?.parts ?? []
           for (const part of parts) {
             if (part?.type === 'text') {
@@ -208,13 +208,15 @@ export default {
 
     const sessionIDOf = (event: any): string | undefined =>
       event?.sessionID ?? event?.context?.sessionID ?? event?.metadata?.sessionID ??
-      event?.properties?.sessionID
+      event?.properties?.sessionID ?? event?.data?.sessionID
 
     const controller = new AbortController()
     void (async () => {
       try {
         for await (const event of ctx.event.subscribe({
-          types: ['session.idle'],
+          // step.ended is emitted for every model step; idle does not arrive
+          // reliably on mobile, which left leaked markup unrecovered.
+          types: ['session.step.ended'],
           signal: controller.signal,
         })) {
           const typed = event as any

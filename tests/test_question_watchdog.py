@@ -31,7 +31,8 @@ class QuestionWatchdogTests(unittest.TestCase):
         self.assertIn("ctx.tool.hook('execute.before'", text)
         self.assertIn("ctx.tool.hook('execute.after'", text)
         self.assertIn('ctx.event.subscribe', text)
-        self.assertIn("types: ['session.idle']", text)
+        self.assertIn('event?.data?.sessionID', text)
+        self.assertIn("types: ['session.step.ended']", text)
         self.assertIn('ctx.session.synthetic', text)
         # The widget is the delivery channel now: never deny it.
         self.assertNotIn('ctx.agent.transform', text)
