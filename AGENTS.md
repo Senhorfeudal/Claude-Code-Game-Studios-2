@@ -26,10 +26,12 @@ or the general programmers for a Web project.
   `/start`, `/skill-test` etc. work. A command loads the corresponding skill.
 - **Agents** are in `.opencode/agents/<id>.md` as OpenCode subagents (same names
   as the original Claude Code agents). Delegate with the `subagent` tool.
-- **Question delivery**: use the native `question` widget (via the
-  `question-card` skill) for every user decision — no reasoning before the call,
-  context and options in the tool input. If the widget fails or is not visible,
-  immediately restate the question as numbered text and wait.
+- **Question delivery**: use the question widget the runtime provides (via the
+  `question-card` skill) for every user decision — the repo-native `ask` tool
+  when the question-widget plugin is loaded (it disables the native `question`
+  tool), otherwise native `question`. No reasoning before the call, context and
+  options in the tool input. If the widget fails or is not visible, immediately
+  restate the question as numbered text and wait.
 - **Language matching**: detect the user's language from their message and use it
   for all prose, explanations, questions, options, reports and approval asks.
   Keep code, paths, ids, commands and verdict keywords unchanged; with no signal

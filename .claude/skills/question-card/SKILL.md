@@ -22,11 +22,13 @@ language, switch with them. This adds to, and never weakens, the
 to an orchestrator, write the question and its options in the user's language so
 the widget can present them unchanged.
 
-# Question delivery — the native `question` widget
+# Question delivery — the runtime question widget
 
-This is the default way to ask the user anything: the native `question` tool.
-One call carries one or more questions, each with a header, options and an
-optional multiple-choice flag.
+This is the default way to ask the user anything: the question widget the
+runtime provides. Prefer a repo-native tool such as `ask` when the project ships
+one (the question-widget plugin); otherwise use the native `question` tool. One
+call carries one question, with a header, options and an optional
+multiple-choice flag.
 
 ## When to use
 

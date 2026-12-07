@@ -28,6 +28,7 @@
     { "action": "shell", "resource": "bash .claude/scripts/*", "effect": "allow" },
     { "action": "shell", "resource": "bash .claude/hooks/*", "effect": "allow" },
     { "action": "shell", "resource": "python -m pytest *", "effect": "allow" },
+    { "action": "question", "resource": "*", "effect": "deny" },
     { "action": "read", "resource": "**/.env*", "effect": "deny" },
     { "action": "edit", "resource": "**/.env*", "effect": "deny" },
     { "action": "edit", "resource": "**/*.uasset", "effect": "deny" },

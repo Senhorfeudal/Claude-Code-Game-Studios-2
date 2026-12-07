@@ -141,6 +141,8 @@ export default {
     }
 
     const registration = await ctx.tool.transform((editor: any) => {
+      // The repo widget is the only question channel while it is loaded.
+      editor.remove('question')
       editor.add({
         name: 'ask',
         description:
@@ -206,7 +208,7 @@ export default {
     await ctx.session.hook('context', (event: any) => {
       event.system.push({
         type: 'text',
-        text: 'Question delivery in this project: use the `ask` tool (repo-native widget) for every user decision. If `ask` is unavailable, use the native `question` tool. Never print tool-call JSON or markup (SQML, XML, JSON) as text; if no widget can be used, write the question as short numbered text with a free-text answer line.',
+        text: 'Question delivery in this project: use only the `ask` tool (repo-native widget) for every user decision; the native `question` tool is disabled while this plugin is loaded. Never print tool-call JSON or markup (SQML, XML, JSON) as text; if no widget can be used, write the question as short numbered text with a free-text answer line.',
       })
     })
 

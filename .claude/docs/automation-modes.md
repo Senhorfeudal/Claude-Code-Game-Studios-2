@@ -124,8 +124,10 @@ returns every question as skipped, a reply that picks nothing.
 
 ## Question delivery — native `question` widget first, no raw reasoning
 
-The default delivery channel for every user question is the native `question`
-tool (see the `question-card` skill). Every user question goes through it.
+The default delivery channel for every user question is the runtime question
+widget (see the `question-card` skill): a repo-native tool such as `ask` when
+the project ships one (it may disable the native `question` tool), otherwise
+the native `question` tool. Every user question goes through it.
 
 - Call `question` directly. Do not emit reasoning, a draft, or a "thinking"
   paragraph immediately before the call: that text reaches the user as raw text

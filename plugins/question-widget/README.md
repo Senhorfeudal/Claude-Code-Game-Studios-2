@@ -29,8 +29,9 @@ app's custom card renderer.
    is `answered` or `cancelled`, returning the selected option **labels** to the
    model as readable text.
 4. Cancels the form on interrupt or after `timeoutMs` (default 10 minutes).
-5. Injects a question-delivery rule while loaded: prefer `ask`, fall back to
-   `question`, never print tool-call JSON or markup as text.
+5. Removes the native `question` tool while loaded and injects the rule: use
+   only `ask`, never print tool-call JSON or markup as text (plain numbered
+   text is the fallback if the widget cannot be used).
 
 ## Load
 

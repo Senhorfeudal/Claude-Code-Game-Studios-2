@@ -25,6 +25,7 @@ class QuestionWidgetTests(unittest.TestCase):
         self.assertIn('OPENCODE_SERVER_PASSWORD', text)
         self.assertIn("api('DELETE'", text)
         self.assertIn('registration.dispose()', text)
+        self.assertIn("editor.remove('question')", text)
 
     def test_tool_waits_and_returns_the_answer(self):
         text = PLUGIN.read_text(encoding='utf-8')
@@ -48,7 +49,8 @@ class QuestionWidgetTests(unittest.TestCase):
     def test_widget_rule_is_injected(self):
         text = PLUGIN.read_text(encoding='utf-8')
         self.assertIn("ctx.session.hook('context'", text)
-        self.assertIn('use the `ask` tool', text)
+        self.assertIn('use only the `ask` tool', text)
+        self.assertIn('native `question` tool is disabled', text)
         self.assertIn('Never print tool-call JSON', text)
 
     def test_readme_and_project_registration(self):
