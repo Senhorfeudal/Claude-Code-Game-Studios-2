@@ -43,6 +43,7 @@ class KeylessPluginTests(unittest.TestCase):
             "'oneOf', 'anyOf', 'allOf', 'not', 'const', 'enum'",
             "invalid_function_parameters",
             "top-level `not`",
+            "Never print tool-call JSON",
             "sanitizeSchemas(event)",
             "No system note is",
         ):

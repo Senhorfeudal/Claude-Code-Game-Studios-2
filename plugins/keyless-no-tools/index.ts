@@ -8,7 +8,7 @@
 
 const SHORT_SYSTEM = 'You are a helpful assistant. Answer concisely.'
 const NO_TOOLS_SYSTEM =
-  'This lane has no tools. Do not delegate to subagents and do not call question, write or edit. Answer directly; if the task needs tools or a write, hand it back to the orchestrator.'
+  'This lane has no tools. Do not delegate to subagents and do not call question, write or edit. Answer directly; if the task needs tools or a write, hand it back to the orchestrator. Never print tool-call JSON or raw tool payloads: if you must ask the user something, write it as short numbered text with the options.'
 const OVH_FALLBACK_SYSTEM =
   'If this lane returns HTTP 429, retry once with a short delay. If it still fails, tell the orchestrator to switch to kilo-free (kilo-auto/free or openrouter/free). Never ask the user for an API key.'
 

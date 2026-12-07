@@ -166,6 +166,9 @@ question to silently retry.
   text in the user-visible reply: the question, one line per option with its
   label and context, and a free-text answer line. Never leave it only in
   reasoning.
+- Never leave raw tool JSON as the question: rewrite the payload as formatted
+  numbered text (question, one line per option with its label and context, a
+  free-text answer line).
 - Wait for that answer before writing, committing, pushing, or picking an option
   on the user's behalf. A text fallback is still a question; silence is not
   consent.

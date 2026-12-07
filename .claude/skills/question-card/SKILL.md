@@ -64,6 +64,9 @@ If `question` errors, is interrupted, or renders no visible widget:
   preamble.
 - Never treat a skipped or dismissed answer as an answer: re-ask or fall back to
   numbered text.
+- Never print tool-call JSON or a raw payload as the question. If the widget does
+  not render, rewrite it as formatted numbered text (the question, one line per
+  option, a free-text line) and wait.
 - If the user answers in free text, interpret it against the offered options and
   confirm when needed.
 - Do not repeat the same question through two channels in the same turn.

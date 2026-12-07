@@ -46,8 +46,9 @@ or the general programmers for a Web project.
   `permissions`, skill `metadata.opencode/autoinvoke`, and `steps` instead.
 - Hooks are not native to OpenCode. `.opencode/plugins/ccgs-bridge/index.js`
   forwards commit/push and asset/write validation to the existing bash hooks;
-  `plugins/keyless-no-tools` adapts keyless providers without tools and handles
-  OVH rate limits.
+  `plugins/question-watchdog` republishes an unresolved question as numbered
+  text; `plugins/keyless-no-tools` adapts keyless providers without tools and
+  handles OVH rate limits.
 - The native `/etc/opencode` layer has higher precedence outside this repo.
   After editing agents, skills, commands or plugins, regenerate with
   `python3 .opencode/scripts/generate-opencode-layer.py` and mirror it with

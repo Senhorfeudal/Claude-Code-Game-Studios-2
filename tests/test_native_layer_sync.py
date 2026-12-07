@@ -46,7 +46,7 @@ class NativeLayerSourceTests(unittest.TestCase):
             'payload = api_data("/api/skill", min_items=len(expected))',
             'payload = api_data("/api/command", min_items=len(expected_cmds))',
             'payload = api_data("/api/agent", min_items=len(expected_agents))',
-            'payload = api_data("/api/plugin", min_items=2)',
+            'payload = api_data("/api/plugin", min_items=3)',
         ):
             self.assertIn(token, text, f"verify-port lost: {token}")
 

@@ -15,7 +15,7 @@ under `.claude/`; the generated layer lives under `.opencode/` and is produced b
 | `.claude/agents/<id>.md` | `.opencode/agents/<id>.md` with `mode: subagent` |
 | `.claude/settings.json` permissions | `permissions` in `.opencode/opencode.jsonc` |
 | `.claude/hooks/*.sh` validators | `.opencode/plugins/ccgs-bridge/index.js` (tool hooks) |
-| ~~Optional question watchdog~~ | ~~`plugins/question-watchdog/index.ts` loaded from config~~ — removed: the native `question` widget needs no watchdog |
+| Optional question watchdog | `plugins/question-watchdog/index.ts` loaded from config |
 | `project.yaml` | unchanged — framework behaviour config, not OpenCode config |
 
 Regenerate the layer after editing upstream skills or agents:
@@ -129,7 +129,7 @@ effective directory is `$OPENCODE_CONFIG_DIR`
 ├── skills/                 # 83 upstream skills, including references/
 ├── commands/               # 83 slash commands
 ├── agents/                 # 91 subagents (90 specialists + president)
-├── plugins/                # ccgs-bridge + keyless-no-tools
+├── plugins/                # ccgs-bridge + question-watchdog + keyless-no-tools
 ├── instructions/           # copies of this note and the full report
 └── .claude/                # validators and helper scripts used by the bridge
 ```
