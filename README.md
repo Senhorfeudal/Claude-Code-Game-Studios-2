@@ -1,5 +1,5 @@
 <p align="center">
-  <h1 align="center">OpenCode Dev Studios</h1>
+  <h1 align="center">Senhorfeudal Game Studios</h1>
   <p align="center"><strong>Port para OpenCode V2</strong></p>
   <p align="center">
     Describe a game — or an app/tool. OpenCode asks which one first, writes a
