@@ -64,7 +64,7 @@ class QuestionWatchdogTests(unittest.TestCase):
         self.assertIn('export const extractQuestionsJson', text)
         self.assertIn("part?.type === 'text'", text)
         self.assertIn('formatQuestion({ questions: leaked }', text)
-        self.assertIn('never write tool-call markup', text)
+        self.assertIn('SQML is not supported by OpenCode', text)
 
     def test_fallback_is_visible_and_answerable(self):
         text = PLUGIN.read_text(encoding='utf-8')
@@ -74,9 +74,13 @@ class QuestionWatchdogTests(unittest.TestCase):
         self.assertIn('Never print tool-call JSON', text)
         self.assertIn('lastPublished', text, 'duplicate fallbacks must be suppressed')
         self.assertIn('clearSession(sessionID)', text)
-        # Cross-instance dedupe: check the shared transcript before publishing.
+        # Cross-instance dedupe: shared transcript check + filesystem lock.
         self.assertIn("message?.type === 'synthetic'", text)
         self.assertIn('Math.random()', text)
+        self.assertIn('export const shortHash', text)
+        self.assertIn('const acquireLock', text)
+        self.assertIn("import('node:fs')", text)
+        self.assertIn("openSync(file, 'wx')", text)
 
     def test_fallback_follows_the_question_language(self):
         text = PLUGIN.read_text(encoding='utf-8')

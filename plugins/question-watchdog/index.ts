@@ -54,6 +54,15 @@ export const detectLanguage = (text: string): Lang => {
 // parameter name="questions">[{...}]. The runtime does not understand that
 // syntax, so the payload reaches the user as raw JSON. Extract the JSON array
 // (balanced brackets, string-aware) so it can be reformatted.
+// Short stable hash used for the cross-instance lock file names.
+export const shortHash = (text: string): string => {
+  let hash = 5381
+  for (let index = 0; index < text.length; index += 1) {
+    hash = ((hash * 33) ^ text.charCodeAt(index)) >>> 0
+  }
+  return hash.toString(16)
+}
+
 // Stable key for a question payload: whitespace and casing differences in the
 // same leaked question must not produce a second fallback message.
 export const payloadKey = (sessionID: string, payload: unknown): string =>
@@ -159,8 +168,35 @@ export default {
     }
 
     // Several watchdog instances can run at once (global + project + reloads),
-    // each with its own memory. Before publishing, wait a little and check the
-    // shared transcript so one question produces exactly one fallback.
+    // each with its own memory. A filesystem lock serializes them: only the
+    // instance that creates the lock file publishes; the others drop the copy.
+    const LOCK_DIR = '/tmp/opencode/question-watchdog-locks'
+    const LOCK_MS = 5 * 60 * 1000
+    const acquireLock = async (key: string): Promise<boolean> => {
+      try {
+        const fs: any = await import('node:fs')
+        fs.mkdirSync(LOCK_DIR, { recursive: true })
+        const file = `${LOCK_DIR}/${key}.lock`
+        try {
+          const fd = fs.openSync(file, 'wx')
+          fs.writeSync(fd, String(Date.now()))
+          fs.closeSync(fd)
+          return true
+        } catch {
+          try {
+            if (Date.now() - fs.statSync(file).mtimeMs > LOCK_MS) {
+              fs.rmSync(file, { force: true })
+              return acquireLock(key)
+            }
+          } catch {}
+          return false
+        }
+      } catch {
+        return true // no filesystem access: publishing beats losing the fallback
+      }
+    }
+
+    // Before publishing, wait a little and check the shared transcript too.
     const publishText = async (sessionID: string, text: string) => {
       const normalized = text.replace(/\s+/g, ' ').trim().toLowerCase()
       const previous = lastPublished.get(sessionID)
@@ -171,6 +207,7 @@ export default {
         if (oldest !== undefined) lastPublished.delete(oldest)
       }
       await new Promise((resolve) => setTimeout(resolve, 150 + Math.random() * 250))
+      if (!(await acquireLock(shortHash(normalized)))) return
       try {
         const messages = await ctx.session.context({ sessionID })
         const list = Array.isArray(messages) ? messages : []
@@ -269,7 +306,7 @@ export default {
     await ctx.session.hook('context', (event: any) => {
       event.system.push({
         type: 'text',
-        text: 'Question delivery: call the question tool this project provides directly (`ask` when the question-widget plugin is loaded, otherwise the native `question` tool; see the `question-card` skill), with no reasoning before the call, one question per call with 2-4 options and no multiple selection. If the widget errors, is interrupted, or does not render, immediately restate the same question as short numbered text in your visible reply, keep a free-text answer option, and wait for the answer before writing or committing anything. Never print tool-call JSON or a raw tool payload as the question, and never write tool-call markup (SQML, XML or JSON) as text instead of calling the tool. Language matching: detect the user\'s language from their message and use it for all prose, questions, option labels and descriptions, reports and approval asks; keep code, commands, paths, ids and verdict keywords unchanged, default to Portuguese when there is no signal, and switch when the user switches.',
+        text: 'Question delivery: call the question tool this project provides directly (`ask` when the question-widget plugin is loaded, otherwise the native `question` tool; see the `question-card` skill), with no reasoning before the call, one question per call with 2-4 options and no multiple selection. If the widget errors, is interrupted, or does not render, immediately restate the same question as short numbered text in your visible reply, keep a free-text answer option, and wait for the answer before writing or committing anything. SQML is not supported by OpenCode: never emit SQML tool-call syntax or any tool-call markup (XML or JSON) as text; always call tools through the native tool API. Never print tool-call JSON or a raw tool payload as the question. Language matching: detect the user\'s language from their message and use it for all prose, questions, option labels and descriptions, reports and approval asks; keep code, commands, paths, ids and verdict keywords unchanged, default to Portuguese when there is no signal, and switch when the user switches.',
       })
     })
 

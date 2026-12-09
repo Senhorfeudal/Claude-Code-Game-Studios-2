@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { detectLanguage, extractQuestionsJson, formatQuestion, payloadKey } from './index.ts'
+import { detectLanguage, extractQuestionsJson, formatQuestion, payloadKey, shortHash } from './index.ts'
 
 test('detectLanguage recognises the four supported languages', () => {
   assert.equal(detectLanguage('Qual opção você quer?'), 'pt')
@@ -63,4 +63,10 @@ test('payloadKey deduplicates the same question across wording differences', () 
   assert.equal(a, b)
   assert.notEqual(a, payloadKey('ses_2', [{ header: 'Gravar', question: 'Posso?' }]))
   assert.notEqual(a, payloadKey('ses_1', [{ header: 'Outra', question: 'Posso?' }]))
+})
+
+test('shortHash is stable and differs for different questions', () => {
+  assert.equal(shortHash('Aprova?'), shortHash('Aprova?'))
+  assert.notEqual(shortHash('Aprova?'), shortHash('Aprova a seção?'))
+  assert.match(shortHash('x'), /^[0-9a-f]+$/)
 })
