@@ -73,8 +73,8 @@ skills:
     spec: studio-tests/skills/pipeline/create-epics.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: high
@@ -84,8 +84,8 @@ skills:
     spec: studio-tests/skills/pipeline/create-stories.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: high
@@ -95,8 +95,8 @@ skills:
     spec: studio-tests/skills/pipeline/dev-story.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: high
@@ -106,8 +106,8 @@ skills:
     spec: studio-tests/skills/pipeline/create-control-manifest.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: high
@@ -117,8 +117,8 @@ skills:
     spec: studio-tests/skills/pipeline/propagate-design-change.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: high
@@ -128,8 +128,8 @@ skills:
     spec: studio-tests/skills/authoring/architecture-decision.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: high
@@ -139,8 +139,8 @@ skills:
     spec: studio-tests/skills/pipeline/map-systems.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: high
@@ -150,8 +150,8 @@ skills:
     spec: studio-tests/skills/pipeline/vertical-slice.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: high
@@ -161,8 +161,8 @@ skills:
     spec: studio-tests/skills/authoring/design-system.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: high
@@ -172,8 +172,8 @@ skills:
     spec: studio-tests/skills/analysis/consistency-check.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: high
