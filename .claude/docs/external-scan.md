@@ -71,6 +71,18 @@ where it lives so it can be reimplemented independently.
   drives a suggestion needs a second independent source or an explicit `Medium`/
   `Low` confidence. `NOT ASSESSED` is preferred to a confident guess.
 
+## Consuming the scan
+
+- A consuming skill reads the proposals before it builds its own options for
+  that decision, and presents each `proposed` row as written: adopt, defer or
+  reject, with the Spy's recommendation first.
+- It never regenerates the proposal set from the same research, and never
+  substitutes a different option silently. When its own default suggestion
+  conflicts with a proposal, the proposal is shown first and the default is
+  labelled as an alternative with the reason.
+- It adds an option only when no proposal covers the decision (for example
+  "research another target" or "decide without external research").
+
 ## Approval boundary
 
 1. `@spy` returns four parts only: sourced brief, local comparison, typed

@@ -135,7 +135,10 @@ Return exactly these sections, in this order:
 2. **Sector results** — one line per sector, grouped by batch: `sector — status — path — one-line finding`.
 3. **Decisions needed** — every open question from the sectors, grouped by owner,
    as 2-4 options with one-sentence descriptions and `(Recommended)` on your pick.
-   Return them to the orchestrator; do not call the question tool yourself.
+   A sector's own options and recommendation pass through verbatim; if you
+   disagree, add one labelled alternative with your reason after them, never a
+   replacement set. Return them to the orchestrator; do not call the question
+   tool yourself.
 4. **Conflicts** — where two sectors disagree; name both sources and the shared
    parent who should arbitrate. Never invent a consensus.
 5. **NOT ASSESSED** — missing inputs, failed team skills, unchecked tools or tests.

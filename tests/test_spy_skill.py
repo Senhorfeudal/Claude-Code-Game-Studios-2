@@ -67,7 +67,7 @@ class SpySkillTests(unittest.TestCase):
         self.assertTrue(AGENT.is_file(), 'spy agent was removed')
         agent_text = AGENT.read_text(encoding='utf-8')
         self.assertIn('no question tool', agent_text)
-        self.assertIn('Question for the orchestrator', agent_text)
+        self.assertIn('Recommendation: ADOPT', agent_text)
 
 
 if __name__ == '__main__':

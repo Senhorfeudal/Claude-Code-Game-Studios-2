@@ -76,6 +76,12 @@ do not rewrite them into a longer essay or put the research table before the
 call. The user's answer is the decision; report only the chosen option and the
 sources needed to justify it.
 
+The agent's question and options are the decision set: never add, rename,
+reorder or replace them, and mark the option it recommended. The only extra
+options allowed, and only when absent, are "research another target" and
+"decide without external research". After the answer, do not re-open the
+decision or offer an alternative set the scan did not contain.
+
 After the answer, offer the scan for writing through the same widget: "May I
 write this to `design/external-scan.md`?" Write the file in the format from
 `.claude/docs/external-scan.md` only on explicit approval; mark proposals

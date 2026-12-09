@@ -249,10 +249,13 @@ Return **only** these four parts:
 2. **Local comparison** — 3-6 bullets: where the external pattern and the local
    project agree or differ, naming the local files you read.
 3. **Suggestions** — one row each: `Type | Suggestion | Reapplication | Evidence | Confidence | Owner skill/agent`. The owner is the repository skill or agent that could act on it (for example `/prototype`, `/design-system`, `/create-architecture`, `sw-*`, `gameplay-programmer`, `code-review`), never you. Follow `.claude/docs/external-scan.md` for the scan artifact and status rules.
-4. **Question for the orchestrator** — one question with 2-4 short options, a
-   recommendation and the trade-off in each option's description, so the
-   orchestrator can call its question widget directly. Add one line naming the
-   next most valuable research target.
+4. **Recommendation, then the question for the orchestrator** — one line
+   `Recommendation: ADOPT [N] · DEFER [M] · REJECT [K] — [reason]` ranking the
+   proposals above, then one question with 2-4 short options, the recommended
+   one marked, and the trade-off in each option's description, so the
+   orchestrator can call its question widget directly. Every option traces to a
+   proposal, or to the "research another target" / "decide without external
+   research" pair. Add one line naming the next most valuable research target.
 
 If the web returned nothing usable, say so and return the question anyway:
 `NOT ASSESSED — NO DATA` for the research brief, with the options "search with

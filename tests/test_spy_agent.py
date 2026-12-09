@@ -46,7 +46,8 @@ class SpyAgentTests(unittest.TestCase):
         self.assertIn('Research brief', text)
         self.assertIn('Local comparison', text)
         self.assertIn('Suggestions', text)
-        self.assertIn('Question for the orchestrator', text)
+        self.assertIn('Recommendation, then the question for the orchestrator', text)
+        self.assertIn('Recommendation: ADOPT', text)
 
     def test_four_skills_trigger_spy(self):
         for name in SKILLS:
