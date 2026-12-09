@@ -346,3 +346,9 @@ If the verdict is FAIL, run `/smoke-check` again after fixing the issues."
 - **First soak should be `all` focus** — narrow focus (memory-only) is for
   regression soaks after a specific fix, not the first pass
 - **Ask before writing** — always confirm before creating the protocol file
+
+## Next Step
+
+Turn the observations into tracked work: `/bug-triage` when the soak found
+several issues, or `/bug-report` for one worth writing up now. Run
+`/soak-test` again after a fix to confirm it holds over a long session.

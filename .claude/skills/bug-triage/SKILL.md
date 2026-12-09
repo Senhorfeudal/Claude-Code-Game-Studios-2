@@ -281,3 +281,9 @@ If user declined write: Verdict: **BLOCKED** — user declined write.
   classifications as recommendations, not mandates
 - **Trend data is informational** — do not block work on trend findings alone;
   surface them as observations
+
+## Next Step
+
+Take the triaged list into `/sprint-plan` (or `/sprint-plan update`) to assign
+the bugs, and use `/bug-report` to write up any bug that still lacks a proper
+report.

@@ -350,3 +350,9 @@ describe what collaborative mode requires, not universal behavior.
   quarantined (noted in manifest) but not removed; they should be fixed by
   `/test-flakiness`
 - **Ask before writing** — always confirm before creating or updating the manifest
+
+## Next Step
+
+After several runs, `/test-flakiness` reads the CI history and decides which
+intermittent tests to quarantine or fix. Re-run `/regression-suite` after the
+fixes to confirm the matrix is clean.

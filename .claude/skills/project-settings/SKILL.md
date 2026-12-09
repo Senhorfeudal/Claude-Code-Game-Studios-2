@@ -503,3 +503,8 @@ Examples:
   suggest changing one — see `.claude/docs/settings-guidance.md` (advisory presets
   + change triggers). `effects-map.md` says what each setting does; that doc says
   which to pick.
+
+## Next Step
+
+Return to the workflow that sent you here, or run `/project-stage-detect` to
+see the project state with the new settings in effect.
