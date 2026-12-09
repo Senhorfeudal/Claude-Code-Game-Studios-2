@@ -301,7 +301,9 @@ If yes, write the file. Then update `prototypes/index.md` (create if it does not
 exist) — append one row to the vertical slice table: concept name, date, verdict,
 and a link to the REPORT.md. Note whether this was a first-run slice or a re-run
 after a PIVOT. The velocity log in this report is some of the most valuable data in
-the project — cross-reference it with sprint estimates.
+the project — cross-reference it with sprint estimates. At `workflow: minimal`
+there are no sprints: describe the velocity log as feeding the brief's build order
+instead.
 
 ---
 

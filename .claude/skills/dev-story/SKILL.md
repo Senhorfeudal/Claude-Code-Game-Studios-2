@@ -319,6 +319,7 @@ adds `Bash(<that executable> *)` to `.claude/settings.local.json`.
 - `[code root path]` — created / modified ([what])
 - `[test path]` — [N] test functions
 **Test evidence**: waived at `qa.level: minimal` — no test was required or written   (Logic/Integration at minimal, instead of the test line)
+**Retained screenshot**: required under `production/qa/evidence/[story-slug]/` before this story can be closed   (UI and Visual/Feel stories, at every `qa.level`; omit for other types)
 **Verification**: [command] — [exit code and result | parse NOT VERIFIED — <reason>]
 
 **Acceptance criteria**:

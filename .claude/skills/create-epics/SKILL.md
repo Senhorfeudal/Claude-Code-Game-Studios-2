@@ -106,7 +106,9 @@ per group of features that ship together. Every epic names its slug, since
 2. **What is in scope.** Each GDD's `## Summary` quick reference gives its layer and
    priority. A GDD with no Summary (older GDDs predate it) takes its layer from
    `design/gdd/systems-index.md`. Never treat an absent `## Summary` as an absent system:
-   it never drops one from scope.
+   it never drops one from scope. When the `^## Summary` scan matches none of the N
+   GDDs, say so once: "No `## Summary` sections found across [N] GDDs — scoping from
+   `systems-index.md` instead of Summary."
 3. **The architecture.** `docs/architecture/architecture.md` is required at both
    tiers: missing, stop with
    "No `docs/architecture/architecture.md` — run `/create-architecture` first." Never invent module boundaries.
@@ -162,9 +164,10 @@ Foundation-layer requirements at `standard`; any other untraced requirement at
 ```
 
 The warning, when it applies: "⚠️ [N] requirements in [system] have no Accepted ADR.
-Their stories will be written with no governing ADR, or Blocked on a Proposed one.
-Run `/architecture-decision` first if they need a decision, or go on and accept the
-gap."
+Their stories will be written with no governing ADR (`ADR: N/A`) and `Status: Ready`
+— a requirement whose only ADR is Proposed is Blocked instead, since `/create-stories`
+still sees that ADR. Run `/architecture-decision` first if they need a decision, or go
+on and accept the gap."
 
 Then ask, **for this epic alone**: "Shall I create Epic: [name]?" Options: Yes,
 create it / Skip this epic / Pause — I need to write ADRs first. Show and ask the
@@ -239,7 +242,7 @@ whole at every density.
 - Every acceptance criterion of design/gdd/[file].md verified
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
-  (a lead sign-off too for Visual/Feel)
+  (UI: each screen touched; Visual/Feel: also a lead sign-off)
 ```
 
 At `minimal`, the GDD line names `design/game-brief.md`, the Governing ADRs and GDD

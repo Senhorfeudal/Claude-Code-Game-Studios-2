@@ -11,8 +11,9 @@ else `unversioned`) differs from the story's `ADR Version`, or the ADR is
 Ask: "Story was written against ADR v[story date]. The ADR is now v[current].
 How do you want to go on?" Options:
 
-- **Re-read the changed ADR and refresh the story (Recommended).** Read the ADR's
-  Decision, Engine Compatibility and ADR Dependencies sections with
+- **Re-read the changed ADR and refresh the story (Recommended).** Check its size
+  with `wc -c` first: under ~50KB, read the ADR once; larger, read only its Decision,
+  Engine Compatibility and ADR Dependencies sections with
   `bash .claude/scripts/md-section.sh extract <adr> "Decision"` and the same for
   the other two. Then edit the story: `ADR Version` becomes the ADR's `version`
   (never today's date, or the next run mismatches again), and the ADR Decision
