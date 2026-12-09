@@ -161,7 +161,8 @@ lowers READY by itself.
   (`ADR: N/A — [reason]`, or `N/A (minimal — no ADRs)`). Blank fails.
 - [ ] **TR-ID valid**: each `TR-[system]-NNN` is in the registry with `status:
   active`. `deprecated` or `superseded-by` (quoted or not): NEEDS WORK, Fix: point
-  the story at the current requirement. Not in the registry: NEEDS WORK (the story
+  the story at the current requirement, or remove the reference when it no longer
+  applies. Not in the registry: NEEDS WORK (the story
   may predate it, or the registry needs `/architecture-review`). Passes with no
   TR-ID, or no registry.
 - [ ] **Manifest Version current**: the story's `Manifest Version` against the
@@ -213,6 +214,9 @@ lowers READY by itself.
   | `coarse` | 3 | 2 | 1 |
   | `balanced` | 2 | 2 | 1 |
   | `fine` | 1 | 1 | 1 |
+
+  Fix for an `ac_below_min` row: write specific, observable criteria (an input,
+  an action and a measurable result), never padding to reach the count.
 
 - [ ] **Performance noted**: a story touching the gameplay loop, rendering or
   physics states a budget, or "no performance impact expected — [reason]".

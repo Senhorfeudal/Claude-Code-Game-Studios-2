@@ -327,8 +327,10 @@ exists yet.
 **Then ask, before writing anything:** "How do you want to proceed?" Options:
 Close the story — mark it Complete and log notes (Recommended) / Close and log the
 advisory deviations as tech debt / Don't close yet — I'll fix things first / Close
-anyway, accepting the deviations. On BLOCKED or NOT ASSESSED, recommend "Don't close
-yet" and list what must change. Closing such a story is a `scope_changes` decision:
+anyway, accepting the deviations. On COMPLETE and COMPLETE WITH NOTES this ask
+always appears. On BLOCKED or NOT ASSESSED it does not: report the verdict, list
+what must change and recommend "Don't close yet"; show the menu only when the user
+explicitly asks to close anyway. Closing such a story is a `scope_changes` decision:
 when the `automation_always_ask` line lists it, ask in every automation mode, even
 when the user's own request is what got here. Write only on an explicit choice to
 close.
@@ -343,8 +345,9 @@ close.
    ## Completion Notes
    **Completed**: [date]
    **Criteria**: [X/Y passing] ([deferred items])
-   **Deviations**: [None, or the advisory ones]
+   **Deviations**: [None, or each deviation kept (advisory or accepted blocking)]
    **Test Evidence**: [path, or "waived at qa.level minimal", or "none required"]
+   **Code Review**: [lean: the answer to the /code-review question | full: LP-CODE-REVIEW verdict | solo: skipped]
    **Reviewed by**: [value]
    **Same-seed run**: [a grown game only: the line as /dev-story gave it]
 
