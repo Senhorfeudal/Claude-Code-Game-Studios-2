@@ -126,11 +126,7 @@ Any stop above: no agent runs. Go to Phase 7 and write the BLOCKED checkpoint.
 
 ## Phase 3: Mark it In Progress
 
-Before any agent, ask once: "May I mark this story In Progress? This sets `Status`
-and `Last Updated` in [story path] and its entry in `production/sprint-status.yaml`,
-and at the end lists the files changed under its `## Files`." Leave the sprint file
-out of the question when it does not exist. Put what you will do next before the
-question: the question is the last thing in the reply. On yes:
+Before any agent, ask once: "May I mark this story In Progress and implement the files it lists? This sets `Status` and `Last Updated` in [story path] and its entry in `production/sprint-status.yaml`, then hands the files under its `## Files` (and the test at [test path], when the story names one) to the programmer agent. At the end I list the files changed under `## Files`." Leave the sprint file out of the question when it does not exist, and drop the test clause when the story names no test path. Put what you will do next before the question: the question is the last thing in the reply. On yes:
 
 - `bash .claude/scripts/md-section.sh set-field <story> Status "In Progress"`, then
   `set-field <story> "Last Updated" <YYYY-MM-DD> --after Status`. At `minimal` the
