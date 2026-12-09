@@ -107,3 +107,9 @@ question:
 ```
 
 Then wait for the user's answer before writing anything.
+
+## Next Step
+
+Hand the answer back to the skill that asked and continue its flow. When the
+widget is unavailable, keep the numbered-text fallback above and wait for the
+reply before writing or committing anything.

@@ -1,7 +1,7 @@
 ---
 name: cleartmp
 description: "Permanently clear all contents of the OpenCode scratch directory /tmp/opencode after two explicit confirmations. The directory itself is kept; no path is accepted and nothing outside that directory is touched."
-argument-hint: ""
+argument-hint: "(no arguments)"
 user-invocable: true
 allowed-tools: Read, Glob, AskUserQuestion, Bash(bash "*/.claude/scripts/cleartmp.sh" *)
 model: haiku
