@@ -9,6 +9,8 @@ metadata:
 
 Load the complete upstream skill at `.claude/skills/cleartmp/SKILL.md` with the `read` tool and follow it in full. If this workspace has no `.claude/skills` directory (global install), read `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/cleartmp/SKILL.md` instead. Read any `references/` or scripts it names from that same directory, not from this wrapper.
 
+Expected arguments: (no arguments)
+
 ## Tool-name mapping (Claude Code → OpenCode)
 
 - `AskUserQuestion` → OpenCode native `question` widget (via the
