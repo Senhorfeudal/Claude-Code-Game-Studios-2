@@ -6,8 +6,8 @@ skills:
     spec: studio-tests/skills/gate/gate-check.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: critical
@@ -17,8 +17,8 @@ skills:
     spec: studio-tests/skills/review/design-review.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: critical
@@ -28,8 +28,8 @@ skills:
     spec: studio-tests/skills/readiness/story-readiness.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: critical
@@ -39,8 +39,8 @@ skills:
     spec: studio-tests/skills/readiness/story-done.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: critical
@@ -50,8 +50,8 @@ skills:
     spec: studio-tests/skills/review/review-all-gdds.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: critical
@@ -61,8 +61,8 @@ skills:
     spec: studio-tests/skills/review/architecture-review.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: critical
