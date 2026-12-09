@@ -208,7 +208,7 @@ export default {
     await ctx.session.hook('context', (event: any) => {
       event.system.push({
         type: 'text',
-        text: 'Question delivery in this project: use only the `ask` tool (repo-native widget) for every user decision; the native `question` tool is disabled while this plugin is loaded. Never print tool-call JSON or markup (SQML, XML, JSON) as text; if no widget can be used, write the question as short numbered text with a free-text answer line.',
+        text: 'Question delivery in this project: use only the `ask` tool (repo-native widget) for every user decision; the native `question` tool is disabled while this plugin is loaded. SQML is not supported by OpenCode: never emit SQML tool-call syntax or tool-call markup (XML, JSON) as text. Never print tool-call JSON or a raw payload; if no widget can be used, write the question as short numbered text with a free-text answer line.',
       })
     })
 

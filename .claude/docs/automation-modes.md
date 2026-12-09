@@ -173,8 +173,9 @@ question to silently retry.
   reasoning.
 - Never leave raw tool JSON as the question: rewrite the payload as formatted
   numbered text (question, one line per option with its label and context, a
-  free-text answer line). The same applies to tool-call markup written as text
-  (SQML, XML or JSON): never emit it instead of calling the tool.
+  free-text answer line). SQML is not supported by OpenCode: never emit SQML
+  tool-call syntax (or XML/JSON tool-call markup) as text instead of calling
+  the tool.
 - Wait for that answer before writing, committing, pushing, or picking an option
   on the user's behalf. A text fallback is still a question; silence is not
   consent.
