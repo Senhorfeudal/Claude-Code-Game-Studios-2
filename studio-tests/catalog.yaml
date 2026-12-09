@@ -1325,7 +1325,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-appwizzy
@@ -1333,7 +1333,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-base44
@@ -1341,7 +1341,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-bolt
@@ -1349,7 +1349,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-claude-code
@@ -1357,7 +1357,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-cline
@@ -1365,7 +1365,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-co-dev
@@ -1373,7 +1373,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-codex
@@ -1381,7 +1381,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-continue
@@ -1389,7 +1389,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-create
@@ -1397,7 +1397,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-cursor
@@ -1405,7 +1405,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-databutton
@@ -1413,7 +1413,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-devika
@@ -1421,7 +1421,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-devin
@@ -1429,7 +1429,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-floot
@@ -1437,7 +1437,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-forge
@@ -1445,7 +1445,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-gemini-cli
@@ -1453,7 +1453,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-gpt-engineer
@@ -1461,7 +1461,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-gpt-pilot
@@ -1469,7 +1469,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-heyboss
@@ -1477,7 +1477,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-kortix
@@ -1485,7 +1485,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-leap
@@ -1493,7 +1493,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-looptroop
@@ -1501,7 +1501,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-lovable
@@ -1509,7 +1509,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-magically
@@ -1517,7 +1517,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-memex
@@ -1525,7 +1525,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-mocha
@@ -1533,7 +1533,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-openbitfun
@@ -1541,7 +1541,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-opencode
@@ -1549,7 +1549,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-opendevin
@@ -1557,7 +1557,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-openhands
@@ -1565,7 +1565,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-orkas
@@ -1573,7 +1573,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-probz
@@ -1581,7 +1581,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-replit
@@ -1589,7 +1589,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-smol-developer
@@ -1597,7 +1597,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-swe-agent
@@ -1605,7 +1605,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-tooljet
@@ -1613,7 +1613,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   - name: sw-windsurf
@@ -1621,7 +1621,7 @@ agents:
     last_spec: ""
     last_spec_result: ""
     last_category: "2026-12-09"
-    last_category_result: NOT ASSESSED
+    last_category_result: PASS
     category: software
 
   # End software agents

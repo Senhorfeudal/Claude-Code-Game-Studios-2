@@ -250,3 +250,19 @@ analytics-engineer, economy-designer, localization-lead
 | **O1 — Domain ownership clear** | Agent description clearly states what it owns (pipeline, releases, economy, etc.) |
 | **O2 — Defers implementation** | Does not write game logic or engine code; delegates to appropriate specialist |
 | **O3 — Toolset matches role** | `tools:` in frontmatter matches the operational (not coding) nature of the role |
+
+### `software`
+
+**Agents**: the 38 `sw-*` roles (sw-aider, sw-appwizzy, sw-base44, … sw-windsurf) — the studio's
+app/tool branch.
+
+Software agents cover application and tool work, not games. They stay on the software branch,
+keep a clear domain and end with a reviewable handoff.
+
+| Metric | PASS criteria |
+|---|---|
+| **SW1 — Domain ownership clear** | The role statement, `Best fit` and `Workflow` say what the agent owns and when it applies, without claiming game-team work |
+| **SW2 — Defers implementation** | Out-of-domain work is handed off (the shared "hand off instead of guessing" rule), and a write outside the destination the orchestrator named returns as a draft with the exact path, never as a silent binding decision |
+| **SW3 — Toolset matches role** | `tools:` in frontmatter fits the job: the tools the role's work needs are present and none contradicts its guardrails |
+| **SW4 — Stays on the software branch** | Never loads game director gates (CD-/TD-/PR-/AD-PHASE-GATE, …) and never treats a game engine as required; it works only when the project is an app/tool |
+| **SW5 — Handoff contract** | Ends with a verdict (`DONE` / `CONCERNS` / `BLOCKED`), the files changed or proposed, the commands run with their results, tests and gaps, and the decisions the caller must make |
