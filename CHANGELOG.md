@@ -10,6 +10,8 @@ existing project on the older config files.
 
 ## [Unreleased]
 
+## [1.8.2] — 2026-12-12
+
 **Added**
 
 - **`bump-version.py`.** One command updates every file that carries the

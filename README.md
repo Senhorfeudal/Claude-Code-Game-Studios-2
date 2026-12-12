@@ -22,7 +22,7 @@
 > providers are configured, so no API key, signup or card is needed. Verification:
 > **190 Python tests OK** (skips depend on the device) and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
-> browser is installed. Current release: **v1.8.1** (2026-12-12).
+> browser is installed. Current release: **v1.8.2** (2026-12-12).
 
 ---
 
