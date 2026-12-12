@@ -2,6 +2,12 @@
 
 When authoring or editing files in this directory, follow these standards.
 
+> **OpenCode sessions:** `.claude/...` paths resolve as-is in a project
+> checkout; in a global install they live under `$OPENCODE_CONFIG_DIR`
+> (`skills/`, `agents/`, `docs/`, `rules/`, `hooks/`). The full mapping is in
+> `.opencode/OPENCODE-PORT.md` (global install:
+> `$OPENCODE_CONFIG_DIR/instructions/OPENCODE-PORT.md`).
+
 ## GDD Files (`design/gdd/`)
 
 The 8 GDD sections, in order:

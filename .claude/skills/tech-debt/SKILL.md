@@ -108,6 +108,10 @@ impact) in one reply, each as a short list of its options, and stop: whoever
 called you asks the user. Nothing goes into the register until the answers
 come back.
 
+Objective: return the three answers (category, effort, impact) for this entry
+without guessing any of them. Re-check each answer against the description and
+affected files before it goes into the register.
+
 Then use `AskUserQuestion` to collect the **category**:
 - Prompt: "What category does this tech debt belong to?"
 - Options:

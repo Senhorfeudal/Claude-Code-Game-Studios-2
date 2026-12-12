@@ -74,21 +74,29 @@ class GeneratedLanguageMatchingTests(unittest.TestCase):
             AGENT_HEADING, AGENT_MARKERS, 91,
         )
 
-    def test_generated_wrappers_and_commands_keep_the_clause(self):
+    def test_generated_wrappers_keep_the_clause(self):
         assert_contract(
             self, sorted((ROOT / ".opencode/skills").glob("*/SKILL.md")),
             WRAPPER_HEADING, WRAPPER_MARKERS, 83,
         )
-        assert_contract(
-            self, sorted((ROOT / ".opencode/commands").glob("*.md")),
-            WRAPPER_HEADING, WRAPPER_MARKERS, 83,
-        )
+
+    def test_generated_commands_are_only_the_skill_mention(self):
+        # Commands carry no prompt of their own: the skill body (which keeps the
+        # language-matching clause) is loaded through the @<id> mention.
+        commands = sorted((ROOT / ".opencode/commands").glob("*.md"))
+        self.assertEqual(len(commands), 83)
+        offenders = []
+        for path in commands:
+            body = path.read_text(encoding="utf-8").rsplit("---", 1)[-1].strip()
+            if body != f"@{path.stem} $ARGUMENTS":
+                offenders.append(f"{path.name}: {body!r}")
+        self.assertEqual(offenders, [], "\n".join(offenders[:20]))
 
     def test_generator_emits_the_clause(self):
         generator = (ROOT / ".opencode/scripts/generate-opencode-layer.py").read_text(encoding="utf-8")
         self.assertIn("LANGUAGE_MATCHING", generator)
         self.assertIn("lines += [TOOL_MAPPING, LANGUAGE_MATCHING]", generator)
-        self.assertIn("LANGUAGE_MATCHING,\n        ]", generator)
+        self.assertIn('f"@{skill_id} $ARGUMENTS"', generator)
 
 
 class RuntimeLanguageMatchingTests(unittest.TestCase):

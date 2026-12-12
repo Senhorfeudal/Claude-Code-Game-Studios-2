@@ -17,10 +17,10 @@
   <a href="https://code.claude.com/docs"><img src="https://img.shields.io/badge/built%20for-Claude%20Code-f5f5f5?logo=anthropic" alt="Original template: Claude Code"></a>
 </p>
 
-> **Current state — 2026-11-29:** 91 agents (90 specialists + `president`), 83 skills
+> **Current state — 2026-12-12:** 91 agents (90 specialists + `president`), 83 skills
 > and 83 commands. All agents carry the same anti-error contract. Only keyless
 > providers are configured, so no API key, signup or card is needed. Verification:
-> **181 Python tests OK** (skips depend on the device) and `verify-port.py` **4 PASS / 0 FAIL** without a server (API checks are `NOT ASSESSED`).
+> **190 Python tests OK** (skips depend on the device) and `verify-port.py` **10 PASS / 0 FAIL**.
 > The Web/Android smoke check is **`NOT ASSESSED`** on this device because no
 > browser is installed. Current release: **v1.8.1** (2026-12-12).
 

@@ -18,6 +18,7 @@ of the template to the next.
 ## Table of Contents
 
 - [Upgrade Strategies](#upgrade-strategies)
+- [v1.3.0 → v1.8.1](#v130--v181)
 - [v1.2.0 → v1.3.0](#v120--v130)
 - [v1.1.3 → v1.2.0](#v113--v120)
 - [v1.1.2 → v1.1.3](#v112--v113)
@@ -171,6 +172,52 @@ Best when: you didn't use git to set up the template (just downloaded a zip).
    file the list marks as yours, such as `.claude/docs/technical-preferences.md`.
 3. For files under **"Merge carefully"**, open both versions side-by-side
    and manually merge the structural changes while keeping your content.
+
+---
+
+## v1.3.0 → v1.8.1
+
+**Released:** 2026-12-12
+**Commit range:** `v1.3.0..v1.8.1`
+**Key themes:** the native OpenCode port (agents, skills, commands, plugins),
+question delivery that survives OpenCode Mobile, in-chat team orchestration,
+AI TEAM at any rigor, project-wide language matching, agent cards, `/cleartmp`
+and subagent session handoffs.
+
+This is a **consolidated** section: it covers releases 1.4.0, 1.4.1, 1.5.0,
+1.6.0, 1.7.0, 1.8.0 and 1.8.1 in one pass. Each release's full notes are in
+`CHANGELOG.md`.
+
+### What Changed
+
+| Release | Highlights |
+|---------|------------|
+| **1.4.0** | First release under the Senhorfeudal Game Studios name. |
+| **1.4.1** | `/next-step` offers an action picker (24 agent routes, team routes first) instead of only reporting what comes next. |
+| **1.5.0** | Native OpenCode V2 port: `AGENTS.md`, skill wrappers, slash commands and 91 agents. `web-android-specialist` becomes the 90th specialist. All agents share the error-prevention contract (`UNVERIFIED`, `NOT ASSESSED`, no silent guesses). New `sync-system-layer.py`, `smoke-web-android.py`, `git-push-with-token.sh` and `plugins/keyless-no-tools`. Team skills run inline in the user's chat; subagents never own user questions. `@gamer`/`/gamer` is renamed `@spy`/`/spy`; new `/filesdelete`. |
+| **1.6.0** | Project-wide language matching in every agent and skill. AI TEAM runs in the main chat at any rigor, with a phase-aware work map, project profile, prototype gate and in-progress detection. README fully in English. |
+| **1.7.0** | Agent cards for all 91 agents. New `/cleartmp`. `sync-system-layer.py` gains `--dry-run` and `--uninstall`. `oc-ui_show` becomes the default question channel on OpenCode Mobile, with numbered-text fallback. CI gates for the port (ruff, shellcheck, generator drift, `verify-port.py`, plugin tests). |
+| **1.8.0** | Independent reviews are delegated to a subagent (fresh context, same conversation) instead of a new session: `/design-review`, `/design-system`, `/map-systems`, `/architecture-decision` and `/architecture-review`. The global install mirrors `.claude/docs`. |
+| **1.8.1** | Slash commands carry only `@<skill-id> $ARGUMENTS`, so the conversation shows the skill name like a built-in skill. |
+
+### How to Upgrade
+
+Follow the strategy that matches your repo in [Upgrade Strategies](#upgrade-strategies)
+below, then:
+
+1. **Take the template-owned folders whole:** `.claude/**` (hooks, scripts,
+   skills, agents, docs, genres, engines, rules), `.opencode/**`, `plugins/**`,
+   `studio-tests/**`, `tests/**`, `Makefile`, `AGENTS.md` and `docs/**`.
+2. **Merge, do not overwrite:** `project.yaml` (keep your `modes` and engine
+   settings; update `framework.version`), `CLAUDE.md`, `README.md` and
+   `.gitignore`.
+3. **Never touch:** `design/**`, `production/**`, `src/**`, your own engine
+   reference notes and project-local settings (`project.local.yaml`).
+4. **Reinstall the OpenCode layer if you use a global install:**
+   `python3 .opencode/scripts/sync-system-layer.py` (add `--dry-run` first to
+   preview).
+5. **Set the engine once if you have not:** `/setup-engine`, then check that
+   `CLAUDE.md` no longer says `[CHOOSE]`.
 
 ---
 

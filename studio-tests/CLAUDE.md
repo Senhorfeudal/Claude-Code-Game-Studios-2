@@ -1,4 +1,4 @@
-# Studio Tests — Claude Instructions
+# Studio Tests — Instructions (Claude Code and OpenCode)
 
 This folder is the quality assurance layer for the Senhorfeudal Game Studios skill/agent
 framework. It is self-contained and separate from any game project.
@@ -7,7 +7,7 @@ framework. It is self-contained and separate from any game project.
 
 | File | Purpose |
 |------|---------|
-| `catalog.yaml` | Master registry for all 75 skills and 51 agents. Contains category, spec path, and last-test tracking fields. Always read this first when running any test command. |
+| `catalog.yaml` | Master registry for the studio's skills and agents. Contains category, spec path, and last-test tracking fields. Always read this first when running any test command. |
 | `quality-rubric.md` | Category-specific pass/fail metrics. Read the matching `###` section for the skill's category when running `/skill-test category`. |
 | `skills/[category]/[name].md` | Behavioral spec for a skill — 5 or more test cases + protocol compliance assertions. |
 | `agents/[tier]/[name].md` | Behavioral spec for an agent — 5 or more test cases + protocol compliance assertions. |
@@ -76,7 +76,8 @@ A tier is the directory a spec lives in. The rubric category is the agent's
 1. Read `catalog.yaml` to get the `spec:` path and `category:` — from the
    `skills:` entry for a skill, the `agents:` entry for an agent
 2. Read the skill at `.claude/skills/[name]/SKILL.md` and every file in its
-   `references/` folder, or the agent at `.claude/agents/[name].md`
+   `references/` folder, or the agent at `.claude/agents/[name].md` (global
+   install: `$OPENCODE_CONFIG_DIR/skills/` and `$OPENCODE_CONFIG_DIR/agents/`)
 3. Read the project `CLAUDE.md` and the files it imports with `@`: every
    subagent receives them, so a rule stated there (for example a redirect in
    `coordination-rules.md`) counts as the skill's or agent's own

@@ -133,6 +133,9 @@ call `Agent` / `subagent` for a team or for a specialist:
 **Use context once — do not re-read.** Read the shared inputs **once** in this
 chat and keep only the sections each pass actually needs. Never re-open a whole
 document you already hold; a role performed inline has the same context you do.
+Each pass has one objective: produce its artifact and list the decisions it
+made. Re-check the section you are about to write against the copy you hold,
+not by re-reading the whole document.
 
 **Present each pass compactly.** In the chat, give the artifact path, ≤5
 bullets of decisions, and any BLOCKED/CONCERNS items, one line each. Do not
@@ -210,6 +213,8 @@ Then use `AskUserQuestion` with options:
 Do NOT invent or assume patterns from the feature name or GDD alone. If the user chooses (b), explicitly instruct ui-programmer in Phase 3 to treat all patterns as new and document them in `design/ux/interaction-patterns.md` when implementation is complete. Note the pattern library status (created / absent / updated) in the final summary report.
 
 Summarize the context in a brief for the ux-designer: what the player is doing, what they need, what constraints apply, and which existing patterns are relevant.
+
+The brief's objective is explicit: ask the ux-designer to design the spec from that context, not to infer it. Re-check the brief against the five inputs before passing it — every absent document must be named as absent, never silently omitted.
 
 ### Phase 1b: UX Spec Authoring
 

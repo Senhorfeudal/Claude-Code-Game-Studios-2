@@ -127,6 +127,7 @@ __pycache__/
 *.pyc
 node_modules/
 .npm/
+.venv/
 
 # === Archives ===
 *.zip

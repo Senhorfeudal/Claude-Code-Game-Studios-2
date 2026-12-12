@@ -10,6 +10,37 @@ existing project on the older config files.
 
 ## [Unreleased]
 
+**Added**
+
+- **`bump-version.py`.** One command updates every file that carries the
+  framework version (`project.yaml`, `README.md`,
+  `.claude/hooks/update-check.sh`, `CHANGELOG.md`), refuses a version that is
+  not newer and fails loudly if a file changed shape. Covered by
+  `tests/test_bump_version.py`.
+- **`Makefile`.** `make check` mirrors the CI workflow locally (tests,
+  generated-layer drift, shell syntax, port checks) and creates a gitignored
+  `.venv/` on first use.
+
+**Changed**
+
+- **`UPGRADING.md` covers v1.3.0 → v1.8.1.** One consolidated section for the
+  seven releases since 1.3.0, with the merge/overwrite guidance.
+- **Delegation briefs state objective and re-check.** `team-ui`, `tech-debt`,
+  `ux-design` and `vertical-slice` now say what each delegated pass must return
+  and to re-check it, as `agent-check.sh` observes.
+- **Directory instruction files note the OpenCode layout.** `design/`,
+  `docs/`, `src/` and `studio-tests/` `CLAUDE.md` files point to
+  `.opencode/OPENCODE-PORT.md` for the global-install paths.
+
+**Fixed**
+
+- **`test_language_matching` after 1.8.1.** The command tests asserted the old
+  long wrapper; they now assert the new contract (`@<id> $ARGUMENTS`, with the
+  language clause supplied by the skill body).
+- **Stale counts.** The README current-state line (date, 190 tests, `10 PASS`
+  for `verify-port.py`) and the studio-tests registry row no longer hardcode
+  old numbers.
+
 ## [1.8.1] — 2026-12-12
 
 Commands now show only the skill name. Backward compatible: no configuration

@@ -158,6 +158,8 @@ specific sub-topics, additional context or coordination may be needed:
 
 When delegating to another agent via the `Agent` tool:
 - Provide: screen name, game concept summary, the specific question needing expert input
+- State the objective plainly: ask the agent to review that one question, not the whole spec
+- Re-check its analysis against this spec before presenting it; keep what holds, name what conflicts
 - The agent returns analysis to this session
 - This session presents the agent's output to the user
 - The user decides; this session writes to file

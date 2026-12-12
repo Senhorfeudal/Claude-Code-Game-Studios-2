@@ -319,7 +319,9 @@ instead.
 
 Pass: the full REPORT.md content, the validation question, game pillars and core
 fantasy from `design/gdd/game-concept.md` (or the pitch and "what they feel" line
-from `design/game-brief.md` at `rigor: minimal`).
+from `design/game-brief.md` at `rigor: minimal`). Do not ask the director to
+rewrite the recommendation and never let it write files: it returns a verdict
+only. Re-check that verdict against the gate's criteria before applying it.
 
 The creative director evaluates the vertical slice result against the game's
 creative vision and pillars and returns one of the gate's verdicts — APPROVE,

@@ -2,6 +2,12 @@
 
 When writing or editing game code in this directory, follow these standards.
 
+> **OpenCode sessions:** `.claude/...` paths resolve as-is in a project
+> checkout; in a global install they live under `$OPENCODE_CONFIG_DIR`
+> (`skills/`, `agents/`, `docs/`, `rules/`, `hooks/`). The full mapping is in
+> `.opencode/OPENCODE-PORT.md` (global install:
+> `$OPENCODE_CONFIG_DIR/instructions/OPENCODE-PORT.md`).
+
 ## Engine Version Warning
 
 The LLM's training data predates the pinned engine version.
