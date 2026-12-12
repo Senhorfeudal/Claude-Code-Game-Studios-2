@@ -10,6 +10,20 @@ existing project on the older config files.
 
 ## [Unreleased]
 
+## [1.8.1] — 2026-12-12
+
+Commands now show only the skill name. Backward compatible: no configuration
+change is required to upgrade.
+
+**Changed**
+
+- **Slash commands show only the skill name.** Each
+  `.opencode/commands/<id>.md` now carries only `@<id> $ARGUMENTS`; OpenCode
+  resolves the mention into a native `skill` tool call, so the conversation
+  displays the skill name like a built-in skill instead of the long wrapper
+  prompt. The skill body (project wrapper or upstream `SKILL.md`) supplies the
+  instructions.
+
 ## [1.8.0] — 2026-12-12
 
 Independent reviews now run as subagents in the same conversation instead of

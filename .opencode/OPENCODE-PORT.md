@@ -29,6 +29,10 @@ python3 .opencode/scripts/generate-opencode-layer.py
 - **Skill invocation.** OpenCode lists only the skill ID, name and description at
   each model step. The model loads one with the `skill` tool; the wrapper then
   instructs it to read the full upstream `SKILL.md` and its `references/`.
+- **Slash commands.** `.opencode/commands/<id>.md` carries only
+  `@<id> $ARGUMENTS`: OpenCode resolves the mention into a native `skill` tool
+  call, so the conversation shows just the skill name (as built-in skills do)
+  instead of a long wrapper prompt. The skill body supplies the instructions.
 - **`!`…`` preloads.** Claude Code expands inline shell blocks before a skill
   runs. OpenCode does not. The wrapper tells the model to run them with the
   `shell` tool. Most are:

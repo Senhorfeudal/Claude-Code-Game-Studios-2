@@ -164,21 +164,17 @@ def generate_skills() -> list[str]:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text("\n".join(lines), encoding="utf-8")
 
+        # The command body is only the skill mention plus the user's arguments.
+        # OpenCode resolves `@<skill-id>` into a native `skill` tool call, so the
+        # conversation shows just the skill name (as built-in skills do) instead
+        # of a long wrapper prompt. Everything the wrapper used to say lives in
+        # the skill itself (project wrapper or upstream SKILL.md).
         cmd = [
             "---",
             f"description: {scalar(description)}",
             "---",
             "",
-            (
-                f"Load the `{skill_id}` skill with the `skill` tool, read "
-                f"`.claude/skills/{skill_id}/SKILL.md` in full (global install: "
-                f"`${{OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}}/skills/{skill_id}/SKILL.md`), "
-                "and execute it to completion."
-            ),
-            "",
-            "User request / arguments: $ARGUMENTS",
-            "",
-            LANGUAGE_MATCHING,
+            f"@{skill_id} $ARGUMENTS",
         ]
         (OUT_COMMANDS / f"{skill_id}.md").write_text("\n".join(cmd), encoding="utf-8")
         ids.append(skill_id)
