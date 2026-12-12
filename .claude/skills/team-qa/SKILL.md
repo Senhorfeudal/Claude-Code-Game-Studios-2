@@ -341,7 +341,10 @@ The sign-off report format:
 **Conditions** (if any): [list what must be fixed before the build advances]
 
 ### Next Step
-[guidance based on verdict]
+[by verdict: APPROVED → "Run `/gate-check` to validate advancement.";
+ APPROVED WITH CONDITIONS → "Fix the conditions above, then re-run `/team-qa` or `/gate-check`.";
+ NOT APPROVED → "Resolve S1/S2 bugs and re-run `/team-qa` or targeted manual QA before advancing.";
+ NOT ASSESSED → "Supply the missing evidence (smoke check, blocked stories), then re-run `/team-qa`."]
 ```
 
 **Every story in scope gets a Test Coverage Summary row** — BLOCKED and

@@ -140,9 +140,11 @@ This skill follows the collaborative design principle at every step:
    - Phase 3: "May I create the skeleton?"
    - Phase 4 (each section): Design questions, approach options, draft approval
    - Phase 5: "May I update the entity registry? May I update the systems
-     index? What's next?" — **not** "Run design review?": §5c forbids offering
-     `/design-review` inline, because the reviewing agent must not inherit this
-     session's design history. Phase 5c presents the hand-off; it never asks.
+     index? What's next?" and "May I delegate `/design-review` to a subagent?":
+     §5c never runs `/design-review` inline in the authoring session, because
+     the reviewing agent must not inherit this session's design history. It
+     offers the subagent delegation instead (fresh context window, same chat) —
+     see `.claude/docs/subagent-handoffs.md`.
 3. **"May I write to [filepath]?"** before the skeleton and before each section write
 4. **Incremental writing**: Each section is written to file immediately after approval
 5. **Session state updates**: After every section write
@@ -169,7 +171,7 @@ shows context at or above 70%. If so, append this notice to the response:
 
 ## Recommended Next Steps
 
-- Run `/design-review design/gdd/[system-name].md` in a **fresh session** to validate the completed GDD independently
+- Delegate `/design-review design/gdd/[system-name].md` to a **subagent** (fresh context, same session) to validate the completed GDD independently
 - Run `/consistency-check` to verify this GDD's values don't conflict with other GDDs
 - Run `/map-systems next` to move to the next highest-priority undesigned system
 - Run `/gate-check technical-setup` when all MVP GDDs are authored and reviewed

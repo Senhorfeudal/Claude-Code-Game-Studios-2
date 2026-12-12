@@ -388,7 +388,7 @@ input (e.g. `/design-system [system]` for a GDD that does not exist).
 
 If NEEDS REVISION or MAJOR REVISION NEEDED, build the options from the findings:
 - `[A] Revise the GDD now — address blocking items together`
-- `[B] Stop here — revise in a separate session`
+- `[B] Stop here for now`
 - `[C] Accept as-is and move on` — include only when every finding is advisory
   (Required Before Implementation is empty). With any blocking item, offer [A]
   and [B] only.
@@ -400,12 +400,21 @@ Work through all blocking items, asking for design decisions only where you cann
 After all revisions are complete, show a summary table (blocker → fix applied) and use `AskUserQuestion` for a **post-revision closing widget**:
 
 - Prompt: "Revisions complete — [N] blockers resolved. What next?"
-- Note current context usage: if context is above ~50%, add: "(Recommended: /clear before re-review — this session has used X% context. A full re-review runs 5 agents and needs clean context.)"
+- Note current context usage: if context is above ~50%, add: "(Recommended: re-review via subagent — this session has used X% context; the subagent starts with a fresh context window.)"
 - Options:
-  - `[A] Re-review in a new session — run /design-review [doc-path] after /clear`
+  - `[A] Re-review now via subagent (Recommended) — fresh context, same session`
   - `[B] Accept revisions for now — mark In Review in the systems index; a re-review decides Approved`
   - `[C] Move to next system — /design-system [next-system] (#N in design order)`
   - `[D] Stop here`
+
+**If user selects [A] — Re-review via subagent:**
+
+Follow `.claude/docs/subagent-handoffs.md`: spawn the general-purpose subagent
+with the doc path and the resolved review mode, told to read this `SKILL.md`,
+run Phases 1-4 in `solo` mode, never ask a question, and return the Phase 4
+output. Its fresh context window replaces the `/clear` the handoff used to
+require. When it returns, present its report here and continue this Phase 5
+flow (tracking widgets, review log, next steps) in this session.
 
 In collaborative and guided modes, never end the revision flow with plain text —
 always close with this widget. In autonomous mode, summarize the outcome and

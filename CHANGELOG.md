@@ -10,6 +10,49 @@ existing project on the older config files.
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-12-12
+
+Independent reviews now run as subagents in the same conversation instead of
+sending you to a new session, and a global install carries the docs its helper
+scripts read. Backward compatible: no configuration change is required to
+upgrade.
+
+**Added**
+
+- **Subagent session handoffs.** A review that used to say "open a fresh
+  session" now delegates to a subagent in the current conversation. The
+  subagent gets a fresh context window of its own, runs the analysis phases
+  only, never asks a question, and returns any pending decision to the parent
+  session, which asks it with the question widget. The pattern is documented in
+  `.claude/docs/subagent-handoffs.md` and used by `/design-review`,
+  `/design-system`, `/map-systems`, `/architecture-decision` and
+  `/architecture-review`. Authoring that needs your decisions (`/design-system`,
+  `/architecture-decision`) still runs in your session.
+
+**Changed**
+
+- **`/design-review` post-revision widget.** `[A] Re-review now via subagent`
+  replaces "re-review in a new session after `/clear`"; `[B]` is now "Stop here
+  for now".
+- **`/design-system` §5c.** It offers to delegate `/design-review` to a
+  subagent (fresh context, same chat) instead of directing you to a fresh
+  window. Running the review inline in the authoring session is still
+  forbidden.
+- **`/architecture-decision` closing notice.** `/architecture-review` is
+  delegated to a subagent instead of a fresh session.
+- **`/architecture-review` handoff.** "Write a missing ADR" runs
+  `/architecture-decision` in this session; ADR authoring needs the question
+  widget, so it does not move to a subagent.
+- **Global install docs.** `sync-system-layer.py` now mirrors `.claude/docs`
+  into the runtime layer, so helpers such as `config-set.sh` resolve their
+  sibling docs in a global install.
+- **`/team-qa` sign-off.** The Next Step guidance is written per verdict.
+
+**Tests**
+
+- Skill spec results for 2026-12-09 are recorded in `studio-tests/catalog.yaml`
+  and `studio-tests/results/`.
+
 ## [1.7.0] — 2026-12-05
 
 A safer global install, a green CI and a shorter README. Backward compatible:

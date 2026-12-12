@@ -184,8 +184,8 @@ skills:
     spec: studio-tests/skills/sprint/sprint-plan.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium
@@ -195,8 +195,8 @@ skills:
     spec: studio-tests/skills/sprint/sprint-status.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium
@@ -206,8 +206,8 @@ skills:
     spec: studio-tests/skills/team/team-ui.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium
@@ -217,8 +217,8 @@ skills:
     spec: studio-tests/skills/team/team-combat.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium
@@ -228,8 +228,8 @@ skills:
     spec: studio-tests/skills/team/team-narrative.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium
@@ -239,8 +239,8 @@ skills:
     spec: studio-tests/skills/team/team-audio.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium
@@ -250,8 +250,8 @@ skills:
     spec: studio-tests/skills/team/team-level.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium
@@ -261,8 +261,8 @@ skills:
     spec: studio-tests/skills/team/team-polish.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium
@@ -272,8 +272,8 @@ skills:
     spec: studio-tests/skills/team/team-release.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium
@@ -283,8 +283,8 @@ skills:
     spec: studio-tests/skills/team/team-live-ops.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium
@@ -294,8 +294,8 @@ skills:
     spec: studio-tests/skills/team/team-qa.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium
@@ -306,8 +306,8 @@ skills:
     spec: studio-tests/skills/utility/skill-test.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium
@@ -350,8 +350,8 @@ skills:
     spec: studio-tests/skills/utility/filesdelete.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium
@@ -361,8 +361,8 @@ skills:
     spec: studio-tests/skills/utility/cleartmp.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium
@@ -372,8 +372,8 @@ skills:
     spec: studio-tests/skills/utility/question-card.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-09"
+    last_spec_result: PASS
     last_category: "2026-12-09"
     last_category_result: PASS
     priority: medium

@@ -206,6 +206,9 @@ def sync_runtime_layer(
     # validators silently no-op in a global install.
     hooks = sync.copy_tree(ROOT / ".claude/hooks", Path(".claude/hooks"))
     helpers = sync.copy_tree(ROOT / ".claude/scripts", Path(".claude/scripts"))
+    # config-set.sh and other helpers resolve sibling docs (<config>/.claude/docs);
+    # without them the scripts abort in a global install.
+    docs = sync.copy_tree(ROOT / ".claude/docs", Path(".claude/docs"))
     instructions = 0
     for source in (
         ROOT / ".opencode/OPENCODE-PORT.md",
@@ -215,7 +218,7 @@ def sync_runtime_layer(
             sync.copy_file(source, Path("instructions") / source.name)
             instructions += 1
     removed = sync.finish()
-    return agents, skills, commands, plugins, hooks + helpers + scripts + config + instructions, removed
+    return agents, skills, commands, plugins, hooks + helpers + docs + scripts + config + instructions, removed
 
 
 def main(argv: list[str] | None = None) -> None:

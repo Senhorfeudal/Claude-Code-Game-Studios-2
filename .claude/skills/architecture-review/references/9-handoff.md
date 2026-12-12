@@ -22,14 +22,14 @@ After completing the review and writing approved files, present:
 Then close with `AskUserQuestion` tailored to the pre-gate checklist state:
 - If ADR gaps remain or any pre-gate item is ❌:
   - "Architecture review complete. What would you like to do next?"
-    - [A] Write a missing ADR — open a fresh session and run `/architecture-decision [system]`
+    - [A] Write a missing ADR now — run `/architecture-decision [system]` in this session
     - [B] Run `/test-setup` — required before gate-check (only show if test infrastructure is ❌)
     - [C] Run `/ux-design` — required before gate-check (only show if UX/accessibility files are ❌)
     - [D] Stop here for this session
 - If all pre-gate checklist items are ✅ and no blocking ADR gaps remain:
   - "Architecture review complete. All pre-gate items confirmed. What would you like to do next?"
     - [A] Run `/gate-check pre-production`
-    - [B] Write a missing ADR — open a fresh session and run `/architecture-decision [system]`
+    - [B] Write a missing ADR now — run `/architecture-decision [system]` in this session
     - [C] Stop here for this session
 
 ---

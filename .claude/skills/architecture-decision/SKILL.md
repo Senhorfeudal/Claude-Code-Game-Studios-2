@@ -119,16 +119,17 @@ ADR-[NNNN] written and registry updated. What would you like to do next?
 [N+1] Stop here for this session
 ```
 
-If there are no remaining priority ADRs and no undesigned GDD systems, offer only "Stop here" and suggest running `/architecture-review` in a fresh session.
+If there are no remaining priority ADRs and no undesigned GDD systems, offer only "Stop here" and suggest delegating `/architecture-review` to a subagent (fresh context, same session).
 
 **Always include this fixed notice in the closing output (do NOT omit it):**
 
-> To validate ADR coverage against your GDDs, open a **fresh Claude Code session**
-> and run `/architecture-review`.
+> To validate ADR coverage against your GDDs, delegate `/architecture-review` to a
+> **subagent** (fresh context window, same session).
 >
-> **Never run `/architecture-review` in the same session as `/architecture-decision`.**
+> **Never run `/architecture-review` inline in the session that wrote the ADRs.**
 > The reviewing agent must be independent of the authoring context to give an unbiased
-> assessment. Running it here would invalidate the review.
+> assessment. A subagent's own context window keeps that independence; running it
+> inline here would invalidate the review.
 
 **Do NOT unblock stories here.** This ADR is `Proposed` — Step 5 guarantees it,
 and a story blocked *pending this decision* is still pending it. Unblocking on

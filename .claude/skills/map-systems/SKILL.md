@@ -426,7 +426,7 @@ After the systems index is created (or after designing some systems), present ne
 **The gate-check option ([C]) is worth knowing about**: `/gate-check technical-setup` checks that the Systems Design phase's required artifacts exist and runs the phase-gate directors before you commit to architecture. CD-SYSTEMS and TD-SYSTEM-BOUNDARY are this skill's own gates — they run here, in `full` review mode, not in `/gate-check`.
 
 After any individual GDD is completed:
-- "Run `/design-review design/gdd/[system].md` in a fresh session to validate quality"
+- "Delegate `/design-review design/gdd/[system].md` to a subagent (fresh context, same session) to validate quality"
 - "Run `/gate-check technical-setup` when all MVP GDDs are complete"
 
 ---
@@ -471,5 +471,5 @@ If context reaches or exceeds 70% at any point, append this notice:
 
 - Run `/design-system [first-system-in-order]` to author the first GDD (use design order from the index)
 - Run `/map-systems next` to always pick the highest-priority undesigned system automatically
-- Run `/design-review design/gdd/[system].md` in a fresh session after each GDD is authored
+- Delegate `/design-review design/gdd/[system].md` to a subagent (fresh context, same session) after each GDD is authored
 - Run `/gate-check technical-setup` when all MVP GDDs are authored and reviewed

@@ -141,14 +141,22 @@ Present a completion summary:
 > - Provisional assumptions: [list any assumptions about undesigned dependencies]
 > - Cross-system conflicts found: [list or "none"]
 
-> **To validate this GDD, open a fresh Claude Code session and run:**
+> **To validate this GDD independently, delegate it to a subagent:**
 > `/design-review design/gdd/[system-name].md`
 >
-> **Never run `/design-review` in the same session as `/design-system`.** The reviewing
-> agent must be independent of the authoring context. Running it here would inherit
-> the full design history, making independent critique impossible.
+> **Never run `/design-review` inline in this session.** The reviewing agent must
+> be independent of the authoring context. A subagent has its own fresh context
+> window, so it does not inherit the design history; running the review inline
+> here would make independent critique impossible.
 
-**NEVER offer to run `/design-review` inline.** Always direct the user to a fresh window.
+Ask: "May I delegate `/design-review design/gdd/[system-name].md` to a subagent now?"
+- `[A] Yes — delegate now` (Recommended)
+- `[B] No — I'll run it later`
+
+If yes, follow `.claude/docs/subagent-handoffs.md`: spawn the general-purpose
+subagent with the doc path, told to read the `design-review` skill, run Phases
+1-4 in `solo` mode, never ask a question, and return the Phase 4 output. When it
+returns, present the report here and continue with §5d using its verdict.
 
 ### 5d: Update Systems Index
 
