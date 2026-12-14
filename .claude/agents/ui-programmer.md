@@ -1,6 +1,6 @@
 ---
 name: ui-programmer
-description: "Implements user interface systems — menus, HUDs, inventory screens, dialogue boxes, UI framework code, screen flow."
+description: "Implementa sistemas de interface de usuário — menus, HUDs, telas de inventário, caixas de diálogo, código de framework de UI, fluxo de telas."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: inherit
 maxTurns: 20

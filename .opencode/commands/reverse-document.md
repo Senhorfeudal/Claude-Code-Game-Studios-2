@@ -1,5 +1,5 @@
 ---
-description: "Writes missing design or architecture docs, or a game's brief, from code. Use when code or prototypes have no docs."
+description: "Escreve docs de design ou arquitetura faltando, ou o brief de um jogo, a partir do código. Use quando código ou protótipos não têm docs."
 ---
 
 @reverse-document $ARGUMENTS

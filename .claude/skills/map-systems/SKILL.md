@@ -1,6 +1,6 @@
 ---
 name: map-systems
-description: "Decompose a concept into individual systems, map dependencies, prioritize design order, create the systems index."
+description: "Decompõe um conceito em sistemas individuais, mapeia dependências, prioriza ordem de design, cria o índice de sistemas."
 argument-hint: "[next | system-name] [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, TaskCreate, TaskGet, TaskList, TaskUpdate, Agent, Bash(bash "*/.claude/skills/map-systems/../../hooks/yaml-helper.sh" resolve_config *)

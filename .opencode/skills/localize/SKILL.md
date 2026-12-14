@@ -1,6 +1,6 @@
 ---
 name: "localize"
-description: "Localization pipeline — find hardcoded strings, extract string tables, cultural review, VO, RTL, enforce string freeze."
+description: "Pipeline de localização — encontra strings hardcoded, extrai tabelas de strings, revisão cultural, VO, RTL, aplica congelamento de strings."
 metadata:
   opencode/autoinvoke: true
 ---

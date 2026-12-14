@@ -1,6 +1,6 @@
 ---
 name: day-one-patch
-description: "Day-one launch patch — focused fix for known issues found after gold master. Mini-sprint with QA gate and rollback."
+description: "Patch day-one de lançamento — correção focada para problemas conhecidos encontrados após o gold master. Mini-sprint com gate de QA e rollback."
 argument-hint: "[scope: known-bugs | cert-feedback | all]"
 user-invocable: true
 disable-model-invocation: true

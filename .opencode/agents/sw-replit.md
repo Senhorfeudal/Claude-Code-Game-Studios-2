@@ -1,5 +1,5 @@
 ---
-description: "Replit (Agent)-style software work — online IDE with a conversational agent. App/tool branch only."
+description: "Trabalho de software estilo Replit (Agent) — IDE online com um agente conversacional. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

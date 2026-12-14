@@ -1,5 +1,5 @@
 ---
-description: "Owns visual identity — style guides, art bible, asset standards, color palettes, UI visual direction."
+description: "Dono da identidade visual — guias de estilo, art bible, padrões de assets, paletas de cores, direção visual de UI."
 mode: subagent
 steps: 20
 permissions:

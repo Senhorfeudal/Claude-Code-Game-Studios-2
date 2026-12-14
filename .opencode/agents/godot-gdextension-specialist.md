@@ -1,5 +1,5 @@
 ---
-description: "Native code integration with Godot — GDExtension API, godot-cpp and godot-rust bindings, custom node types, the native boundary."
+description: "Integração de código nativo com Godot — API GDExtension, bindings godot-cpp e godot-rust, tipos de nó customizados, a fronteira nativa."
 mode: subagent
 steps: 20
 permissions:

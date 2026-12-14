@@ -1,5 +1,5 @@
 ---
-description: "Orchestrate the QA team through a full testing cycle — qa-lead strategy and test plan, qa-tester case writing, execution, sign-off."
+description: "Orquestra a equipe de QA por um ciclo completo de testes — estratégia e plano de teste do qa-lead, escrita de casos pelo qa-tester, execução, sign-off."
 ---
 
 @team-qa $ARGUMENTS

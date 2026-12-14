@@ -1,6 +1,6 @@
 ---
 name: estimate
-description: "Estimate task effort from complexity, dependencies, velocity, risk. Structured estimate with confidence levels."
+description: "Estima esforço de tarefa a partir de complexidade, dependências, velocidade, risco. Estimativa estruturada com níveis de confiança."
 argument-hint: "[task-description]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep

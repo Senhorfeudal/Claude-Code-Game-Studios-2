@@ -1,6 +1,6 @@
 ---
 name: "team-polish"
-description: "Orchestrate the polish team — performance-analyst, technical-artist, sound-designer, qa-tester — to optimize and harden a feature or area."
+description: "Orquestra a equipe de polimento — performance-analyst, technical-artist, sound-designer, qa-tester — para otimizar e endurecer uma feature ou área."
 metadata:
   opencode/autoinvoke: true
 ---

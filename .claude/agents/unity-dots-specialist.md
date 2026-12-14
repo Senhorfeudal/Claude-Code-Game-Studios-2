@@ -1,6 +1,6 @@
 ---
 name: unity-dots-specialist
-description: "Unity Data-Oriented Technology Stack — Entity Component System, Jobs, Burst compiler optimization, hybrid renderer, correct ECS patterns."
+description: "Data-Oriented Technology Stack da Unity — Entity Component System, Jobs, otimização com Burst compiler, hybrid renderer, padrões ECS corretos."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: sonnet
 maxTurns: 20

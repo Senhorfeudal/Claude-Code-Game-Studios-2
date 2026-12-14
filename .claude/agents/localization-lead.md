@@ -1,6 +1,6 @@
 ---
 name: localization-lead
-description: "Internationalization architecture — i18n system design, string extraction workflows, locale testing, locale-specific issues, translation pipeline."
+description: "Arquitetura de internacionalização — design de sistema i18n, fluxos de extração de strings, testes de locale, issues específicas de locale, pipeline de tradução."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: inherit
 maxTurns: 20

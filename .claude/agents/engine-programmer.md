@@ -1,6 +1,6 @@
 ---
 name: engine-programmer
-description: "Core engine systems — rendering pipeline, physics, memory, resource loading, scene management, performance-critical framework code."
+description: "Sistemas centrais da engine — pipeline de renderização, física, memória, carregamento de recursos, gerenciamento de cenas, código de framework crítico para desempenho."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: inherit
 maxTurns: 20

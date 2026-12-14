@@ -1,5 +1,5 @@
 ---
-description: "Release pipeline — certification checklists, store submissions and page prep, platform requirements, version numbering, release-day coordination."
+description: "Pipeline de release — checklists de certificação, submissões e preparação de página de loja, requisitos de plataforma, numeração de versão, coordenação do dia de lançamento."
 mode: subagent
 steps: 20
 permissions:

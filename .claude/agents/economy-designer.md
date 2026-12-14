@@ -1,6 +1,6 @@
 ---
 name: economy-designer
-description: "Resource economies — loot tables, sink/faucet analysis, progression curve calibration, economic balance."
+description: "Economias de recursos — loot tables, análise de sink/faucet, calibração de curva de progressão, balanceamento econômico."
 tools: Read, Glob, Grep, Write, Edit
 model: inherit
 maxTurns: 20

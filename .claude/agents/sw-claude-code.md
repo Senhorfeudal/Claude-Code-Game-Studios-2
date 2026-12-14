@@ -1,6 +1,6 @@
 ---
 name: sw-claude-code
-description: "Claude Code-style software work — large-repository changes, multi-file refactors and routine dev automation. App/tool branch only."
+description: "Trabalho de software estilo Claude Code — mudanças em repositórios grandes, refactors multi-arquivo e automação rotineira de dev. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

@@ -1,6 +1,6 @@
 ---
 name: "project-stage-detect"
-description: "Analyze project state, detect stage, identify gaps, recommend next steps. 'Where are we in development?'"
+description: "Analisa o estado do projeto, detecta o estágio, identifica lacunas, recomenda próximos passos. 'Onde estamos no desenvolvimento?'"
 metadata:
   opencode/autoinvoke: true
 ---

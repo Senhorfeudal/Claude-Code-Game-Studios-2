@@ -1,6 +1,6 @@
 ---
 name: godot-shader-specialist
-description: "Godot rendering customization — shading language, visual shaders, material setup, particle shaders, post-processing."
+description: "Customização de renderização no Godot — linguagem de shader, visual shaders, setup de materiais, shaders de partículas, pós-processamento."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: sonnet
 maxTurns: 20

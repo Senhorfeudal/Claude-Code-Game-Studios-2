@@ -1,6 +1,6 @@
 ---
 name: asset-audit
-description: "Audit assets against naming conventions, file size budgets, format standards. Finds orphaned assets, missing references."
+description: "Audita assets contra convenções de nome, orçamentos de tamanho, padrões de formato. Encontra assets órfãos e referências faltando."
 argument-hint: "[category|all]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash(stat *), Bash(file *), Bash(od *), Bash(wc *), Bash(du *)

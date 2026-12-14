@@ -1,6 +1,6 @@
 ---
 name: "design-review"
-description: "Reviews one design document for completeness, internal consistency, implementability, and design standards. Before handing to programmers."
+description: "Revisa um documento de design quanto a completude, consistência interna, implementabilidade e padrões de design. Antes de entregar aos programadores."
 metadata:
   opencode/autoinvoke: true
 ---

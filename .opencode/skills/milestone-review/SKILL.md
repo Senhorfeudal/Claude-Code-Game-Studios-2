@@ -1,6 +1,6 @@
 ---
 name: "milestone-review"
-description: "Milestone progress review — completeness, quality metrics, risk, go/no-go recommendation. At checkpoints or before a deadline."
+description: "Revisão de progresso de milestone — completude, métricas de qualidade, risco, recomendação de go/no-go. Em checkpoints ou antes de um prazo."
 metadata:
   opencode/autoinvoke: true
 ---

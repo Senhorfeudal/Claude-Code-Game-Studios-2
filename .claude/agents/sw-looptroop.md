@@ -1,6 +1,6 @@
 ---
 name: sw-looptroop
-description: "LoopTroop-style software work — long-running coding with council planning, worktrees and retry loops. App/tool branch only."
+description: "Trabalho de software estilo LoopTroop — codificação de longa duração com planejamento em council, worktrees e loops de retry. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

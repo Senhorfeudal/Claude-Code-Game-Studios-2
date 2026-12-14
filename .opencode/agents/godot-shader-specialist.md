@@ -1,5 +1,5 @@
 ---
-description: "Godot rendering customization — shading language, visual shaders, material setup, particle shaders, post-processing."
+description: "Customização de renderização no Godot — linguagem de shader, visual shaders, setup de materiais, shaders de partículas, pós-processamento."
 mode: subagent
 steps: 20
 permissions:

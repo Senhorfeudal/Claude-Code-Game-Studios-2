@@ -1,5 +1,5 @@
 ---
-description: "Asks a few questions, writes a one-page brief, builds a playable browser game as one HTML folder it plays and screenshots; with an engine set, a throwaway engine or paper prototype. Ends on proceed, pivot or kill. Use when the user says make me a game, wants to try a game idea or mechanic, needs a quick spike, asks to change a game it made, or says they love or hate it."
+description: "Faz algumas perguntas, escreve um brief de uma página, constrói um jogo de navegador jogável como uma pasta HTML que ele joga e captura em screenshot; com uma engine definida, um protótipo descartável na engine ou em papel. Termina em proceed, pivot ou kill. Use quando o usuário disser faça um jogo para mim, quiser testar uma ideia ou mecânica de jogo, precisar de um spike rápido, pedir para mudar um jogo que ele fez, ou disser que amou ou odiou."
 ---
 
 @prototype $ARGUMENTS

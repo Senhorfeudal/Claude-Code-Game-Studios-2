@@ -1,6 +1,6 @@
 ---
 name: qa-plan
-description: "QA test plan for a sprint — classifies stories by Logic/Integration/Visual/UI, covers automated tests, manual cases, smoke scope."
+description: "Plano de testes de QA para um sprint — classifica stories por Lógica/Integração/Visual/UI, cobre testes automatizados, casos manuais, escopo de smoke."
 argument-hint: "[sprint | feature: system-name | story: path]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(bash "*/.claude/skills/qa-plan/../../hooks/yaml-helper.sh" resolve_config *)

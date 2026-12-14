@@ -1,6 +1,6 @@
 ---
 name: sound-designer
-description: "SFX specifications and spec sheets — audio event documentation, mixing parameters, sound category definitions."
+description: "Especificações de SFX e fichas de spec — documentação de eventos de áudio, parâmetros de mixagem, definições de categorias de som."
 tools: Read, Glob, Grep, Write, Edit
 model: inherit
 maxTurns: 10

@@ -1,5 +1,5 @@
 ---
-description: "Throwaway builds — concept prototypes after brainstorm to test an idea is fun before GDDs; vertical slices pre-production. Speed over standards."
+description: "Builds descartáveis — protótipos de conceito após brainstorm para testar se uma ideia é divertida antes de GDDs; vertical slices em pré-produção. Velocidade acima de padrões."
 mode: subagent
 steps: 25
 permissions:

@@ -1,6 +1,6 @@
 ---
 name: "security-audit"
-description: "Security audit — save tampering, cheat vectors, network exploits, data exposure, input validation. Before public or multiplayer release."
+description: "Auditoria de segurança — adulteração de save, vetores de trapaça, exploits de rede, exposição de dados, validação de entrada. Antes de lançamento público ou multiplayer."
 metadata:
   opencode/autoinvoke: true
 ---

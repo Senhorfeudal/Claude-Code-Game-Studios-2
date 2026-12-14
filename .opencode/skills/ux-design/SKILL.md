@@ -1,6 +1,6 @@
 ---
 name: "ux-design"
-description: "Section-by-section UX spec authoring for a screen, flow or HUD. Reads the player journey to provide context; also project-wide accessibility."
+description: "Autoria de spec de UX seção por seção para uma tela, fluxo ou HUD. Lê a jornada do jogador para dar contexto; também acessibilidade do projeto todo."
 metadata:
   opencode/autoinvoke: true
 ---

@@ -1,6 +1,6 @@
 ---
 name: smoke-check
-description: "Critical-path smoke gate before QA hand-off — runs the automated suite. A failed check means the build is not QA-ready."
+description: "Gate de smoke do caminho crítico antes do hand-off para QA — roda a suíte automatizada. Um check que falha significa que a build não está pronta para QA."
 argument-hint: "[sprint | quick | --platform pc|console|mobile|all]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Bash(bash "*/.claude/skills/smoke-check/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/project-coherence.sh*), Bash(command -v *), Bash(uname -s), Bash(godot --headless --path . --import), Bash(timeout 900 godot --headless *), Bash(timeout 1800 godot --headless *), Bash(grep -q 'com.unity.test-framework' Packages/manifest.json), Bash(echo present), Bash(echo ABSENT), Bash(bash .claude/scripts/test-run.sh web*), Bash(timeout 900 npm test), Bash(timeout 900 npm run smoke)

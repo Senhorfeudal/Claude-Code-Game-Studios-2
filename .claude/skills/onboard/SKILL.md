@@ -1,6 +1,6 @@
 ---
 name: onboard
-description: "Onboarding doc for a new contributor or agent — project state, conventions, priorities relevant to the specified role."
+description: "Documento de onboarding para um novo contribuidor ou agente — estado do projeto, convenções, prioridades relevantes para o papel especificado."
 argument-hint: "[role|area]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Bash(bash "*/.claude/skills/onboard/../../hooks/yaml-helper.sh" resolve_config *)

@@ -1,5 +1,5 @@
 ---
-description: "Ready to advance between development stages? PASS/CONCERNS/NOT ASSESSED/FAIL with blockers and required artifacts. 'Can we move to production?'"
+description: "Pronto para avançar entre estágios de desenvolvimento? PASS/CONCERNS/NOT ASSESSED/FAIL com bloqueios e artefatos obrigatórios. 'Podemos ir para produção?'"
 ---
 
 @gate-check $ARGUMENTS

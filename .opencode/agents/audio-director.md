@@ -1,5 +1,5 @@
 ---
-description: "Owns sonic identity — music direction, sound palette, audio implementation strategy, mix balance."
+description: "Dono da identidade sonora — direção musical, paleta de sons, estratégia de implementação de áudio, balanço de mix."
 mode: subagent
 steps: 20
 permissions:

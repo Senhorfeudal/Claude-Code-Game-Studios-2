@@ -1,5 +1,5 @@
 ---
-description: "High-level technical decisions — engine architecture, technology choices, performance strategy, technical risk, cross-system conflicts."
+description: "Decisões técnicas de alto nível — arquitetura da engine, escolhas de tecnologia, estratégia de desempenho, risco técnico, conflitos entre sistemas."
 mode: subagent
 steps: 30
 permissions:

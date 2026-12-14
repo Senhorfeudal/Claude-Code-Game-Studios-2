@@ -1,5 +1,5 @@
 ---
-description: "Writes test cases, bug reports, and checklists — test case generation, regression checklist creation, execution documentation."
+description: "Escreve casos de teste, relatórios de bug e checklists — geração de casos de teste, criação de checklist de regressão, documentação de execução."
 mode: subagent
 steps: 60
 permissions:

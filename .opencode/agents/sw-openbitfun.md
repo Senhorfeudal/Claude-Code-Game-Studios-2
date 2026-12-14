@@ -1,5 +1,5 @@
 ---
-description: "OpenBitFun-style software work — planning, editing and tool use across real repositories with multiple models. App/tool branch only."
+description: "Trabalho de software estilo OpenBitFun — planejamento, edição e uso de tools em repositórios reais com múltiplos modelos. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

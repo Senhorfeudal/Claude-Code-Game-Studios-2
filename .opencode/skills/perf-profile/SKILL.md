@@ -1,6 +1,6 @@
 ---
 name: "perf-profile"
-description: "Performance profiling — find bottlenecks, measure against budgets, produce ranked optimization recommendations."
+description: "Profiling de desempenho — encontra gargalos, mede contra orçamentos, produz recomendações de otimização ranqueadas."
 metadata:
   opencode/autoinvoke: true
 ---

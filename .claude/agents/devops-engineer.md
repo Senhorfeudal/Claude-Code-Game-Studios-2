@@ -1,6 +1,6 @@
 ---
 name: devops-engineer
-description: "Build pipelines, CI/CD configuration, version control workflow, branching strategy, automated test pipelines, deployment infrastructure."
+description: "Pipelines de build, configuração de CI/CD, fluxo de versionamento, estratégia de branching, pipelines de testes automatizados, infraestrutura de deploy."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: sonnet
 maxTurns: 10

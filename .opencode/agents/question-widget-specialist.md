@@ -1,5 +1,5 @@
 ---
-description: "Runtime question delivery — widget-first prompts, free-text affordances, no raw reasoning before the tool call, plain-text fallback when no widget exists or its call fails."
+description: "Entrega de perguntas em runtime — prompts widget-first, affordances de texto livre, sem raciocínio bruto antes da chamada da tool, fallback em texto puro quando não há widget ou a chamada falha."
 mode: subagent
 steps: 10
 permissions:

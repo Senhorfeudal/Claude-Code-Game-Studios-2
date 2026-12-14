@@ -1,5 +1,5 @@
 ---
-description: "External sector scout — scans the web, forums, app stores and GitHub for what is new and different in a game or software sector, and returns sourced learnings reapplyable to this project. Use when research outside the repo would change a decision."
+description: "Batedor externo de setor — varre web, fóruns, lojas de apps e GitHub em busca do que há de novo e diferente em um setor de jogos ou software, e retorna aprendizados com fonte reaplicáveis a este projeto. Use quando pesquisa fora do repo mudaria uma decisão."
 ---
 
 @spy $ARGUMENTS

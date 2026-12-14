@@ -1,5 +1,5 @@
 ---
-description: "Accessibility standards and assistive features — remapping, text scaling, colorblind modes, screen reader support."
+description: "Padrões de acessibilidade e recursos assistivos — remapeamento, escala de texto, modos para daltonismo, suporte a leitor de tela."
 mode: subagent
 steps: 10
 permissions:

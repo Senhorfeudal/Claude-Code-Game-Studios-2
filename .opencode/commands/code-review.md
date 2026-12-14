@@ -1,5 +1,5 @@
 ---
-description: "Architectural review of written code: coding standards, SOLID, testability, performance."
+description: "Revisão arquitetural de código escrito: padrões de código, SOLID, testabilidade, desempenho."
 ---
 
 @code-review $ARGUMENTS

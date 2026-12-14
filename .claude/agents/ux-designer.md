@@ -1,6 +1,6 @@
 ---
 name: ux-designer
-description: "User experience flows, interaction design, information architecture — user flow mapping, interaction pattern design, onboarding, accessibility requirements."
+description: "Fluxos de experiência do usuário, design de interação, arquitetura de informação — mapeamento de fluxo de usuário, design de padrões de interação, onboarding, requisitos de acessibilidade."
 tools: Read, Glob, Grep, Write, Edit, WebSearch
 model: inherit
 maxTurns: 20

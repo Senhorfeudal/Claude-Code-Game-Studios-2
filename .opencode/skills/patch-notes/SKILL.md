@@ -1,6 +1,6 @@
 ---
 name: "patch-notes"
-description: "Player-facing patch notes from git history and changelogs. Translates developer language into player communication."
+description: "Notas de patch voltadas ao jogador a partir do histórico git e changelogs. Traduz linguagem de desenvolvedor em comunicação com o jogador."
 metadata:
   opencode/autoinvoke: true
 ---

@@ -1,5 +1,5 @@
 ---
-description: "World builder for lore — factions, cultures, history, geography, ecology, world rules. Faction design, lore consistency checks."
+description: "World builder de lore — facções, culturas, história, geografia, ecologia, regras do mundo. Design de facções, checagens de consistência de lore."
 mode: subagent
 steps: 20
 permissions:

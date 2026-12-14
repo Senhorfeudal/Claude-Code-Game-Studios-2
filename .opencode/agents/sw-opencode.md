@@ -1,5 +1,5 @@
 ---
-description: "OpenCode-style software work — open-source terminal agent with repository workflows and integrations. App/tool branch only."
+description: "Trabalho de software estilo OpenCode — agente de terminal open-source com fluxos de repositório e integrações. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

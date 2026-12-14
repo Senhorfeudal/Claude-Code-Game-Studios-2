@@ -1,6 +1,6 @@
 ---
 name: sw-databutton
-description: "Databutton-style software work — full-cycle app development covering planning, coding and deployment. App/tool branch only."
+description: "Trabalho de software estilo Databutton — desenvolvimento full-cycle de app cobrindo planejamento, código e deploy. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

@@ -1,6 +1,6 @@
 ---
 name: "test-evidence-review"
-description: "Quality review of test files and evidence — goes beyond existence, evaluates assertion coverage. ADEQUATE/INCOMPLETE/MISSING/NOT ASSESSED per story."
+description: "Revisão de qualidade de arquivos de teste e evidências — vai além da existência, avalia cobertura de asserções. ADEQUATE/INCOMPLETE/MISSING/NOT ASSESSED por story."
 metadata:
   opencode/autoinvoke: true
 ---

@@ -1,6 +1,6 @@
 ---
 name: "team-live-ops"
-description: "Orchestrate the live-ops team — live-ops-designer, economy-designer, analytics-engineer, community-manager, writer — for a season or live event."
+description: "Orquestra a equipe de live-ops — live-ops-designer, economy-designer, analytics-engineer, community-manager, writer — para uma temporada ou evento ao vivo."
 metadata:
   opencode/autoinvoke: true
 ---

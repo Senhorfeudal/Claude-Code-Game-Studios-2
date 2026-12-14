@@ -1,6 +1,6 @@
 ---
 name: playtest-report
-description: "Structured playtest report template, or turn existing playtest notes into structured feedback."
+description: "Template estruturado de relatório de playtest, ou transforma notas de playtest existentes em feedback estruturado."
 argument-hint: "[new|analyze path-to-notes] [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/playtest-report/../../hooks/yaml-helper.sh" resolve_config *)

@@ -1,5 +1,5 @@
 ---
-description: "Validate skill files for structural compliance and behavioral correctness. Four modes: static linter, spec, category rubric, audit."
+description: "Valida arquivos de skill quanto a conformidade estrutural e correção comportamental. Quatro modos: linter estático, spec, rubrica por categoria, audit."
 ---
 
 @skill-test $ARGUMENTS

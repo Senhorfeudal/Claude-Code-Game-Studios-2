@@ -1,5 +1,5 @@
 ---
-description: "Post-launch content — seasonal events, battle passes, content cadence, retention, engagement analytics. Keeps the game fresh."
+description: "Conteúdo pós-lançamento — eventos sazonais, battle passes, cadência de conteúdo, retenção, analytics de engajamento. Mantém o jogo fresco."
 mode: subagent
 steps: 20
 permissions:

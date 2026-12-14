@@ -1,5 +1,5 @@
 ---
-description: "Estimate task effort from complexity, dependencies, velocity, risk. Structured estimate with confidence levels."
+description: "Estima esforço de tarefa a partir de complexidade, dependências, velocidade, risco. Estimativa estruturada com níveis de confiança."
 ---
 
 @estimate $ARGUMENTS

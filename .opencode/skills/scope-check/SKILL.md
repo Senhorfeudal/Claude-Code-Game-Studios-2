@@ -1,6 +1,6 @@
 ---
 name: "scope-check"
-description: "Scope creep check — current scope versus the original plan. Flags additions, quantifies bloat, recommends cuts. 'Any scope creep?' Finishing a game from its brief is /cut's."
+description: "Verificação de scope creep — escopo atual versus o plano original. Sinaliza adições, quantifica inchaço, recomenda cortes. 'Tem scope creep?' Terminar um jogo a partir do brief é do /cut."
 metadata:
   opencode/autoinvoke: true
 ---

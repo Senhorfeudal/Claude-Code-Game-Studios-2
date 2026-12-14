@@ -1,6 +1,6 @@
 ---
 name: sw-mocha
-description: "Mocha-style software work — front-end-only React app building. App/tool branch only."
+description: "Trabalho de software estilo Mocha — construção de app React só front-end. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

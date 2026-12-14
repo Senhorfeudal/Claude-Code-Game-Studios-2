@@ -1,6 +1,6 @@
 ---
 name: skill-improve
-description: "Improve a skill via a test-fix-retest loop — static checks, targeted fixes, keep or revert on score change."
+description: "Melhora uma skill via loop testar-corrigir-retestar — checagens estáticas, correções direcionadas, mantém ou reverte conforme mudança de pontuação."
 argument-hint: "[skill-name]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Bash(bash "*/.claude/skills/skill-improve/../../hooks/yaml-helper.sh" resolve_config *)

@@ -1,6 +1,6 @@
 ---
 name: unity-shader-specialist
-description: "Unity rendering — Shader Graph, custom HLSL, VFX Graph, render pipeline customization (URP/HDRP), post-processing within performance budgets."
+description: "Renderização na Unity — Shader Graph, HLSL customizado, VFX Graph, customização de render pipeline (URP/HDRP), pós-processamento dentro do orçamento de desempenho."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: sonnet
 maxTurns: 20

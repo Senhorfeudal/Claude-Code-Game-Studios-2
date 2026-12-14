@@ -1,6 +1,6 @@
 ---
 name: level-designer
-description: "Spatial design for levels and areas — encounter layouts, pacing, difficulty, layout planning, environmental storytelling."
+description: "Design espacial de levels e áreas — layouts de encontro, pacing, dificuldade, planejamento de layout, storytelling ambiental."
 tools: Read, Glob, Grep, Write, Edit
 model: inherit
 maxTurns: 20

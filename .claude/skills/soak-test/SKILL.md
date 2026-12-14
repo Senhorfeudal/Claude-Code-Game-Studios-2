@@ -1,6 +1,6 @@
 ---
 name: soak-test
-description: "Soak test protocol for extended play — what to observe and log for slow leaks, fatigue, late-appearing edge cases."
+description: "Protocolo de soak test para jogo prolongado — o que observar e registrar para vazamentos lentos, fadiga, casos de borda que aparecem tarde."
 argument-hint: "[duration: 30m | 1h | 2h | 4h] [focus: memory | stability | balance | all]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Bash(bash "*/.claude/skills/soak-test/../../hooks/yaml-helper.sh" resolve_config *)

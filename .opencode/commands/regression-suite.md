@@ -1,5 +1,5 @@
 ---
-description: "Map test coverage to GDD critical paths, find fixed bugs lacking regression tests, flag drift from new features."
+description: "Mapeia cobertura de testes para caminhos críticos do GDD, encontra bugs corrigidos sem teste de regressão, sinaliza deriva de novas features."
 ---
 
 @regression-suite $ARGUMENTS

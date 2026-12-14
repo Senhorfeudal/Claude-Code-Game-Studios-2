@@ -1,6 +1,6 @@
 ---
 name: "adopt"
-description: "Brownfield audit — do existing artifacts actually work? Numbered migration plan. Unlike /project-stage-detect, checks compliance not existence."
+description: "Auditoria brownfield — os artefatos existentes realmente funcionam? Plano de migração numerado. Diferente de /project-stage-detect, verifica conformidade, não existência."
 metadata:
   opencode/autoinvoke: true
 ---

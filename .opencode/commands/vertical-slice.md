@@ -1,5 +1,5 @@
 ---
-description: "Pre-production validation — end-to-end build to confirm the full loop is achievable before committing to Production. After GDDs, architecture, UX specs."
+description: "Validação de pré-produção — build ponta a ponta para confirmar que o loop completo é viável antes de comprometer com a Produção. Depois de GDDs, arquitetura, specs de UX."
 ---
 
 @vertical-slice $ARGUMENTS

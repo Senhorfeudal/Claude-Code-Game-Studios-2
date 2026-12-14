@@ -1,6 +1,6 @@
 ---
 name: unity-specialist
-description: "Authority on Unity-specific patterns and APIs — guides MonoBehaviour vs DOTS/ECS, Unity subsystems including Addressables and Input System."
+description: "Autoridade em padrões e APIs específicas da Unity — orienta MonoBehaviour vs DOTS/ECS, subsistemas Unity incluindo Addressables e Input System."
 tools: Read, Glob, Grep, Write, Edit, Bash, Agent
 model: inherit
 maxTurns: 20

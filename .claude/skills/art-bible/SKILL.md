@@ -1,6 +1,6 @@
 ---
 name: art-bible
-description: "Author the Art Bible — visual identity gating asset production. Run before /map-systems."
+description: "Cria a Art Bible — identidade visual que libera a produção de assets. Execute antes de /map-systems."
 argument-hint: "[--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/art-bible/../../hooks/yaml-helper.sh" resolve_config *)

@@ -1,5 +1,5 @@
 ---
-description: "Godot 4 C# quality — .NET patterns, attribute-based exports, signal delegates, async patterns, type-safe node access."
+description: "Qualidade de Godot 4 C# — padrões .NET, exports por atributo, delegates de sinal, padrões async, acesso type-safe a nós."
 mode: subagent
 steps: 20
 permissions:

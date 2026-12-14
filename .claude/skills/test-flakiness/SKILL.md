@@ -1,6 +1,6 @@
 ---
 name: test-flakiness
-description: "Find flaky tests from CI logs — aggregates pass rates, spots intermittent failures, recommends quarantine. After multiple runs."
+description: "Encontra testes flaky a partir de logs de CI — agrega taxas de aprovação, detecta falhas intermitentes, recomenda quarentena. Após múltiplas execuções."
 argument-hint: "[ci-log-path | scan | registry]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash(ls -t *), Bash(bash "*/.claude/skills/test-flakiness/../../hooks/yaml-helper.sh" resolve_config *)

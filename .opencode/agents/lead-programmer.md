@@ -1,5 +1,5 @@
 ---
-description: "Lead programmer — code-level architecture, coding standards, code review, API design, refactoring strategy, assigning work to specialist programmers."
+description: "Lead programmer — arquitetura em nível de código, padrões de código, code review, design de API, estratégia de refatoração, distribuição de trabalho para programadores especialistas."
 mode: subagent
 steps: 20
 permissions:

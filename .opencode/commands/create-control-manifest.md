@@ -1,5 +1,5 @@
 ---
-description: "Builds a short list of must-do and never-do coding rules per system from accepted ADRs. Use when the user wants programmer rules or a cheat sheet from the ADRs, or needs it regenerated after ADR changes."
+description: "Gera uma lista curta de regras de código do tipo faça/não faça por sistema a partir dos ADRs aceitos. Use quando o usuário quiser regras para programadores ou um cheat sheet dos ADRs, ou precisar regenerar após mudanças nos ADRs."
 ---
 
 @create-control-manifest $ARGUMENTS

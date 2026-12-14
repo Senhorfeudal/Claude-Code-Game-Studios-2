@@ -1,5 +1,5 @@
 ---
-description: "HeyBoss-style software work — conversational generation of web apps, sites and games. App/tool branch only."
+description: "Trabalho de software estilo HeyBoss — geração conversacional de apps web, sites e jogos. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

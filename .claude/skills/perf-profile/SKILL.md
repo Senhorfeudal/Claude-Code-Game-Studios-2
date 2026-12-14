@@ -1,6 +1,6 @@
 ---
 name: perf-profile
-description: "Performance profiling — find bottlenecks, measure against budgets, produce ranked optimization recommendations."
+description: "Profiling de desempenho — encontra gargalos, mede contra orçamentos, produz recomendações de otimização ranqueadas."
 argument-hint: "[system-name or 'full']"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Bash(bash "*/.claude/skills/perf-profile/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash "*/.claude/skills/perf-profile/../../hooks/yaml-helper.sh" get_effective_yaml_key *)

@@ -1,6 +1,6 @@
 ---
 name: "review-all-gdds"
-description: "Holistic cross-GDD review — contradictions between systems, dominant strategies, economic imbalance, cognitive overload, pillar drift."
+description: "Revisão holística cruzada de GDDs — contradições entre sistemas, estratégias dominantes, desequilíbrio econômico, sobrecarga cognitiva, desvio dos pilares."
 metadata:
   opencode/autoinvoke: true
 ---

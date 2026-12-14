@@ -1,6 +1,6 @@
 ---
 name: "write-changelog"
-description: "Writes a changelog from git commits and sprint data. Use for an internal or player-facing one."
+description: "Escreve um changelog a partir de commits git e dados de sprint. Use para um interno ou voltado ao jogador."
 metadata:
   opencode/autoinvoke: true
 ---

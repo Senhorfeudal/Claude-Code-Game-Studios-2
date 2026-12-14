@@ -1,6 +1,6 @@
 ---
 name: sw-aider
-description: "Aider-style software work — tight terminal pairing for small, focused code edits. App/tool branch only."
+description: "Trabalho de software estilo Aider — pareamento em terminal, focado e curto, para edições pequenas de código. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

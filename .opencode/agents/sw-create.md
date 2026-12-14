@@ -1,5 +1,5 @@
 ---
-description: "Create.xyz-style software work — web apps from text or image prompts with a no-code front end. App/tool branch only."
+description: "Trabalho de software estilo Create.xyz — apps web a partir de prompts de texto ou imagem com front-end no-code. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

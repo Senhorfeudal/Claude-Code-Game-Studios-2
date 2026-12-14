@@ -1,6 +1,6 @@
 ---
 name: filesdelete
-description: "Show the current project's folder size and permanently delete one selected file or folder inside it. Irreversible; never touches paths outside the workspace."
+description: "Mostra o tamanho da pasta do projeto atual e exclui permanentemente um arquivo ou pasta selecionado dentro dele. Irreversível; nunca toca caminhos fora do workspace."
 argument-hint: "[optional relative path to preselect one item]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, AskUserQuestion, Bash(bash "*/.claude/scripts/filesdelete.sh" *), Bash(CLAUDE_PROJECT_DIR=* bash "*/.claude/scripts/filesdelete.sh" *)

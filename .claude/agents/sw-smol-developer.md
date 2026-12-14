@@ -1,6 +1,6 @@
 ---
 name: sw-smol-developer
-description: "Smol Developer-style software work — minimal rapid code generation and iteration. App/tool branch only."
+description: "Trabalho de software estilo Smol Developer — geração e iteração rápida e mínima de código. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

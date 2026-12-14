@@ -1,6 +1,6 @@
 ---
 name: "smoke-check"
-description: "Critical-path smoke gate before QA hand-off — runs the automated suite. A failed check means the build is not QA-ready."
+description: "Gate de smoke do caminho crítico antes do hand-off para QA — roda a suíte automatizada. Um check que falha significa que a build não está pronta para QA."
 metadata:
   opencode/autoinvoke: true
 ---

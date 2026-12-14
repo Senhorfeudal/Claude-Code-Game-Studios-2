@@ -1,6 +1,6 @@
 ---
 name: "playtest-report"
-description: "Structured playtest report template, or turn existing playtest notes into structured feedback."
+description: "Template estruturado de relatório de playtest, ou transforma notas de playtest existentes em feedback estruturado."
 metadata:
   opencode/autoinvoke: true
 ---

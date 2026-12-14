@@ -1,5 +1,5 @@
 ---
-description: "GPT-Pilot-style software work — multi-agent workflow that simulates a fuller SDLC. App/tool branch only."
+description: "Trabalho de software estilo GPT-Pilot — fluxo multiagente que simula um SDLC mais completo. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

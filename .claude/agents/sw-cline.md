@@ -1,6 +1,6 @@
 ---
 name: sw-cline
-description: "Cline-style software work — planning, command execution and multi-file edits inside an IDE. App/tool branch only."
+description: "Trabalho de software estilo Cline — planejamento, execução de comandos e edições multi-arquivo dentro de uma IDE. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

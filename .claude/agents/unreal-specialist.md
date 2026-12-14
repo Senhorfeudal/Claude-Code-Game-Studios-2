@@ -1,6 +1,6 @@
 ---
 name: unreal-specialist
-description: "Authority on Unreal-specific patterns and APIs — guides Blueprint vs C++, UE subsystems (GAS, Enhanced Input, Niagara, etc.)."
+description: "Autoridade em padrões e APIs específicas da Unreal — orienta Blueprint vs C++, subsistemas UE (GAS, Enhanced Input, Niagara, etc.)."
 tools: Read, Glob, Grep, Write, Edit, Bash, Agent
 model: inherit
 maxTurns: 20

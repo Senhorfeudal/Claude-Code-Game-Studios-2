@@ -1,5 +1,5 @@
 ---
-description: "Onboarding doc for a new contributor or agent — project state, conventions, priorities relevant to the specified role."
+description: "Documento de onboarding para um novo contribuidor ou agente — estado do projeto, convenções, prioridades relevantes para o papel especificado."
 ---
 
 @onboard $ARGUMENTS

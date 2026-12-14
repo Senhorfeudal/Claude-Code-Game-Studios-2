@@ -1,6 +1,6 @@
 ---
 name: sw-forge
-description: "Forge-style software work — spec-driven development with task DAGs, TDD and context survival. App/tool branch only."
+description: "Trabalho de software estilo Forge — desenvolvimento guiado por spec com DAGs de tarefas, TDD e sobrevivência de contexto. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

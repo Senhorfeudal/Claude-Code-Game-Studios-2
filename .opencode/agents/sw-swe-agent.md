@@ -1,5 +1,5 @@
 ---
-description: "SWE-agent-style software work — autonomous fixing of real GitHub issues and repositories. App/tool branch only."
+description: "Trabalho de software estilo SWE-agent — correção autônoma de issues e repositórios reais do GitHub. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

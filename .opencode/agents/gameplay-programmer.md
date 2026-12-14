@@ -1,5 +1,5 @@
 ---
-description: "Implements designed mechanics as code — player systems, combat, interactive features, gameplay system code."
+description: "Implementa mecânicas projetadas como código — sistemas do jogador, combate, features interativas, código de sistemas de gameplay."
 mode: subagent
 steps: 20
 permissions:

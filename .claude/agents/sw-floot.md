@@ -1,6 +1,6 @@
 ---
 name: sw-floot
-description: "Floot-style software work — app and website generation for non-coders. App/tool branch only."
+description: "Trabalho de software estilo Floot — geração de apps e sites para não-programadores. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

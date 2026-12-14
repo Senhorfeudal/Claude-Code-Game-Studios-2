@@ -1,6 +1,6 @@
 ---
 name: "cleartmp"
-description: "Permanently clear all contents of the OpenCode scratch directory /tmp/opencode after two explicit confirmations. The directory itself is kept; no path is accepted and nothing outside that directory is touched."
+description: "Limpa permanentemente todo o conteúdo do diretório scratch do OpenCode /tmp/opencode após duas confirmações explícitas. O diretório em si é mantido; nenhum caminho é aceito e nada fora desse diretório é tocado."
 metadata:
   opencode/autoinvoke: true
 ---

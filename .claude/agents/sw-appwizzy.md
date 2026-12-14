@@ -1,6 +1,6 @@
 ---
 name: sw-appwizzy
-description: "AppWizzy-style software work — business web apps such as SaaS, CRM and ERP. App/tool branch only."
+description: "Trabalho de software estilo AppWizzy — apps web de negócio como SaaS, CRM e ERP. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

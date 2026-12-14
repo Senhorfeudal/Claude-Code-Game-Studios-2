@@ -1,6 +1,6 @@
 ---
 name: "team-audio"
-description: "Orchestrate the audio team — audio-director, sound-designer, technical-artist, gameplay-programmer — direction through implementation."
+description: "Orquestra a equipe de áudio — audio-director, sound-designer, technical-artist, gameplay-programmer — da direção à implementação."
 metadata:
   opencode/autoinvoke: true
 ---

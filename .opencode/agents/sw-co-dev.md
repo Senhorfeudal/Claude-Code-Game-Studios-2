@@ -1,5 +1,5 @@
 ---
-description: "Co.dev-style software work — Next.js and Supabase apps generated from prompts. App/tool branch only."
+description: "Trabalho de software estilo Co.dev — apps Next.js e Supabase gerados a partir de prompts. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

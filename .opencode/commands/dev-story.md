@@ -1,5 +1,5 @@
 ---
-description: "Implements one story in code with tests, following its ADRs. Use when the user says to build, implement or start working on a story. Not for checking readiness beforehand or closing the story after."
+description: "Implementa uma story em código com testes, seguindo seus ADRs. Use quando o usuário disser para construir, implementar ou começar a trabalhar em uma story. Não é para checar prontidão antes ou fechar a story depois."
 ---
 
 @dev-story $ARGUMENTS

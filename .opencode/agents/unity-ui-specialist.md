@@ -1,5 +1,5 @@
 ---
-description: "Unity UI implementation — UI Toolkit (UXML/USS), UGUI Canvas, data binding, runtime UI performance, cross-platform adaptation."
+description: "Implementação de UI na Unity — UI Toolkit (UXML/USS), UGUI Canvas, data binding, desempenho de UI em runtime, adaptação cross-platform."
 mode: subagent
 steps: 20
 permissions:

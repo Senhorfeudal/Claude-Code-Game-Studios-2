@@ -1,6 +1,6 @@
 ---
 name: sw-leap
-description: "Leap.new-style software work — production-grade apps built and deployed to the user's own cloud. App/tool branch only."
+description: "Trabalho de software estilo Leap.new — apps de nível produção construídos e deployados na própria nuvem do usuário. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

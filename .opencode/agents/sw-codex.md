@@ -1,5 +1,5 @@
 ---
-description: "Codex (OpenAI)-style software work — delegated software-engineering tasks in cloud or terminal. App/tool branch only."
+description: "Trabalho de software estilo Codex (OpenAI) — tarefas delegadas de engenharia de software em nuvem ou terminal. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

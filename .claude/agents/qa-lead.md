@@ -1,6 +1,6 @@
 ---
 name: qa-lead
-description: "Test strategy and process — test plan creation, bug severity assessment, regression planning, release quality gates, readiness evaluation."
+description: "Estratégia e processo de teste — criação de plano de testes, avaliação de severidade de bugs, planejamento de regressão, gates de qualidade de release, avaliação de prontidão."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: inherit
 maxTurns: 20

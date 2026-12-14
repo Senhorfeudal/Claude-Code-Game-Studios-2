@@ -1,5 +1,5 @@
 ---
-description: "Databutton-style software work — full-cycle app development covering planning, coding and deployment. App/tool branch only."
+description: "Trabalho de software estilo Databutton — desenvolvimento full-cycle de app cobrindo planejamento, código e deploy. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

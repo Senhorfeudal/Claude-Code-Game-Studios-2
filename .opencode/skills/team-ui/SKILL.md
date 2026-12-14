@@ -1,6 +1,6 @@
 ---
 name: "team-ui"
-description: "Orchestrate the UI team through the UX pipeline — authoring, visual design, implementation, review, polish. Uses /ux-design, /ux-review, studio templates."
+description: "Orquestra a equipe de UI pelo pipeline de UX — autoria, design visual, implementação, revisão, polimento. Usa /ux-design, /ux-review, templates do estúdio."
 metadata:
   opencode/autoinvoke: true
 ---

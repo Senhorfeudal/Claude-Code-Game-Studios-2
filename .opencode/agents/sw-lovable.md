@@ -1,5 +1,5 @@
 ---
-description: "Lovable.dev-style software work — conversational full-stack web app building. App/tool branch only."
+description: "Trabalho de software estilo Lovable.dev — construção conversacional de app web full-stack. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

@@ -1,5 +1,5 @@
 ---
-description: "Scan GDDs against the entity registry for cross-document conflicts. Grep-first approach targets conflicting sections, different stats."
+description: "Varre GDDs contra o registro de entidades em busca de conflitos entre documentos. Abordagem grep-first mira seções conflitantes, stats diferentes."
 ---
 
 @consistency-check $ARGUMENTS

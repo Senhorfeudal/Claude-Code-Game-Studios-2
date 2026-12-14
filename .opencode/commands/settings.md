@@ -1,5 +1,5 @@
 ---
-description: "Old name of /project-settings. Prints one line, then runs /project-settings."
+description: "Nome antigo de /project-settings. Imprime uma linha e então executa /project-settings."
 ---
 
 @settings $ARGUMENTS

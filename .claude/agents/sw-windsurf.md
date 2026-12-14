@@ -1,6 +1,6 @@
 ---
 name: sw-windsurf
-description: "Windsurf-style software work — agentic IDE focused on a fast iterate/build loop. App/tool branch only."
+description: "Trabalho de software estilo Windsurf — IDE agêntica focada em um loop rápido de iterar/construir. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

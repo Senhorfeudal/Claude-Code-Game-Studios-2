@@ -1,5 +1,5 @@
 ---
-description: "ToolJet-style software work — AI-enhanced low-code internal tools. App/tool branch only."
+description: "Trabalho de software estilo ToolJet — ferramentas internas low-code aprimoradas por IA. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

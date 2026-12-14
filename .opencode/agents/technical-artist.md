@@ -1,5 +1,5 @@
 ---
-description: "Technical artist bridging art and engineering — shaders, VFX, rendering optimization, art pipeline tools, art-to-engine issues."
+description: "Artista técnico fazendo a ponte entre arte e engenharia — shaders, VFX, otimização de renderização, ferramentas de pipeline de arte, problemas de arte-para-engine."
 mode: subagent
 steps: 20
 permissions:

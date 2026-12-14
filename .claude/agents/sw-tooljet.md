@@ -1,6 +1,6 @@
 ---
 name: sw-tooljet
-description: "ToolJet-style software work — AI-enhanced low-code internal tools. App/tool branch only."
+description: "Trabalho de software estilo ToolJet — ferramentas internas low-code aprimoradas por IA. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

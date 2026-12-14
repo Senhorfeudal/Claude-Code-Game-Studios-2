@@ -1,6 +1,6 @@
 ---
 name: "team-narrative"
-description: "Orchestrate the narrative team — narrative-director, writer, world-builder, level-designer — for story, world lore, narrative-driven levels."
+description: "Orquestra a equipe de narrativa — narrative-director, writer, world-builder, level-designer — para história, lore do mundo, levels guiados por narrativa."
 metadata:
   opencode/autoinvoke: true
 ---

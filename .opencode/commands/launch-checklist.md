@@ -1,5 +1,5 @@
 ---
-description: "Launch readiness across every department: code, content, store, marketing, community, infrastructure, legal, go/no-go sign-offs."
+description: "Prontidão de lançamento em todos os departamentos: código, conteúdo, loja, marketing, comunidade, infraestrutura, jurídico, aprovações de go/no-go."
 ---
 
 @launch-checklist $ARGUMENTS

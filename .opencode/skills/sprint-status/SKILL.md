@@ -1,6 +1,6 @@
 ---
 name: "sprint-status"
-description: "Fast, concise sprint snapshot — burndown and emerging risks for situational awareness. 'How is the sprint going?'"
+description: "Snapshot rápido e conciso do sprint — burndown e riscos emergentes para consciência situacional. 'Como vai o sprint?'"
 metadata:
   opencode/autoinvoke: true
 ---

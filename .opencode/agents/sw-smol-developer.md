@@ -1,5 +1,5 @@
 ---
-description: "Smol Developer-style software work — minimal rapid code generation and iteration. App/tool branch only."
+description: "Trabalho de software estilo Smol Developer — geração e iteração rápida e mínima de código. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

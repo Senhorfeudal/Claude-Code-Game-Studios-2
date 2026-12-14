@@ -1,5 +1,5 @@
 ---
-description: "Protects against cheating, exploits, breaches — anti-cheat measures, secure save data and network comms, player privacy compliance."
+description: "Protege contra trapaças, exploits, brechas — medidas anti-cheat, save data e comunicações de rede seguras, conformidade de privacidade do jogador."
 mode: subagent
 steps: 20
 permissions:

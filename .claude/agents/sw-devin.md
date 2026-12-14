@@ -1,6 +1,6 @@
 ---
 name: sw-devin
-description: "Devin AI-style software work — autonomous handling of complete software tasks. App/tool branch only."
+description: "Trabalho de software estilo Devin AI — tratamento autônomo de tarefas completas de software. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

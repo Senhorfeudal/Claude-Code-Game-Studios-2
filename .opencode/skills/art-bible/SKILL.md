@@ -1,6 +1,6 @@
 ---
 name: "art-bible"
-description: "Author the Art Bible — visual identity gating asset production. Run before /map-systems."
+description: "Cria a Art Bible — identidade visual que libera a produção de assets. Execute antes de /map-systems."
 metadata:
   opencode/autoinvoke: true
 ---

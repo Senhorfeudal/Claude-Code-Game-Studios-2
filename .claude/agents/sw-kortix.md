@@ -1,6 +1,6 @@
 ---
 name: sw-kortix
-description: "Kortix-style software work — coding tasks in isolated sessions with change-request review. App/tool branch only."
+description: "Trabalho de software estilo Kortix — tarefas de código em sessões isoladas com review de change-requests. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

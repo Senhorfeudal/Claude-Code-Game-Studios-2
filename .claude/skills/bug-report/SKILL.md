@@ -1,6 +1,6 @@
 ---
 name: bug-report
-description: "Structured bug report from a description, or analyze code for potential bugs. Reproduction steps, severity."
+description: "Relatório de bug estruturado a partir de uma descrição, ou analisa código em busca de bugs potenciais. Passos de reprodução, severidade."
 argument-hint: "[description] | analyze [path-to-file] | verify [BUG-ID] | close [BUG-ID]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(bash "*/.claude/skills/bug-report/../../hooks/yaml-helper.sh" resolve_config *)

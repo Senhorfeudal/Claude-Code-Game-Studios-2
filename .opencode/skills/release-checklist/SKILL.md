@@ -1,6 +1,6 @@
 ---
 name: "release-checklist"
-description: "Pre-release checklist — build verification, certification requirements, store metadata, launch readiness."
+description: "Checklist de pré-lançamento — verificação de build, requisitos de certificação, metadados de loja, prontidão para lançamento."
 metadata:
   opencode/autoinvoke: true
 ---

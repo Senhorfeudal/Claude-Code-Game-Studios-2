@@ -1,5 +1,5 @@
 ---
-description: "Unreal networking — property replication, RPCs, client prediction, relevancy, net serialization, bandwidth. Server-authoritative architecture."
+description: "Networking em Unreal — replicação de propriedades, RPCs, predição no cliente, relevancy, serialização de rede, bandwidth. Arquitetura server-authoritative."
 mode: subagent
 steps: 20
 permissions:

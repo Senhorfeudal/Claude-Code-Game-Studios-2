@@ -1,6 +1,6 @@
 ---
 name: milestone-review
-description: "Milestone progress review — completeness, quality metrics, risk, go/no-go recommendation. At checkpoints or before a deadline."
+description: "Revisão de progresso de milestone — completude, métricas de qualidade, risco, recomendação de go/no-go. Em checkpoints ou antes de um prazo."
 argument-hint: "[milestone-name|current] [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/milestone-review/../../hooks/yaml-helper.sh" resolve_config *)

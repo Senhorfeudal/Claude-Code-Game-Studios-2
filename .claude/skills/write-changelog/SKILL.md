@@ -1,6 +1,6 @@
 ---
 name: write-changelog
-description: "Writes a changelog from git commits and sprint data. Use for an internal or player-facing one."
+description: "Escreve um changelog a partir de commits git e dados de sprint. Use para um interno ou voltado ao jogador."
 argument-hint: "[version|sprint-number]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash(bash "*/.claude/skills/write-changelog/../../hooks/yaml-helper.sh" resolve_config *), Bash(git log *), Bash(git tag --list*), Bash(git rev-parse *)

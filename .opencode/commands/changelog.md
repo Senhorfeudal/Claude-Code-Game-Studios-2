@@ -1,5 +1,5 @@
 ---
-description: "Old name of /write-changelog. Prints one line, then runs /write-changelog."
+description: "Nome antigo de /write-changelog. Imprime uma linha e então executa /write-changelog."
 ---
 
 @changelog $ARGUMENTS

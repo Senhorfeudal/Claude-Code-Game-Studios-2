@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: "Section-by-section GDD authoring for one system — walks through each required section, cross-references dependencies."
+description: "Autoria de GDD seção por seção para um sistema — percorre cada seção obrigatória, cruza dependências."
 argument-hint: "<system-name> [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, TaskCreate, TaskGet, TaskList, TaskUpdate, Bash(bash "*/.claude/skills/design-system/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/registry.sh *)

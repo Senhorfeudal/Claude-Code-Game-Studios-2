@@ -1,6 +1,6 @@
 ---
 name: release-checklist
-description: "Pre-release checklist — build verification, certification requirements, store metadata, launch readiness."
+description: "Checklist de pré-lançamento — verificação de build, requisitos de certificação, metadados de loja, prontidão para lançamento."
 argument-hint: "[platform: pc|console|mobile|all]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Bash(bash "*/.claude/skills/release-checklist/../../hooks/yaml-helper.sh" resolve_config *)

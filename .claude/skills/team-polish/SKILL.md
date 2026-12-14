@@ -1,6 +1,6 @@
 ---
 name: team-polish
-description: "Orchestrate the polish team — performance-analyst, technical-artist, sound-designer, qa-tester — to optimize and harden a feature or area."
+description: "Orquestra a equipe de polimento — performance-analyst, technical-artist, sound-designer, qa-tester — para otimizar e endurecer uma feature ou área."
 argument-hint: "[feature or area to polish] [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, TaskCreate, TaskGet, TaskList, TaskUpdate, Bash(bash "*/.claude/skills/team-polish/../../hooks/yaml-helper.sh" resolve_config *)

@@ -1,6 +1,6 @@
 ---
 name: sw-memex
-description: "Memex-style software work — natural-language building across desktop stacks. App/tool branch only."
+description: "Trabalho de software estilo Memex — construção em linguagem natural em stacks desktop. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

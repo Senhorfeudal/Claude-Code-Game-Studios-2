@@ -1,6 +1,6 @@
 ---
 name: sw-devika
-description: "Devika-style software work — goal-driven planning, browsing and coding. App/tool branch only."
+description: "Trabalho de software estilo Devika — planejamento orientado a objetivos, navegação e codificação. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

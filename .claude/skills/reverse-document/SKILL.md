@@ -1,6 +1,6 @@
 ---
 name: reverse-document
-description: "Writes missing design or architecture docs, or a game's brief, from code. Use when code or prototypes have no docs."
+description: "Escreve docs de design ou arquitetura faltando, ou o brief de um jogo, a partir do código. Use quando código ou protótipos não têm docs."
 argument-hint: "<type> <path> (e.g., 'design src/gameplay/combat', 'architecture Assets/Scripts/Core' or 'brief prototypes/my-game')"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash(bash "*/.claude/skills/reverse-document/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/game-read.sh *)

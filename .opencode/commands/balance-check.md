@@ -1,5 +1,5 @@
 ---
-description: "Find balance outliers, broken progressions, degenerate strategies, economy imbalances in formulas and data. 'Check game balance'."
+description: "Encontra outliers de balanceamento, progressões quebradas, estratégias degeneradas, desequilíbrios de economia em fórmulas e dados. 'Check game balance'."
 ---
 
 @balance-check $ARGUMENTS

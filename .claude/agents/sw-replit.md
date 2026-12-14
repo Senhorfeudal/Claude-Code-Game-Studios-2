@@ -1,6 +1,6 @@
 ---
 name: sw-replit
-description: "Replit (Agent)-style software work — online IDE with a conversational agent. App/tool branch only."
+description: "Trabalho de software estilo Replit (Agent) — IDE online com um agente conversacional. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

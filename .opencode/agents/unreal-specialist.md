@@ -1,5 +1,5 @@
 ---
-description: "Authority on Unreal-specific patterns and APIs — guides Blueprint vs C++, UE subsystems (GAS, Enhanced Input, Niagara, etc.)."
+description: "Autoridade em padrões e APIs específicas da Unreal — orienta Blueprint vs C++, subsistemas UE (GAS, Enhanced Input, Niagara, etc.)."
 mode: subagent
 steps: 20
 permissions:

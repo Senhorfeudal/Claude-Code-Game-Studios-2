@@ -1,5 +1,5 @@
 ---
-description: "Find flaky tests from CI logs — aggregates pass rates, spots intermittent failures, recommends quarantine. After multiple runs."
+description: "Encontra testes flaky a partir de logs de CI — agrega taxas de aprovação, detecta falhas intermitentes, recomenda quarentena. Após múltiplas execuções."
 ---
 
 @test-flakiness $ARGUMENTS

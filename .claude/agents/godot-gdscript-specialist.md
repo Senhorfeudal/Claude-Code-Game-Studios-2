@@ -1,6 +1,6 @@
 ---
 name: godot-gdscript-specialist
-description: "GDScript code quality — static typing enforcement, signal architecture, coroutine patterns, GDScript idioms, typed and performant."
+description: "Qualidade de GDScript — tipagem estática, arquitetura de sinais, padrões de corrotina, idiomatismos GDScript, tipado e performático."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: sonnet
 maxTurns: 20

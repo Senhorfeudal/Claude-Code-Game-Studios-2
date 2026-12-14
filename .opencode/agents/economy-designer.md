@@ -1,5 +1,5 @@
 ---
-description: "Resource economies — loot tables, sink/faucet analysis, progression curve calibration, economic balance."
+description: "Economias de recursos — loot tables, análise de sink/faucet, calibração de curva de progressão, balanceamento econômico."
 mode: subagent
 steps: 20
 permissions:

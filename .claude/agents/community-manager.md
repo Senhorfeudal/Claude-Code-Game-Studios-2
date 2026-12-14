@@ -1,6 +1,6 @@
 ---
 name: community-manager
-description: "Player-facing communication — patch notes, social posts, community updates, feedback collection, player bug triage, crisis communication."
+description: "Comunicação voltada ao jogador — patch notes, posts sociais, updates da comunidade, coleta de feedback, triagem de bugs de jogadores, comunicação de crise."
 tools: Read, Glob, Grep, Write, Edit
 model: sonnet
 maxTurns: 10

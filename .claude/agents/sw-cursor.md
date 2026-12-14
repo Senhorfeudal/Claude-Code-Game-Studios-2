@@ -1,6 +1,6 @@
 ---
 name: sw-cursor
-description: "Cursor (Agent)-style software work — repo editing, terminal use and codebase search in an agentic IDE. App/tool branch only."
+description: "Trabalho de software estilo Cursor (Agent) — edição de repo, uso de terminal e busca na base de código em uma IDE agêntica. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

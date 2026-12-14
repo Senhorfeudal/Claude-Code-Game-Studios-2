@@ -1,5 +1,5 @@
 ---
-description: "Story architecture, world-building, character design, dialogue strategy. Narrative structure and direction rather than writing individual lines."
+description: "Arquitetura de história, world-building, design de personagens, estratégia de diálogo. Estrutura e direção narrativa em vez de escrever linhas individuais."
 mode: subagent
 steps: 20
 permissions:

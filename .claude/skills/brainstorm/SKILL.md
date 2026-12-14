@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: "Decides game vs app/tool first, then guides the user to a written concept and the right agents/skills. Use for game ideas, app/tool ideas, new concepts, or exploring other directions."
+description: "Decide primeiro jogo vs app/ferramenta, depois guia o usuário até um conceito escrito e os agentes/skills certos. Use para ideias de jogo, ideias de app/ferramenta, conceitos novos ou para explorar outras direções."
 argument-hint: "[idea, 'open', or 'app/tool'] [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, WebSearch, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/brainstorm/../../hooks/yaml-helper.sh" resolve_config *)

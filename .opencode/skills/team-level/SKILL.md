@@ -1,6 +1,6 @@
 ---
 name: "team-level"
-description: "Orchestrate the level team — level-designer, narrative-director, world-builder, art-director, systems-designer, qa-tester — for complete area creation."
+description: "Orquestra a equipe de level — level-designer, narrative-director, world-builder, art-director, systems-designer, qa-tester — para criação completa de área."
 metadata:
   opencode/autoinvoke: true
 ---

@@ -1,5 +1,5 @@
 ---
-description: "Writer of player-facing text — dialogue, lore entries, item and ability descriptions, environmental text."
+description: "Escritor de texto voltado ao jogador — diálogo, entradas de lore, descrições de itens e habilidades, texto ambiental."
 mode: subagent
 steps: 20
 permissions:

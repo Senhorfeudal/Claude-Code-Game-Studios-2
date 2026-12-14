@@ -1,6 +1,6 @@
 ---
 name: ue-umg-specialist
-description: "Unreal UI implementation — UMG widget hierarchy, data binding, CommonUI input routing, widget styling, UI optimization."
+description: "Implementação de UI em Unreal — hierarquia de widgets UMG, data binding, roteamento de input CommonUI, estilização de widgets, otimização de UI."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: sonnet
 maxTurns: 20

@@ -1,6 +1,6 @@
 ---
 name: unity-addressables-specialist
-description: "Unity asset management — Addressable groups, loading/unloading, content catalogs, remote delivery, asset bundle optimization, fast load times."
+description: "Gerenciamento de assets na Unity — grupos Addressable, carregamento/descarregamento, catálogos de conteúdo, entrega remota, otimização de asset bundles, tempos de carregamento rápidos."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: sonnet
 maxTurns: 20

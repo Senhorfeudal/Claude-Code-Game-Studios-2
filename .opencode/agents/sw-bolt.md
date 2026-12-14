@@ -1,5 +1,5 @@
 ---
-description: "Bolt.new-style software work — browser-based full-stack coding with conversation and deploy. App/tool branch only."
+description: "Trabalho de software estilo Bolt.new — codificação full-stack no navegador com conversa e deploy. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

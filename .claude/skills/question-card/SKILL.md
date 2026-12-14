@@ -1,6 +1,6 @@
 ---
 name: question-card
-description: "Default way to ask the user any question: use the native `question` widget with short options and an immediate plain-text fallback when it is unavailable."
+description: "Forma padrão de fazer qualquer pergunta ao usuário: use o widget nativo `question` com opções curtas e um fallback imediato em texto puro quando estiver indisponível."
 argument-hint: "[question and options]"
 user-invocable: true
 allowed-tools: question

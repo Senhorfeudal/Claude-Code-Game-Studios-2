@@ -1,6 +1,6 @@
 ---
 name: "test-setup"
-description: "Sets up the test framework and CI: tests/ directory, engine runner, GitHub Actions workflow. Use once, before the first sprint."
+description: "Configura o framework de testes e CI: diretório tests/, runner da engine, workflow do GitHub Actions. Use uma vez, antes do primeiro sprint."
 metadata:
   opencode/autoinvoke: true
 ---

@@ -1,6 +1,6 @@
 ---
 name: "setup-engine"
-description: "Sets up and pins the engine version: web for a new project unless Godot, Unity or Unreal is named. Use to choose or upgrade it."
+description: "Configura e fixa a versão da engine: web para um projeto novo, a menos que Godot, Unity ou Unreal seja nomeada. Use para escolher ou atualizar."
 metadata:
   opencode/autoinvoke: true
 ---

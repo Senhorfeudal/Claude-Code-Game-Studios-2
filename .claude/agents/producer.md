@@ -1,6 +1,6 @@
 ---
 name: producer
-description: "Production concerns — sprint planning, milestone tracking, risk, scope, cross-department coordination when multiple departments must synchronize."
+description: "Preocupações de produção — planejamento de sprint, acompanhamento de milestones, risco, escopo, coordenação entre departamentos quando vários precisam sincronizar."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch
 model: opus
 maxTurns: 30

@@ -1,5 +1,5 @@
 ---
-description: "GDScript code quality — static typing enforcement, signal architecture, coroutine patterns, GDScript idioms, typed and performant."
+description: "Qualidade de GDScript — tipagem estática, arquitetura de sinais, padrões de corrotina, idiomatismos GDScript, tipado e performático."
 mode: subagent
 steps: 20
 permissions:

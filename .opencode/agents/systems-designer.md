@@ -1,5 +1,5 @@
 ---
-description: "Detailed subsystem mechanics — combat formulas, progression curves, crafting recipes, status effect interactions, mathematical modeling of a mechanic."
+description: "Mecânicas detalhadas de subsistemas — fórmulas de combate, curvas de progressão, receitas de crafting, interações de status, modelagem matemática de uma mecânica."
 mode: subagent
 steps: 20
 permissions:

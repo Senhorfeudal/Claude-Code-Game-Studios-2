@@ -1,5 +1,5 @@
 ---
-description: "OpenDevin-style software work — open-source Devin-like autonomous engineering. App/tool branch only."
+description: "Trabalho de software estilo OpenDevin — engenharia autônoma open-source no estilo Devin. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

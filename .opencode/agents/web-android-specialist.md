@@ -1,5 +1,5 @@
 ---
-description: "Authority on browser and Android game runtimes — WebGL/WebGPU, three.js/Phaser/PixiJS, Capacitor/WebView, Kotlin/NDK, touch input, mobile performance and Play Store packaging."
+description: "Autoridade em runtimes de jogo para navegador e Android — WebGL/WebGPU, three.js/Phaser/PixiJS, Capacitor/WebView, Kotlin/NDK, input por toque, desempenho mobile e empacotamento para Play Store."
 mode: subagent
 steps: 20
 permissions:

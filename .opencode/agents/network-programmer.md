@@ -1,5 +1,5 @@
 ---
-description: "Multiplayer networking — state replication, lag compensation, matchmaking, network protocol, netcode and bandwidth optimization."
+description: "Networking multiplayer — replicação de estado, compensação de lag, matchmaking, protocolo de rede, netcode e otimização de bandwidth."
 mode: subagent
 steps: 20
 permissions:

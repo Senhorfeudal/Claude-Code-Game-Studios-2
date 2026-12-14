@@ -1,6 +1,6 @@
 ---
 name: sw-orkas
-description: "Orkas-style software work — local-first workspace coordinating specialist coding agents. App/tool branch only."
+description: "Trabalho de software estilo Orkas — workspace local-first coordenando agentes especialistas de código. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

@@ -1,6 +1,6 @@
 ---
 name: sw-base44
-description: "Base44-style software work — full web app generation from a plain-language description. App/tool branch only."
+description: "Trabalho de software estilo Base44 — geração de app web completo a partir de descrição em linguagem natural. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

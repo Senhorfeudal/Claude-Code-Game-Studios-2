@@ -1,6 +1,6 @@
 ---
 name: "start"
-description: "Guides a first-time user through onboarding and picks the right workflow. Use when the user is new, just cloned or installed the studio, has no idea or engine yet, asks where to begin, or wants to bring in an existing game. A request for a game itself ('make me a game where...') is /prototype's."
+description: "Guia um usuário de primeira viagem pelo onboarding e escolhe o fluxo certo. Use quando o usuário for novo, acabou de clonar ou instalar o estúdio, não tem ideia ou engine ainda, pergunta por onde começar, ou quer trazer um jogo existente. Um pedido de um jogo em si ('faça um jogo onde...') é do /prototype."
 metadata:
   opencode/autoinvoke: true
 ---

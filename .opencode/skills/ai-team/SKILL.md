@@ -1,6 +1,6 @@
 ---
 name: "ai-team"
-description: "AI TEAM: orchestrate team skills inline in the main chat, two at a time, at any rigor; each team skill delegates its specialist subagents and the president consolidates the result. Use for an AI team or president-led studio run."
+description: "AI TEAM: orquestra skills de equipe inline no chat principal, duas por vez, em qualquer rigor; cada skill de equipe delega seus subagentes especialistas e o president consolida o resultado. Use para uma equipe de IA ou uma rodada do estúdio liderada pelo president."
 metadata:
   opencode/autoinvoke: true
 ---

@@ -1,6 +1,6 @@
 ---
 name: "hotfix"
-description: "Emergency fix bypassing normal sprint process — hotfix branch, approvals tracked, backport verified, full audit trail."
+description: "Correção emergencial que contorna o processo normal de sprint — branch de hotfix, aprovações rastreadas, backport verificado, trilha de auditoria completa."
 metadata:
   opencode/autoinvoke: false
 ---

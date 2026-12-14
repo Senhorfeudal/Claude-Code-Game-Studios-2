@@ -1,5 +1,5 @@
 ---
-description: "Audit GDD content counts against what's implemented — planned vs built."
+description: "Audita contagens de conteúdo do GDD contra o que está implementado — planejado vs construído."
 ---
 
 @content-audit $ARGUMENTS

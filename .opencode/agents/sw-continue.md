@@ -1,5 +1,5 @@
 ---
-description: "Continue-style software work — configurable IDE agent plus agents-on-PR and review workflows. App/tool branch only."
+description: "Trabalho de software estilo Continue — agente de IDE configurável mais fluxos de agents-on-PR e review. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

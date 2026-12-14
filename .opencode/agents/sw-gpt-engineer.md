@@ -1,5 +1,5 @@
 ---
-description: "GPT-Engineer-style software work — generating a complete codebase from one prompt. App/tool branch only."
+description: "Trabalho de software estilo GPT-Engineer — geração de uma base de código completa a partir de um único prompt. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

@@ -1,6 +1,6 @@
 ---
 name: performance-analyst
-description: "Performance analyst — profiling, bottlenecks, memory analysis, frame time investigation, recommends optimizations, tracks metrics over time."
+description: "Analista de desempenho — profiling, gargalos, análise de memória, investigação de frame time, recomenda otimizações, acompanha métricas ao longo do tempo."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: inherit
 maxTurns: 20

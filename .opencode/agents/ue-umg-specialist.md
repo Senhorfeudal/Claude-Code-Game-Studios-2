@@ -1,5 +1,5 @@
 ---
-description: "Unreal UI implementation — UMG widget hierarchy, data binding, CommonUI input routing, widget styling, UI optimization."
+description: "Implementação de UI em Unreal — hierarquia de widgets UMG, data binding, roteamento de input CommonUI, estilização de widgets, otimização de UI."
 mode: subagent
 steps: 20
 permissions:

@@ -1,5 +1,5 @@
 ---
-description: "Unity Data-Oriented Technology Stack — Entity Component System, Jobs, Burst compiler optimization, hybrid renderer, correct ECS patterns."
+description: "Data-Oriented Technology Stack da Unity — Entity Component System, Jobs, otimização com Burst compiler, hybrid renderer, padrões ECS corretos."
 mode: subagent
 steps: 20
 permissions:

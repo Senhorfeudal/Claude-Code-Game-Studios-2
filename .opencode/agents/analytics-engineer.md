@@ -1,5 +1,5 @@
 ---
-description: "Telemetry and analytics — event tracking, player behavior, A/B test frameworks, dashboard specification, data pipelines."
+description: "Telemetria e analytics — rastreamento de eventos, comportamento do jogador, frameworks de teste A/B, especificação de dashboards, pipelines de dados."
 mode: subagent
 steps: 20
 permissions:

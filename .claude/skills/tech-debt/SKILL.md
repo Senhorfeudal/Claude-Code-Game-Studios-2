@@ -1,6 +1,6 @@
 ---
 name: tech-debt
-description: "Track, categorize and prioritize technical debt across the codebase — scans for debt indicators, maintains a register."
+description: "Rastreia, categoriza e prioriza dívida técnica na base de código — varre indicadores de dívida, mantém um registro."
 argument-hint: "[scan|add|prioritize|report]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(bash "*/.claude/skills/tech-debt/../../hooks/yaml-helper.sh" resolve_config *)

@@ -1,6 +1,6 @@
 ---
 name: ue-gas-specialist
-description: "Gameplay Ability System — abilities, gameplay effects, attribute sets, tags, ability tasks, prediction. Prevents common GAS anti-patterns."
+description: "Gameplay Ability System — abilities, gameplay effects, attribute sets, tags, ability tasks, prediction. Previne anti-padrões comuns de GAS."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: sonnet
 maxTurns: 20

@@ -1,6 +1,6 @@
 ---
 name: writer
-description: "Writer of player-facing text — dialogue, lore entries, item and ability descriptions, environmental text."
+description: "Escritor de texto voltado ao jogador — diálogo, entradas de lore, descrições de itens e habilidades, texto ambiental."
 tools: Read, Glob, Grep, Write, Edit
 model: inherit
 maxTurns: 20

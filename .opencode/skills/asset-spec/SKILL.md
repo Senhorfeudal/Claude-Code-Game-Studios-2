@@ -1,6 +1,6 @@
 ---
 name: "asset-spec"
-description: "Per-asset visual specs plus AI generation prompts from GDDs and character profiles. After the art bible."
+description: "Specs visuais por asset mais prompts de geração por IA a partir de GDDs e perfis de personagem. Depois da art bible."
 metadata:
   opencode/autoinvoke: true
 ---

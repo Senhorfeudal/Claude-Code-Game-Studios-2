@@ -1,6 +1,6 @@
 ---
 name: ai-programmer
-description: "Implements game AI — behavior trees, state machines, pathfinding, perception, decision-making, NPC and enemy behavior, AI debugging."
+description: "Implementa IA de jogo — behavior trees, máquinas de estado, pathfinding, percepção, tomada de decisão, comportamento de NPCs e inimigos, debug de IA."
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: inherit
 maxTurns: 20

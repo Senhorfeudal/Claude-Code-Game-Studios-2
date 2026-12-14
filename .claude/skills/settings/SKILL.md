@@ -1,6 +1,6 @@
 ---
 name: settings
-description: "Old name of /project-settings. Prints one line, then runs /project-settings."
+description: "Nome antigo de /project-settings. Imprime uma linha e então executa /project-settings."
 argument-hint: "[key | key=value | --local key=value]"
 user-invocable: true
 disable-model-invocation: true

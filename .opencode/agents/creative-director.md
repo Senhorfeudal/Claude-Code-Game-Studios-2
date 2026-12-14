@@ -1,5 +1,5 @@
 ---
-description: "Highest creative authority — vision, tone, aesthetic direction. Use when a decision affects game identity or department leads deadlock."
+description: "Maior autoridade criativa — visão, tom, direção estética. Use quando uma decisão afeta a identidade do jogo ou quando líderes de departamento travam."
 mode: subagent
 steps: 30
 permissions:

@@ -1,5 +1,5 @@
 ---
-description: "OpenHands-style software work — framework and ecosystem for building software-engineering agents. App/tool branch only."
+description: "Trabalho de software estilo OpenHands — framework e ecossistema para construir agentes de engenharia de software. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

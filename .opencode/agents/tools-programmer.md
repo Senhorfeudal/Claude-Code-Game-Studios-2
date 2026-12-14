@@ -1,5 +1,5 @@
 ---
-description: "Internal dev tools — editor extensions, content authoring tools, debug utilities, pipeline automation, editor workflow."
+description: "Ferramentas internas de dev — extensões de editor, ferramentas de autoria de conteúdo, utilitários de debug, automação de pipeline, fluxo de trabalho no editor."
 mode: subagent
 steps: 20
 permissions:

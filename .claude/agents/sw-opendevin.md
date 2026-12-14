@@ -1,6 +1,6 @@
 ---
 name: sw-opendevin
-description: "OpenDevin-style software work — open-source Devin-like autonomous engineering. App/tool branch only."
+description: "Trabalho de software estilo OpenDevin — engenharia autônoma open-source no estilo Devin. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

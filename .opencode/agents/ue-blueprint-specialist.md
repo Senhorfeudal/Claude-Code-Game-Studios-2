@@ -1,5 +1,5 @@
 ---
-description: "Blueprint architecture and Blueprint/C++ boundary — optimization, maintainable graphs. Prevents Blueprint spaghetti, enforces clean BP patterns."
+description: "Arquitetura de Blueprint e fronteira Blueprint/C++ — otimização, graphs manuteníveis. Previne espaguete de Blueprint, impõe padrões limpos de BP."
 mode: subagent
 steps: 20
 permissions:

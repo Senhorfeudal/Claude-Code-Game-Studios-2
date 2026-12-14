@@ -1,6 +1,6 @@
 ---
 name: "create-architecture"
-description: "Author the architecture blueprint before code is written. Validates decisions against the pinned engine, flags knowledge gaps."
+description: "Cria o blueprint de arquitetura antes de escrever código. Valida decisões contra a engine fixada, sinaliza lacunas de conhecimento."
 metadata:
   opencode/autoinvoke: true
 ---

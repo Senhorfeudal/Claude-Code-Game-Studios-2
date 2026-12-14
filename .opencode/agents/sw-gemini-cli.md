@@ -1,5 +1,5 @@
 ---
-description: "Gemini CLI-style software work — terminal agent with tool and extension support for fixes and tests. App/tool branch only."
+description: "Trabalho de software estilo Gemini CLI — agente de terminal com suporte a tools e extensões para correções e testes. Apenas ramo app/ferramenta."
 mode: subagent
 steps: 20
 permissions:

@@ -1,5 +1,5 @@
 ---
-description: "Decides game vs app/tool first, then guides the user to a written concept and the right agents/skills. Use for game ideas, app/tool ideas, new concepts, or exploring other directions."
+description: "Decide primeiro jogo vs app/ferramenta, depois guia o usuário até um conceito escrito e os agentes/skills certos. Use para ideias de jogo, ideias de app/ferramenta, conceitos novos ou para explorar outras direções."
 ---
 
 @brainstorm $ARGUMENTS

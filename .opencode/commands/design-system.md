@@ -1,5 +1,5 @@
 ---
-description: "Section-by-section GDD authoring for one system — walks through each required section, cross-references dependencies."
+description: "Autoria de GDD seção por seção para um sistema — percorre cada seção obrigatória, cruza dependências."
 ---
 
 @design-system $ARGUMENTS

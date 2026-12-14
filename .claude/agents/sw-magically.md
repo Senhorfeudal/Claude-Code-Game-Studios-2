@@ -1,6 +1,6 @@
 ---
 name: sw-magically
-description: "Magically-style software work — AI mobile app generation for iOS and Android. App/tool branch only."
+description: "Trabalho de software estilo Magically — geração de app mobile por IA para iOS e Android. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

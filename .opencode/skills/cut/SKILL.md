@@ -1,6 +1,6 @@
 ---
 name: "cut"
-description: "Proposes cuts and a polish list to finish the game from its brief and what is built; the person picks each cut. A game to sell also gets a release date and a feature freeze. Use when asked what to cut, how to finish or ship it, or for a polish list."
+description: "Propõe cortes e uma lista de polimento para terminar o jogo a partir do brief e do que está construído; a pessoa escolhe cada corte. Um jogo para vender também recebe data de lançamento e feature freeze. Use quando perguntarem o que cortar, como terminar ou lançar, ou por uma lista de polimento."
 metadata:
   opencode/autoinvoke: true
 ---

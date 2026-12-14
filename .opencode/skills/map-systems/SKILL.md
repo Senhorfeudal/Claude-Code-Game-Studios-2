@@ -1,6 +1,6 @@
 ---
 name: "map-systems"
-description: "Decompose a concept into individual systems, map dependencies, prioritize design order, create the systems index."
+description: "Decompõe um conceito em sistemas individuais, mapeia dependências, prioriza ordem de design, cria o índice de sistemas."
 metadata:
   opencode/autoinvoke: true
 ---

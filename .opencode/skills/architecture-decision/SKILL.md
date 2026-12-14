@@ -1,6 +1,6 @@
 ---
 name: "architecture-decision"
-description: "Create an ADR documenting a technical decision: context, alternatives considered, consequences."
+description: "Cria um ADR documentando uma decisão técnica: contexto, alternativas consideradas, consequências."
 metadata:
   opencode/autoinvoke: true
 ---

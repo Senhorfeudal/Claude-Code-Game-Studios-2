@@ -1,6 +1,6 @@
 ---
 name: game-designer
-description: "Mechanical and systems design — core loops, progression, combat, economy, player-facing rules. Mechanics-level questions."
+description: "Design mecânico e de sistemas — loops centrais, progressão, combate, economia, regras voltadas ao jogador. Questões em nível de mecânicas."
 tools: Read, Glob, Grep, Write, Edit, WebSearch
 model: inherit
 maxTurns: 20

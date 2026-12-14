@@ -1,6 +1,6 @@
 ---
 name: patch-notes
-description: "Player-facing patch notes from git history and changelogs. Translates developer language into player communication."
+description: "Notas de patch voltadas ao jogador a partir do histórico git e changelogs. Traduz linguagem de desenvolvedor em comunicação com o jogador."
 argument-hint: "[version] [--style brief|detailed|full]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Bash(bash "*/.claude/skills/patch-notes/../../hooks/yaml-helper.sh" resolve_config *), Bash(git log *)

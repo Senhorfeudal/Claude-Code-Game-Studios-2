@@ -1,6 +1,6 @@
 ---
 name: sw-probz
-description: "Probz AI-style software work — no-code CRUD apps and internal tools. App/tool branch only."
+description: "Trabalho de software estilo Probz AI — apps CRUD no-code e ferramentas internas. Apenas ramo app/ferramenta."
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
 maxTurns: 20

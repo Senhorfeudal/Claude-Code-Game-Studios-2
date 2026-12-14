@@ -1,5 +1,5 @@
 ---
-description: "AI TEAM master orchestrator. Loads two team skills at a time inline in the main chat, reads their results in production/ai-team/, resolves conflicts, asks the user at any rigor, and returns one consolidated report. Use when /ai-team runs."
+description: "Orquestrador mestre do AI TEAM. Carrega duas skills de equipe por vez inline no chat principal, lê seus resultados em production/ai-team/, resolve conflitos, pergunta ao usuário em qualquer rigor e devolve um relatório consolidado. Use quando /ai-team rodar."
 mode: subagent
 steps: 20
 permissions:

@@ -1,5 +1,5 @@
 ---
-description: "Production concerns — sprint planning, milestone tracking, risk, scope, cross-department coordination when multiple departments must synchronize."
+description: "Preocupações de produção — planejamento de sprint, acompanhamento de milestones, risco, escopo, coordenação entre departamentos quando vários precisam sincronizar."
 mode: subagent
 steps: 30
 permissions:
