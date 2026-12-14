@@ -1,7 +1,7 @@
 ---
 name: spy
 description: "Batedor externo de setor — varre web, fóruns, lojas de apps e GitHub em busca do que há de novo e diferente em um setor de jogos ou software, e retorna aprendizados com fonte reaplicáveis a este projeto. Use quando pesquisa fora do repo mudaria uma decisão."
-argument-hint: "[research brief: engine, platform, feature and decision]"
+argument-hint: "[research brief: engine, platform, feature and decision] [--status | --apply <id> | --decline <id> [reason] | --full | --budget sources=N,calls=N]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Agent, AskUserQuestion
 model: sonnet
@@ -24,18 +24,44 @@ the widget can present them unchanged.
 
 # Spy — external sector scout
 
-This skill makes the `spy` agent reachable from the skill list. It is
-read-only: it writes no files and changes no code. The agent researches what
-is different out there in a game or software sector; this skill owns the
-question widget and puts the agent's recommendation to the user. The shared
-protocol is `.claude/docs/external-scan.md`; the artifact is
-`design/external-scan.md`.
+This skill makes the `spy` agent reachable from the skill list. The research is
+read-only: the agent writes no file and changes no code. The agent researches
+what is different out there in a game or software sector; this skill owns the
+question widget, the research budget, the scan lifecycle and every file write.
+The shared protocol is `.claude/docs/external-scan.md`; the artifacts are
+`design/external-scan.md` (human view) and `design/external-scan.json` (machine
+view), updated together.
+
+## Modes and flags
+
+`/spy` with a brief runs Phases 1-3. Flags change the mode without a new scan:
+
+- `--status` — read `design/external-scan.json` (fall back to the `.md` table)
+  and list proposals grouped by status, with id, score, owner and applied path.
+  Ends the run: `COMPLETE — status reported`.
+- `--apply <id> [--to <path>]` — ask "May I mark `<id>` applied in
+  `design/external-scan.md` and `design/external-scan.json`?" through the
+  widget, then set `status: applied`, `applied_to` and the date in both files:
+  `COMPLETE — proposal applied`.
+- `--decline <id> [reason]` — same approval, then `status: declined` with the
+  reason: `COMPLETE — proposal declined`.
+- `--full` — ignore the existing scan and research from scratch (source ids
+  restart at `S1`).
+- `--budget sources=N,calls=N` — override the default budget.
+
+Unknown ids end with `NOT ASSESSED — UNKNOWN PROPOSAL <id>`. A lifecycle flag
+never starts a scan and never writes without the widget approval.
 
 ## Phase 1 — Build a narrow brief
 
-Read `project.yaml` for project kind, engine, platform and stage. Read the
-concept or GDD in scope and `design/external-scan.md` if it exists. If the
-invocation already names the sector, feature and decision, use that brief.
+Read `project.yaml` for project kind, engine and platform. Read the project
+stage from `production/session-state/active.md` when it exists; never assume the
+stage is in `project.yaml`. If `project.yaml` is missing (empty workspace), add
+"game or app/tool?" and the platform to the Phase 1 question instead of
+guessing. Read the concept or GDD in scope and `design/external-scan.md` if it
+exists (treat it as stale when the sector or platform changed, when a pending
+decision has no matching proposal, or when the scan is older than 30 days). If
+the invocation already names the sector, feature and decision, use that brief.
 Otherwise call the question tool immediately, with no reasoning or draft text
 before it:
 
@@ -50,18 +76,40 @@ widget, then use the plain-text fallback in `.claude/docs/automation-modes.md`.
 Only a real choice proceeds. **Decide without external research** ends with
 `COMPLETE — research declined`.
 
+### Plan the research
+
+Before delegating, write 3-6 search queries from the project kind, sector,
+platform and decision: one broad, two or three specific, one for the
+engine/platform and one for open-source implementations. Record them in the
+scan (`queries`) so the research is reproducible.
+
+Defaults: budget `sources=8`, `calls=20`; stop early when two independent
+sources corroborate a claim that drives a proposal. On a re-scan (a scan exists
+and is not stale), keep the previous source ids, list what is new since it, and
+research only the gap: the decision without a matching proposal, the changed
+sector, or a dead source.
+
 ## Phase 2 — Delegate to the agent
 
-If the runtime has no `Agent` tool, answer
+If the runtime has no `Agent`/`subagent` tool, answer
 `NOT ASSESSED — NO AGENT TOOL` and name the `spy` agent for direct invocation.
+The agent needs web access (`WebSearch`/`WebFetch`; in OpenCode `websearch`/
+`webfetch`); if neither exists, answer `NOT ASSESSED — NO WEB TOOLS` instead.
 Otherwise spawn **one** `spy` subagent with a brief containing:
 
-- the project kind (game or app/tool), engine, platform and stage from `project.yaml`
+- the project kind (game or app/tool), engine and platform from `project.yaml`,
+  plus the stage from session state when known
 - the sector (game genre/theme or software category and shape), the feature or
   mechanic, and the decision the research must inform
 - the local files read in Phase 1, with no pasted document contents
+- the research budget (`sources`, `calls`) and the 3-6 planned queries
+- for a re-scan, the source ids to keep and the proposals that already exist
+  (match by type and normalized text so ids stay stable)
+- when the brief names one decision, ask for the decision matrix (options ×
+  evidence × trade-off × recommendation) instead of a generic scan
 - the agent's output contract: research brief table, local comparison, typed
-  suggestions with a reapplication and owner, and one question with 2-4 options
+  suggestions with a reapplication, owner, impact/effort/confidence and local
+  file targets, and one question with 2-4 options
 - whether an existing `design/external-scan.md` should be updated or reused
 
 Never ask a question from the subagent: it has no question widget. Never accept
@@ -74,7 +122,8 @@ Use the agent's **Question for the orchestrator** verbatim in a single question
 tool call. Keep the agent's 2-4 short options, recommendation and trade-offs;
 do not rewrite them into a longer essay or put the research table before the
 call. The user's answer is the decision; report only the chosen option and the
-sources needed to justify it.
+sources needed to justify it. The agent orders its options by the scorecard
+`Impact × Confidence ÷ Effort` (High=3, Medium=2, Low=1); keep that order.
 
 The agent's question and options are the decision set: never add, rename,
 reorder or replace them, and mark the option it recommended. The only extra
@@ -83,15 +132,18 @@ options allowed, and only when absent, are "research another target" and
 decision or offer an alternative set the scan did not contain.
 
 After the answer, offer the scan for writing through the same widget: "May I
-write this to `design/external-scan.md`?" Write the file in the format from
-`.claude/docs/external-scan.md` only on explicit approval; mark proposals
-`proposed`. Then offer one follow-up through the same widget: `prototype`,
+write this to `design/external-scan.md` and `design/external-scan.json`?" Write
+both files in the format from `.claude/docs/external-scan.md` only on explicit
+approval, with stable ids, the scorecard and proposals marked `proposed`. Then
+offer one follow-up through the same widget: `prototype`, `map-systems`,
 `design-system`, `create-architecture`, `code-review`, or "research another
 target". Do not start that work or apply a proposal without a separate
-confirmation.
+confirmation; a later application goes through `--apply <id>`.
 
 **Verdict:** `COMPLETE — research delivered` after the user answers,
-`COMPLETE — research declined` when they skip external research, or
+`COMPLETE — research declined` when they skip external research,
+`COMPLETE — status reported`, `COMPLETE — proposal applied`,
+`COMPLETE — proposal declined` for the lifecycle flags, or
 `NOT ASSESSED — <reason>` when the agent or widget could not run.
 
 ---

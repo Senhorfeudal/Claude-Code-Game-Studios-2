@@ -9,7 +9,7 @@ metadata:
 
 Load the complete upstream skill at `.claude/skills/spy/SKILL.md` with the `read` tool and follow it in full. If this workspace has no `.claude/skills` directory (global install), read `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/spy/SKILL.md` instead. Read any `references/` or scripts it names from that same directory, not from this wrapper.
 
-Expected arguments: [research brief: engine, platform, feature and decision]
+Expected arguments: [research brief: engine, platform, feature and decision] [--status | --apply <id> | --decline <id> [reason] | --full | --budget sources=N,calls=N]
 
 ## Tool-name mapping (Claude Code → OpenCode)
 

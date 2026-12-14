@@ -234,8 +234,15 @@ Every suggestion carries one type and one confidence level:
 Every suggestion also carries a **reapplication**: the smallest concrete change
 to this project that would test the learned pattern, plus the owner skill or
 agent that could do it. A finding with no reapplication is a note, not a
-suggestion. The orchestrator writes `design/external-scan.md` after approval
-and tracks each proposal as `proposed`, `applied` or `declined`.
+suggestion. The orchestrator writes `design/external-scan.md` and
+`design/external-scan.json` after approval and tracks each proposal as
+`proposed`, `applied` or `declined`.
+
+Each suggestion is scored: `impact` and `effort` from 1 (low) to 5 (high),
+`score = impact × confidence_weight ÷ effort` (High=3, Medium=2, Low=1,
+one decimal), and `local_targets` listing the files or systems (found with Grep)
+that would change if it were applied, or `none found`. Present suggestions in
+descending score order.
 
 Confidence is `High` (primary source plus local evidence), `Medium` (one good
 source, local match inferred) or `Low` (weak or forum-only evidence). Low
@@ -248,7 +255,7 @@ Return **only** these four parts:
 1. **Research brief** — a table with `Source | URL | What it shows | Recency | Licence | Evidence strength`.
 2. **Local comparison** — 3-6 bullets: where the external pattern and the local
    project agree or differ, naming the local files you read.
-3. **Suggestions** — one row each: `Type | Suggestion | Reapplication | Evidence | Confidence | Owner skill/agent`. The owner is the repository skill or agent that could act on it (for example `/prototype`, `/design-system`, `/create-architecture`, `sw-*`, `gameplay-programmer`, `code-review`), never you. Follow `.claude/docs/external-scan.md` for the scan artifact and status rules.
+3. **Suggestions** — one row each: `Type | Suggestion | Reapplication | Evidence | Confidence | Impact | Effort | Score | Local targets | Owner skill/agent`. The owner is the repository skill or agent that could act on it (for example `/prototype`, `/design-system`, `/create-architecture`, `sw-*`, `gameplay-programmer`, `code-review`), never you. Follow `.claude/docs/external-scan.md` for the scan artifact, scorecard and status rules.
 4. **Recommendation, then the question for the orchestrator** — one line
    `Recommendation: ADOPT [N] · DEFER [M] · REJECT [K] — [reason]` ranking the
    proposals above, then one question with 2-4 short options, the recommended

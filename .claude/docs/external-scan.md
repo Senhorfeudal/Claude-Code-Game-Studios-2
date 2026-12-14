@@ -38,6 +38,80 @@ row keeps its reason in `Applied to`. Never present copied code or assets as a
 drop-in: describe the mechanic or pattern precisely, credit the source and name
 where it lives so it can be reimplemented independently.
 
+### Machine view (`design/external-scan.json`)
+
+The JSON mirrors the same scan and carries the ids and status the markdown
+tables show. Both views are written in the same approved write and updated
+together:
+
+```json
+{
+  "scan_id": "SCAN-YYYY-MM-DD-NNN",
+  "sector": "[genre/theme or category]",
+  "project_kind": "game | app/tool",
+  "scanned": "YYYY-MM-DD",
+  "engine_platform_stage": "[from project.yaml / session state]",
+  "decision_informed": "[what the scan had to inform]",
+  "budget": { "sources": 8, "calls": 20 },
+  "queries": ["[planned query]"],
+  "decision_matrix": [
+    { "option": "[...]", "evidence": ["S1"], "tradeoff": "[...]", "recommended": true }
+  ],
+  "sources": [
+    { "id": "S1", "url": "https://...", "title": "[...]", "recency": "[...]",
+      "license": "[...]", "status": "ok | dead | blocked",
+      "evidence_strength": "High | Medium | Low" }
+  ],
+  "proposals": [
+    { "id": "SCAN-YYYY-MM-DD-NNN-P1", "type": "IMPROVEMENT | IMPLEMENTATION | FIX",
+      "proposal": "[...]", "evidence": ["S1", "S3"], "confidence": "High | Medium | Low",
+      "impact": 1, "effort": 1, "score": 3.0,
+      "owner": "[skill/agent]", "local_targets": ["path/to/file"],
+      "status": "proposed | applied | declined", "applied_to": "[path]",
+      "reason": "[why declined]" }
+  ]
+}
+```
+
+A source with `status: dead` is never cited as evidence. A proposal that loses
+all its evidence drops to `Low` confidence or is removed with a note.
+
+### Lifecycle
+
+`/spy --status` lists proposals by status. `/spy --apply <id>` sets `applied`,
+`applied_to` and the date; `/spy --decline <id> [reason]` sets `declined` with
+the reason. Both require the question-widget approval and update the `.md` and
+`.json` in the same write. A proposal id is never reused: a re-scan updates an
+existing proposal's evidence instead of creating a duplicate (match by type and
+normalized text).
+
+### Scorecard
+
+Each proposal carries `impact` and `effort` from 1 (low) to 5 (high), its
+`confidence`, and `score = impact × confidence_weight ÷ effort`, with
+`High=3`, `Medium=2`, `Low=1`, rounded to one decimal. Options and proposals
+are presented in descending score order; ties keep the agent's order.
+
+### Research budget and queries
+
+Defaults: `sources=8`, `calls=20`; override with `--budget sources=N,calls=N`.
+Stop early when two independent sources corroborate a claim that drives a
+proposal. The 3-6 planned queries are recorded in the scan so the research is
+reproducible. Every URL is opened at scan time: record its status and mark it
+`dead` when it no longer resolves.
+
+### Decision matrix
+
+When the brief names one decision, the scan adds a decision matrix: one row per
+option with evidence source ids, the trade-off and the recommendation. The
+question options trace to these rows; no option is added that the matrix does
+not contain.
+
+### Local reapplication map
+
+Each proposal names `local_targets`: the files or systems (found with Grep)
+that would change if it were applied, or `none found`.
+
 ## When to scan
 
 - **`/brainstorm`** — mandatory, both branches, after the project-kind gate and
@@ -51,6 +125,10 @@ where it lives so it can be reimplemented independently.
   new scan happens only if the file is missing or stale, the sector changed, or
   a decision needs evidence the file does not have. Offer it as an option, never
   as an unasked detour.
+
+A scan is **stale** when any of these is true: the sector or platform changed,
+a pending decision has no matching proposal row, or the scan is older than 30
+days. Otherwise reuse it and spawn `@spy` only for the specific gap.
 
 ## Sector scope
 
