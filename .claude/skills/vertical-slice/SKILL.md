@@ -3,7 +3,7 @@ name: vertical-slice
 description: "Validação de pré-produção — build ponta a ponta para confirmar que o loop completo é viável antes de comprometer com a Produção. Depois de GDDs, arquitetura, specs de UX."
 argument-hint: "[--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/vertical-slice/../../hooks/yaml-helper.sh" resolve_config *)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/vertical-slice/../../hooks/yaml-helper.sh" resolve_config *), Bash(python3 .claude/scripts/vertical-slice-ledger.py*), Bash(python3 .claude/scripts/vertical-slice-check.py*), Bash(python3 .claude/scripts/vertical-slice-evidence.py*)
 model: sonnet
 ---
 
@@ -305,6 +305,18 @@ the project — cross-reference it with sprint estimates. At `workflow: minimal`
 there are no sprints: describe the velocity log as feeding the brief's build order
 instead.
 
+**Check the report before the director sees it.** Write the draft to
+`/tmp/opencode/vertical-slice-[name].md` and run:
+
+```bash
+python3 .claude/scripts/vertical-slice-check.py --report /tmp/opencode/vertical-slice-[name].md --strict
+```
+
+Fix every ERROR and re-run until it is clean: a PROCEED with no dated playtest,
+a KILL with no reason, a scope item with no status, an unanswered validation
+question, a "works" claim with nothing played. Do not start Phase 7 with errors
+open.
+
 ---
 
 ## Phase 7: Creative Director Review
@@ -350,6 +362,34 @@ REPORT.md, and the final recommendation in both if it changed.
 
 Output a summary: the validation question, velocity data, and final recommendation.
 Link to `prototypes/[concept-name]-vertical-slice/REPORT.md`.
+
+**Ledger.** The report is written, so record the run. Use the question tool
+(`AskUserQuestion`): "May I write the vertical-slice ledger?" On yes, add the run
+to `production/vertical-slices/<slice-name>.json` (`slice`, `date`,
+`validation_question`, `scope_items`, `built_items`, `playtests`, `verdict`,
+`mode`): create the file as `{"slice": "<slice-name>", "runs": [<run>]}` if it does
+not exist, otherwise append the run to its `runs` list (oldest first, the new run
+last). Then run:
+
+```bash
+python3 .claude/scripts/vertical-slice-ledger.py diff production/vertical-slices/<slice-name>.json --write
+```
+
+Report its verdict change first (`VERDICT CHANGED: PROCEED → PIVOT (regressed)`),
+then the scope, build and playtest changes, and each unbuilt item with its age
+(`first_seen`, `runs_open`). `python3 .claude/scripts/vertical-slice-ledger.py status`
+lists the latest run of every slice.
+
+**Verify the evidence.** After the ledger is written, run:
+
+```bash
+python3 .claude/scripts/vertical-slice-evidence.py --slice <slice-name> --root . --strict
+```
+
+Fold every ERROR row into the summary before the next-steps widget: a PROCEED
+with a playtest whose evidence path does not exist, a built item that is not on
+disk, or a same-seed run `CHANGED, not accepted` is never presented as success.
+Fix the evidence or the ledger, or say plainly which claim is unverified.
 
 **If PROCEED:**
 Your vertical slice validated the full game loop. The project is ready for

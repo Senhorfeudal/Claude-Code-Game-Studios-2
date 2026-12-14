@@ -303,6 +303,21 @@ Combine dependency sort + priority tier to produce the final design order:
 
 This is the order the team should write GDDs in.
 
+Before presenting it, run the order observer when
+`design/gdd/systems-index.md` already exists (a resume run; it only reads the
+index):
+
+```bash
+python3 .claude/scripts/systems-order.py --root .
+```
+
+Name any cycle it reports **before** anything else. Use its suggested design
+order as your recommendation (Foundation → Core → Feature → Presentation →
+Polish, topological within a layer, the index's design order as tie-break) and
+layer the priority tiers on top; the user still decides the final order. On a
+first run the index does not exist yet: run the observer on the Step 5a draft
+before the Phase 5 approval ask and fold its order into that draft.
+
 ---
 
 ## Phase 5: Create Systems Index (Write)
@@ -353,6 +368,36 @@ direct the writer to one. If NOT ASSESSED [missing input], it is not an APPROVE
 (`.claude/docs/director-gates.md`): name what was missing, then supply it and
 re-run the gate, or ask before recording `> **Creative Director Note**:
 CD-SYSTEMS NOT ASSESSED — [input]` in the same place.
+
+**Index check** — before the ledger comparison, run the structure checker on the
+index that was written (re-run it after any CD-SYSTEMS revision):
+
+```bash
+python3 .claude/scripts/systems-index-check.py --root . --strict
+```
+
+Fix every ERROR in the draft and re-run until it is clean. The index is
+re-asked, never silently edited after the user's yes: show the corrected draft
+and use `AskUserQuestion` to ask "May I rewrite the systems index with these
+fixes?" before rewriting `design/gdd/systems-index.md`. Report warnings back to
+the user instead of dropping them.
+
+**Ledger comparison** — after the index is written (and any CD-SYSTEMS revision
+is applied), use `AskUserQuestion` to ask: "May I write the systems-index ledger
+and compare it with the previous one?" (Yes / No).
+
+On yes, run:
+
+```bash
+python3 .claude/scripts/systems-index-ledger.py scan --write
+python3 .claude/scripts/systems-index-ledger.py diff design/gdd/systems-index-ledger.json --write
+```
+
+Report renamed and removed systems and any dependency cycle **first**, then the
+rest of the diff summary. The index is authoritative: the script reports
+duplicate names, dangling dependencies, cycles and GDD/index mismatches, and
+never edits `design/gdd/systems-index.md`. On no, skip the ledger and continue
+to Step 5c.
 
 ### Step 5c: Update Session State
 

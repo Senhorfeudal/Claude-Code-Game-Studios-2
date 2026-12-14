@@ -12,6 +12,14 @@ existing project on the older config files.
 
 **Added**
 
+- **Systems-map, vertical-slice and design-system tooling.** `map-systems` gains
+  a systems-index ledger (`systems-index-ledger.py`), an index checker
+  (`systems-index-check.py`) and a dependency-order analyser
+  (`systems-order.py`). `vertical-slice` gains a slice ledger
+  (`vertical-slice-ledger.py`), a report checker (`vertical-slice-check.py`)
+  and an evidence verifier (`vertical-slice-evidence.py`). `design-system`
+  gains a resumable authoring state (`design-system-state.py`), a GDD section
+  checker (`gdd-section-check.py`) and a registry sync (`registry-sync.py`).
 - **Manifest, change-propagation and ADR tooling.** `create-control-manifest`
   gains a rules ledger (`manifest-ledger.py`), a written-manifest checker
   (`manifest-check.py`) and a downstream-consumer check

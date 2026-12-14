@@ -3,7 +3,7 @@ name: design-system
 description: "Autoria de GDD seção por seção para um sistema — percorre cada seção obrigatória, cruza dependências."
 argument-hint: "<system-name> [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, TaskCreate, TaskGet, TaskList, TaskUpdate, Bash(bash "*/.claude/skills/design-system/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/registry.sh *)
+allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, TaskCreate, TaskGet, TaskList, TaskUpdate, Bash(bash "*/.claude/skills/design-system/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/registry.sh *), Bash(python3 .claude/scripts/design-system-state.py *), Bash(python3 .claude/scripts/registry-sync.py *)
 model: sonnet
 ---
 
@@ -52,9 +52,58 @@ When this skill is invoked:
 
 **Read `references/4-section-design.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
 
+**Record the walk in the authoring state** (it never writes the GDD; it keeps
+`production/session-state/design-system-[system-name].json`). Start it once,
+with the sections §1 resolved for this system:
+
+```
+python3 .claude/scripts/design-system-state.py init --system [system-name] \
+  --gdd design/gdd/[system-name].md --tier [resolved tier] \
+  --sections "[required section names, comma-separated]"
+```
+
+After each section is drafted, and again after it is approved, record it:
+
+```
+python3 .claude/scripts/design-system-state.py mark --system [system-name] \
+  --section "[Section Name]" --status drafted
+python3 .claude/scripts/design-system-state.py mark --system [system-name] \
+  --section "[Section Name]" --status approved \
+  --decision "[the decision the user approved]" \
+  --registry-entry "[a registry candidate the section names]"
+```
+
+`--decision`, `--registry-entry` and `--open-question` are optional; each one
+appends to the section's list. Approving a section stores the GDD hash it was
+approved against, so a later run can tell the file changed afterwards.
+
 ## 5. Post-Design Validation
 
 **Read `references/5-post-design.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+
+**Run the mechanical check before presenting the GDD for approval:**
+
+```
+python3 .claude/scripts/gdd-section-check.py --gdd design/gdd/[system-name].md \
+  --tier [resolved tier] --strict
+```
+
+Fix every ERROR it reports before §5c: re-ask the user when the fix is a design
+choice (a missing value, an untestable criterion, a dependency that does not
+exist), never invent the answer. Re-run until it is clean. `--json` is for
+machine consumption; without `--strict` the checker reports without failing.
+
+**Then sync the entity registry with the GDD:**
+
+```
+python3 .claude/scripts/registry-sync.py --gdd design/gdd/[system-name].md --strict
+```
+
+Resolve every ERROR before the GDD is approved: an orphan entry is removed or
+re-owned, and a value mismatch is fixed in the GDD or in the registry. When the
+fix is a cross-document conflict (another GDD disagrees), route it to
+`/consistency-check` instead of deciding it here. Review WARNING and INFO rows;
+they do not block.
 
 ## 6. Specialist Routing
 
@@ -112,6 +161,11 @@ If two rows fit, use the union of their Primary roles and say why.
 
 If the session is interrupted (compaction, crash, new session):
 
+**Read the authoring state first.**
+`production/session-state/design-system-[system-name].json`, or
+`python3 .claude/scripts/design-system-state.py status --system [system-name]`,
+records every section's status and the resume point. Then:
+
 1. Read `production/session-state/active.md` — it records the current system and
    which sections are complete
 2. Read `design/gdd/[system-name].md` — sections with real content are done;
@@ -120,8 +174,13 @@ If the session is interrupted (compaction, crash, new session):
    ranges with offset and limit.
 3. Resume from the next incomplete section — no need to re-discuss completed ones
 
+Resume at the state's `current_section`. If `status` reports a **STALE**
+approval (the GDD hash changed after that section was approved), say so and
+re-review that section before trusting its content.
+
 This is why incremental writing matters: every approved section survives any
-disruption.
+disruption, and the state file keeps the GDD hash each approval was made
+against.
 
 ---
 
