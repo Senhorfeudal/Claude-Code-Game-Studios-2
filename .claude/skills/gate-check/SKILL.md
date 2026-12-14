@@ -3,7 +3,7 @@ name: gate-check
 description: "Pronto para avançar entre estágios de desenvolvimento? PASS/CONCERNS/NOT ASSESSED/FAIL com bloqueios e artefatos obrigatórios. 'Podemos ir para produção?'"
 argument-hint: "[target-phase: systems-design | technical-setup | pre-production | production | polish | release] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/gate-check/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/artifact-check.sh *), Bash(bash .claude/scripts/gdd-structure-check.sh*), Bash(bash .claude/scripts/adr-dep-graph.sh*), Bash(bash .claude/scripts/set-stage.sh *)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/gate-check/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/artifact-check.sh *), Bash(bash .claude/scripts/gdd-structure-check.sh*), Bash(bash .claude/scripts/adr-dep-graph.sh*), Bash(bash .claude/scripts/set-stage.sh *), Bash(python3 .claude/scripts/gate-ledger.py*), Bash(python3 .claude/scripts/gate-evidence.py*)
 model: opus
 ---
 
@@ -34,6 +34,14 @@ phase. It checks for required artifacts, quality standards, and blockers.
 
 **Distinct from `/project-stage-detect`**: That skill is diagnostic ("where are we?").
 This skill is prescriptive ("are we ready to advance?" with a formal verdict).
+
+**Deterministic passes.** `gate-evidence.py` checks what artifacts actually
+contain (skeleton GDDs, cross-GDD verdicts, smoke-report freshness and claims,
+ADR sections, sprint references, playtest count). `gate-ledger.py` keeps the
+JSON ledger, recomputes the verdict from the items by the precedence below,
+decides whether the CONCERNS override may be offered, and validates a written
+report against its contract. The model applies the workflow tier and judges;
+the scripts count, compare, and refuse a softened verdict.
 
 ## Production Stages (7)
 

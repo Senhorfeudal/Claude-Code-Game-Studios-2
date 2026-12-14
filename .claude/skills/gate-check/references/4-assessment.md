@@ -144,4 +144,8 @@ Art Director:       [READY / CONCERNS / NOT READY / NOT ASSESSED]
 - Any director returns NOT ASSESSED (and none returned NOT READY or CONCERNS) → verdict at best NOT ASSESSED; name the input that director said was missing — it never counts as READY
 - Every director that ran returns READY → eligible for PASS (still subject to artifact and quality checks from Section 3)
 
+Record each director's verdict in the ledger's `directors` map; the engine maps
+`READY`/`CONCERNS`/`NOT READY`/`NOT ASSESSED` to `pass`/`concerns`/`fail`/
+`not-assessed`.
+
 ---

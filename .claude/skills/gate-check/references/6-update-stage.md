@@ -20,6 +20,27 @@ produced, and the gate re-run. That holds inside a CONCERNS verdict too: CONCERN
 outranks NOT ASSESSED in the verdict, but while any required check is NOT ASSESSED
 the override is not offered. Name each such check and what would let it run.
 
+### 6.0 Write the gate report (after approval)
+
+The report is two files written together after "May I write this gate check
+report to `production/gate-checks/`?":
+
+1. `gate-[phase]-[date].json` from the checklist items (`id`, `kind`
+   artifact|quality|director|manual|vertical-slice, `name`, `status`
+   pass|fail|concerns|not-assessed|manual|na, `required`, `evidence`, `path`),
+   the directors' verdicts and `accepted_risks`.
+2. Run `python3 .claude/scripts/gate-ledger.py diff <json>` and paste the
+   summary into the report's `### Ledger Diff`.
+3. Write `gate-[phase]-[date].md`.
+4. Run `gate-ledger.py diff <json> --write` and `gate-ledger.py verdict <json>`.
+   A `MISMATCH` blocks the stage write until the verdict or the items are
+   corrected.
+5. When advancing on accepted CONCERNS, add each accepted risk to the JSON's
+   `accepted_risks` (`item`, `risk`, `accepted`) before the final write.
+
+The stage write below is bound to the verdict the engine confirms, not to the
+one drafted in prose.
+
 ### 6.1 Write the stage
 
 After the yes, write both stage files with one command (quote a two-word stage):

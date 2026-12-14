@@ -12,6 +12,15 @@ existing project on the older config files.
 
 **Added**
 
+- **Deterministic gate tooling.** `/gate-check` now writes a JSON ledger next to
+  its report and pairs the model assessment with two scripts: `gate-evidence.py`
+  checks artifact content (skeleton GDDs, cross-GDD verdicts, smoke-report
+  freshness and claims, ADR sections, sprint references, playtest count) and
+  `gate-ledger.py` diffs runs (new/recurring/reopened/resolved, open-run aging,
+  accepted risks carried forward), recomputes the verdict by the skill's
+  precedence, decides override eligibility, validates the written report
+  against its contract and prints a dashboard. The report gains a Ledger Diff
+  section and the CONTRACT lists the JSON output.
 - **Deterministic cross-GDD tooling.** `/review-all-gdds` now pairs the model
   review with three scripts: `cross-check.py` (dependency symmetry,
   cross-reference targets, duplicate tuning knobs, numeric acceptance

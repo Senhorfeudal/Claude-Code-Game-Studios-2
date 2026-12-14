@@ -66,6 +66,21 @@ it and confirm it has real content — the same escalation rule the
 `gdd-structure-check.sh` step below uses. Do not spot-read artifacts the verdict
 does not turn on.
 
+**Then check content deterministically where it can be checked:**
+
+```
+Bash: python3 .claude/scripts/gate-evidence.py --json
+```
+
+Its severities map to this gate: `blocking` → Blocker, `not-assessed` → a
+NOT ASSESSED item, `warning` → CONCERNS, `info` → note. It covers skeleton
+GDDs, the cross-GDD review verdict (FAIL blocks, NOT ASSESSED satisfies
+nothing, a one-pass `Focus:` run is incomplete), smoke-report freshness against
+the code root and whether its claims are contradicted by the tree, ADR required
+sections, sprint-plan references to missing stories, and the playtest count.
+Carry each finding into the checklist at its level, and resolve by hand
+anything it could not decide (it prints the code-root reason).
+
 > **A smoke report is always an artifact the verdict turns on — spot-reading it
 > is mandatory, not discretionary.** At `minimal` it is frequently the *only*
 > required artifact, so the whole gate rests on one file that nothing generated

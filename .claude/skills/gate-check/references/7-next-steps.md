@@ -10,7 +10,13 @@
 - 7. Closing Next-Step Widget: per gate, and the `workflow: minimal` route
 - 8. Follow-Up Actions
 
-After the verdict is presented and any stage update is complete (project.yaml + stage.txt), close with a next-step question, asked with the question tool.
+After the verdict is presented and any stage update is complete (project.yaml + stage.txt), print the gate trend and close with a next-step question, asked with the question tool:
+
+```
+Bash: python3 .claude/scripts/gate-ledger.py dashboard
+```
+
+One table row per gate run (declared vs computed verdict, override, open and blocking counts). If the dashboard shows a declared verdict softer than the computed one, say so before the widget.
 
 **Tailor the options to the gate that just ran.** The argument names the phase
 being entered, so `/gate-check systems-design` is the Concept → Systems Design gate.

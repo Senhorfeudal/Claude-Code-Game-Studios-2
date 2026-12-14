@@ -15,6 +15,7 @@
 
 **Date**: [date]
 **Checked by**: gate-check skill
+**Ledger**: production/gate-checks/gate-[phase]-[date].json
 
 ### Required Artifacts: [X/Y present]
 - [x] design/gdd/game-concept.md (design/game-brief.md at `minimal`) — exists, 2.4KB
@@ -25,6 +26,11 @@
 - [x] GDD has 8/8 required sections
 - [ ] Tests — FAILED (3 failures in tests/unit/)
 - [?] Core loop playtested — MANUAL CHECK NEEDED
+
+### Ledger Diff
+[`gate-ledger.py diff` output: NEW / RECURRING / REOPENED / RESOLVED counts,
+one line per changed item with its open-run age, and any previously accepted
+risk still open. First gate for this transition: say so.]
 
 ### Blockers
 1. **No Architecture Decision Records** — Run `/architecture-decision` to create one
@@ -46,6 +52,24 @@
 ### Accepted Risks (only when the user advanced on CONCERNS)
 - [each concern, as listed above] — accepted by the user, [date]
 ```
+
+**Before presenting the verdict**, run the deterministic engine on the ledger:
+
+```
+Bash: python3 .claude/scripts/gate-ledger.py verdict production/gate-checks/gate-[phase]-[date].json
+```
+
+It recomputes the verdict from the items by the precedence above and states
+whether the CONCERNS override may be offered. A `MISMATCH` line means the
+declared verdict is softer than the items allow: fix the verdict, never the
+items. Once the report is written, validate it:
+
+```
+Bash: python3 .claude/scripts/gate-ledger.py contract production/gate-checks/gate-[phase]-[date].md --strict
+```
+
+A contract violation is a finding against the report itself: fix the report
+and re-run; do not hand-wave it.
 
 **`NOT ASSESSED` — when the gate could not look.** Rank: it **outranks PASS**
 (a gate that could not check part of its scope has not established the phase is

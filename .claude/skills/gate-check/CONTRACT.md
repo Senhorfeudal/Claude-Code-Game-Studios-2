@@ -33,11 +33,13 @@ Validates whether the project is ready to advance from one development stage to 
 ### Files Written
 | File | Guaranteed Fields / Sections | Notes |
 |------|------------------------------|-------|
-| `production/gate-checks/gate-[phase]-[date].md` (or path chosen by user) | Full checklist with per-item status, Blockers list, Recommendations, Verdict, Chain-of-Verification note | written only after user approves ("May I write this gate check report to production/gate-checks/?") |
+| `production/gate-checks/gate-[phase]-[date].md` (or path chosen by user) | Full checklist with per-item status, Ledger Diff, Blockers list, Recommendations, Verdict, Chain-of-Verification note | written only after user approves ("May I write this gate check report to production/gate-checks/?") |
+| `production/gate-checks/gate-[phase]-[date].json` | The same items (`id`, `kind`, `name`, `status`, `required`, `evidence`, `path`), director verdicts, `accepted_risks`, declared verdict, and the `diff --write` enrichment (`transition`, `first_seen`, `runs_open`) | written in the same approved write as the report; `gate-ledger.py verdict` must agree with the declared verdict |
 | `project.yaml` (`project.stage`) + legacy `production/stage.txt` | New stage name (dual-write for backward compat) | written ONLY when the verdict is PASS and the user explicitly confirms, or the verdict is CONCERNS and the user explicitly accepts the listed risks; never written on FAIL or NOT ASSESSED |
 
 ### Output Guarantees
 - The gate report always contains: artifact checklist (with file sizes or "MISSING"), quality check results, list of blockers (empty if PASS), recommendations, and the Chain-of-Verification note — plus an `### Accepted Risks` section (each concern, accepted by the user, dated) when the user advanced on CONCERNS
+- The JSON ledger and the markdown report describe the same items and verdict; `gate-ledger.py verdict` recomputes the verdict by the skill's precedence, and a `MISMATCH` is a contract violation, never a note
 - `project.stage` (and legacy `production/stage.txt`) is updated to the new stage name only on a confirmed PASS, or on CONCERNS after the user explicitly accepts the risks — never speculatively
 - Any item that cannot be automatically verified is marked `MANUAL CHECK NEEDED` and the user is asked before the verdict is finalized
 
