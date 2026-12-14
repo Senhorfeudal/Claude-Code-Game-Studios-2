@@ -12,6 +12,17 @@ existing project on the older config files.
 
 **Added**
 
+- **Retrofit functional passes (batch 3).** `story-done` gains an evidence digest
+  (`story-evidence.py`) and a close planner (`story-close.py`). `lead-programmer`
+  gains a code-review ledger (`code-review-ledger.py`) and a sketch index
+  (`sketch-index.py`). `create-epics` gains an epic planner (`epic-plan.py`) and
+  an epic dependency order (`epic-order.py`).
+- **Retrofit functional passes (batch 4).** `create-stories` gains a story
+  splitter (`story-split.py`) and a build-order planner
+  (`story-build-order.py`). `dev-story` gains a test scaffold
+  (`dev-story-scaffold.py`) and a resume pack (`dev-story-resume.py`).
+  `create-control-manifest` gains a rule extractor (`manifest-rules.py`) and
+  rule-level impact analysis (`manifest-impact.py`).
 - **Retrofit functional passes (batch 2).** `review-all-gdds` gains deterministic
   scenario seeds (`scenario-seeds.py`) and a cross-GDD fix plan
   (`gdd-fix-plan.py`). `architecture-review` gains an ADR gap planner

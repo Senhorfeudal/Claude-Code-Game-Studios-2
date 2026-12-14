@@ -3,7 +3,7 @@ name: create-control-manifest
 description: "Gera uma lista curta de regras de código do tipo faça/não faça por sistema a partir dos ADRs aceitos. Use quando o usuário quiser regras para programadores ou um cheat sheet dos ADRs, ou precisar regenerar após mudanças nos ADRs."
 argument-hint: "[update — regenerate from current ADRs] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/create-control-manifest/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/adr-status.sh*), Bash(bash .claude/scripts/md-section.sh *), Bash(python3 .claude/scripts/manifest-check.py *), Bash(python3 .claude/scripts/manifest-consumers.py *), Bash(python3 .claude/scripts/manifest-ledger.py *)
+allowed-tools: Read, Glob, Grep, Write, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/create-control-manifest/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/adr-status.sh*), Bash(bash .claude/scripts/md-section.sh *), Bash(python3 .claude/scripts/manifest-check.py *), Bash(python3 .claude/scripts/manifest-consumers.py *), Bash(python3 .claude/scripts/manifest-impact.py *), Bash(python3 .claude/scripts/manifest-ledger.py *), Bash(python3 .claude/scripts/manifest-rules.py *)
 model: sonnet
 ---
 
@@ -88,7 +88,32 @@ Report: "Loaded [A] Accepted ADRs of [N], engine: [name + version]."
 
 ## Phase 2: Extract the rules from each ADR
 
-For each ADR in **A**, read only four sections, never the whole file:
+Run the extractor first:
+
+```bash
+python3 .claude/scripts/manifest-rules.py --root .
+```
+
+It reads only the four sections below from every Accepted ADR and prints one
+candidate row per matching line as `Layer | Kind | Rule | Source`, grouped by
+layer and deduplicated by text. An ADR with no matching line is listed as `no
+extractable rules`, and a section an ADR lacks is noted for that ADR. It never
+writes the manifest; add `--json` (and `--out FILE` for a copy) when a
+machine-readable list is wanted.
+
+Curate its rows instead of re-reading each ADR line by line:
+
+- Keep a row only when its source is an ADR-NNNN in **A** and the rule is
+  accurate and actionable; a rule without a source is never kept.
+- Drop a row with a reason (duplicate of a stronger rule, ADR metadata rather
+  than a rule, wrong layer, too vague to act on), and name what was dropped and
+  why in the Phase 4 preview.
+- Add a rule the extractor missed when an ADR states it without one of its
+  keywords ("must", "never", a budget, an engine API): read that section to
+  confirm the wording.
+- Merge rows that state one rule twice, keeping the strongest wording.
+
+For a row the extractor missed or left ambiguous, read only four sections, never the whole file:
 
 ```
 bash .claude/scripts/md-section.sh extract docs/architecture/[adr-file].md "Decision"
@@ -341,6 +366,14 @@ python3 .claude/scripts/manifest-consumers.py --manifest docs/architecture/contr
 ```
 
 Add its stale and removed rows to the message: a stale story is named with its version and refreshed with `/create-stories [epic-slug]` (update mode) before it is implemented; a cited rule that no longer exists is named with the story that cites it. No rows: say that no story embeds an older manifest version.
+
+After a regeneration, run the impact analysis:
+
+```bash
+python3 .claude/scripts/manifest-impact.py --root .
+```
+
+List in the next-steps message the stories it names as affected, worst first: an ERROR row is a story citing a rule that no longer exists, a WARNING row is a story written before a changed ADR. Name each story with its rule and say it must be re-read (and refreshed with `/create-stories [epic-slug]` update mode) before it is implemented. `--adr ADR-NNNN` narrows the table to one ADR's rules, `--rule TEXT` to a substring, and `--json` gives the same rows machine-readable. No rows: say that no story is affected by a changed ADR.
 
 Every rule traces to an ADR, a technical preference or an engine reference doc;
 none is invented, and none is paraphrased in a way that changes its meaning. End

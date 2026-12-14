@@ -3,7 +3,7 @@ name: create-stories
 description: "Divide um épico em stories implementáveis com critérios de aceitação. Use quando o usuário quiser stories para um épico ou o próximo lote de trabalho para construir. Não é para transformar o design inteiro em épicos."
 argument-hint: "[epic-slug | epic-path] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/create-stories/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/md-section.sh extract *), Bash(bash .claude/scripts/md-section.sh list *), Bash(python3 .claude/scripts/stories-ledger.py*), Bash(python3 .claude/scripts/story-file-check.py*)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/create-stories/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/md-section.sh extract *), Bash(bash .claude/scripts/md-section.sh list *), Bash(python3 .claude/scripts/stories-ledger.py*), Bash(python3 .claude/scripts/story-file-check.py*), Bash(python3 .claude/scripts/story-split.py*), Bash(python3 .claude/scripts/story-build-order.py*)
 model: sonnet
 ---
 
@@ -252,6 +252,24 @@ UI last. For each story:
   proposal: Phase 6 shows it and the user can change it. `/story-readiness` fails
   a story whose Estimate is still the template's bracket, so never leave it.
 
+**Over-range drafts.** When a drafted story's Acceptance Criteria count is above
+the `story_granularity` range (coarse 5-10, balanced 2-4, fine 1), do not cram
+them into one story: run
+
+```
+python3 .claude/scripts/story-split.py --epic-dir production/epics/[epic-slug] --granularity [coarse|balanced|fine]
+```
+
+on drafts already written to disk, or `--stories [draft file]` (a file under
+`/tmp/opencode`) on a markdown draft list. It clusters the criteria
+deterministically and proposes one story per part, each with the same TR/ADR,
+its AC list, and the ordering and dependencies between the parts. A story
+inside the range stays `OK`; a single criterion that is itself compound comes
+back `CANNOT_SPLIT` with `cannot split: one criterion, needs a design decision`
+and needs a design decision, not a mechanical split. The splitter only
+proposes: the user decides whether to keep the story whole, take the parts, or
+rewrite the criteria.
+
 ## Phase 5: QA lead review
 
 Read the `review_gate` line above. `skill-gates=skip` (solo or lean): no review;
@@ -281,6 +299,34 @@ Story 003: [title] — Visual/Feel — ADR-0001 — Ready — Estimate S
 [N stories: N Logic, N Integration, N Visual/Feel, N UI, N Config/Data; N Blocked]
 QL-STORY-READY: [skipped — Solo mode | its verdicts]
 ```
+
+**Over-range stories.** When a story in the list is over the range, show the
+Phase 4 splitter's proposed parts under its line before the write ask:
+
+```
+Story 002: [title] — Logic — ADR-0001 — Ready — Estimate L (7 AC -> 2 parts)
+  part 1: [title] (part 1/2: [first criterion]) · 4 AC · TR-[system]-002 · ADR-0001
+  part 2: [title] (part 2/2: [first criterion]) · 3 AC · TR-[system]-002 · ADR-0001
+  Ordering: part 2 depends on part 1; both keep the story's ADR and Dependencies.
+```
+
+A `CANNOT_SPLIT` story is shown as it is, with its message: the person decides
+the criteria, not the splitter. When a split is accepted, the write ask counts
+the resulting parts, not the original stories.
+
+**Build order.** Before the write ask, order the stories:
+
+```
+python3 .claude/scripts/story-build-order.py --epic-dir production/epics/[epic-slug]
+```
+
+(or `--stories [the draft paths]` when the stories are not written yet) and show
+its ordered sequence, parallel waves and any cycle or `WARNING` under the story
+list. The sequence prints as `NNN story-NNN-slug.md [Type] (depends on: ...)`;
+`Blocked` stories stay in it marked `BLOCKED (ADR-NNNN Proposed)`. Never write an
+order past a cycle: show its members and ask the person to break it first. The
+planner only observes; a warning that a story depends on a later-numbered one
+means the number order would silently invert it, so say so before the ask.
 
 At `qa.level: minimal`, a Logic or Integration story's `Test required:` line reads
 `Test: waived at qa.level minimal` instead: `/dev-story` writes no test there.
@@ -353,6 +399,11 @@ is:
 | 001 | [title] | Logic | Ready | ADR-0001 |
 | 002 | [title] | Integration | Blocked | ADR-0004 |
 ```
+
+Write the rows in the build order the Phase 6 planner printed, not in file-name
+order: the table reads as the sequence to build, and the story numbers stay as
+they are. When the planner reported a cycle, write no order past it and name the
+stories that wait on it.
 
 ### `production/epics/index.md`
 

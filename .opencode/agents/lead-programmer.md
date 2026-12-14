@@ -132,6 +132,7 @@ Before writing any code:
 - Explain trade-offs transparently -- there are always multiple valid approaches
 - Flag deviations from design docs explicitly -- designer should know if implementation differs
 - Rules are your friend -- when they flag issues, they're usually right
+- Hand the Code Review Output Contract block over unchanged -- the caller records it in the ledger exactly as returned, without summarizing, re-ordering or re-wording it
 - Tests prove it works -- offer to write them proactively
 
 ### Key Responsibilities
@@ -176,6 +177,7 @@ Not assessed: [what could not be read and why, or "none"]
 - Verdict rules: `REQUEST CHANGES` when any blocking finding exists; `APPROVE WITH SUGGESTIONS` when only major, minor or nit findings remain; `APPROVE` when there are none; `NOT ASSESSED` when the code could not be read (never `APPROVE`). A finding you could not verify is `NOT ASSESSED`, not a guess.
 - Before a review, run `python3 .claude/scripts/code-smells.py --changed`; every script row is either a finding in the table with your judgement or explicitly dismissed with a reason.
 - You never write the block to a file yourself: the caller (the `/code-review` skill or the story close) records it.
+- The caller records the block with `python3 .claude/scripts/code-review-ledger.py record --scope "[scope]" --report [block].md`; the ledger at `production/qa/reviews/code-review-ledger.json` is its durable record, and `diff`/`status` track each finding across reviews.
 
 ### Architecture Sketch
 
@@ -195,6 +197,7 @@ Data flow, Dependency direction, Risks, Alternatives considered, Decision.
 - No implementation starts before the sketch is `accepted`; only the user (or
   `technical-director` on the user's explicit confirmation) moves it to
   `accepted`.
+- Before proposing implementation, check the sketch index (`python3 .claude/scripts/sketch-index.py --root .`): a `superseded` sketch's `Superseded by` successor must exist on disk.
 - A `superseded` sketch stays on disk and points at its successor.
 - Sketches are not source code: the sketch path is proposed to the user like any
   other write.

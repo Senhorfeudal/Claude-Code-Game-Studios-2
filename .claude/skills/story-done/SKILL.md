@@ -4,7 +4,7 @@ description: "Fecha uma story concluída: verifica cada critério de aceitação
 argument-hint: "[story-file-path] [--review full|lean|solo]"
 user-invocable: true
 disable-model-invocation: true
-allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Agent, Bash(bash "*/.claude/skills/story-done/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/story-facts.sh *), Bash(bash .claude/scripts/story-status.sh*), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/md-section.sh *), Bash(bash .claude/scripts/review-receipts.sh check *), Bash(bash .claude/scripts/session-state.sh *), Bash(git status --porcelain*), Bash(git add -- *), Bash(git commit -m *), Bash(python3 .claude/scripts/story-done-ledger.py*), Bash(python3 .claude/scripts/story-done-check.py*), Bash(python3 .claude/scripts/story-deviations.py*)
+allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Agent, Bash(bash "*/.claude/skills/story-done/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/story-facts.sh *), Bash(bash .claude/scripts/story-status.sh*), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/md-section.sh *), Bash(bash .claude/scripts/review-receipts.sh check *), Bash(bash .claude/scripts/session-state.sh *), Bash(git status --porcelain*), Bash(git add -- *), Bash(git commit -m *), Bash(python3 .claude/scripts/story-evidence.py*), Bash(python3 .claude/scripts/story-close.py*), Bash(python3 .claude/scripts/story-done-ledger.py*), Bash(python3 .claude/scripts/story-done-check.py*), Bash(python3 .claude/scripts/story-deviations.py*)
 model: sonnet
 ---
 
@@ -180,6 +180,28 @@ advisory, listed in the Completion Notes as "Untested criteria: [AC-N list]".
 By the story's type, at the Phase 1 gate level. Skip a check `qa.level` waives, and
 say so: `Test evidence: waived at qa.level minimal`.
 
+**Build the block from the disk, never by hand:**
+
+    python3 .claude/scripts/story-evidence.py --story [story path] --root .
+
+It reads the story's `Type`, its `## Test Evidence` path and `## Files`, searches
+every evidence location below (the test file with its size and date, the
+`production/qa/evidence/[story-slug]/` images and `stamp.txt`, the
+`[story-slug]-evidence.md` sign-off rows, the newest `production/qa/smoke-*.md`,
+and `production/qa/evidence/grow-*/` when the game is grown), and prints the exact
+block the Phase 7 report carries:
+
+```markdown
+### Test Evidence
+**Required**: ...
+**Found**: ...
+**Same-seed run**: ...
+```
+
+Paste it as-is, then read its rows with the rules below. `--json` gives the
+machine form; `--out FILE` saves it, and only `/tmp/opencode` is allowed. It reads
+only: it never writes the story or the evidence.
+
 - **Logic:** the exact path in the story's Test Evidence section, else anywhere
   under `tests/unit/[system]/`.
 - **Integration:** the same under `tests/integration/[system]/`, else a playtest
@@ -197,6 +219,13 @@ say so: `Test evidence: waived at qa.level minimal`.
 A missing item is a gap at the gate level: BLOCKING stops COMPLETE, ADVISORY goes
 in the notes. Name what is missing and where it goes. An evidence doc with no image
 beside it is not evidence: a described check is an assertion.
+
+**The script's rows.** `MISSING [BLOCKING]` is a blocking gap; `MISSING [ADVISORY]`
+goes in the notes. `STALE` means the evidence predates the newest commit touching
+the story's `## Files`: report "re-capture it after the change", and treat it like
+the stamp lines below — an information line that never changes the verdict.
+`BLOCKING`, `ADVISORY`, `NOT ASSESSED` and `INFO` are the same-seed and git
+observations, read by the same-seed rule below.
 
 **Is the evidence older than its code?** For a retained image, run
 `bash .claude/scripts/review-receipts.sh check production/qa/evidence/[story-slug]/stamp.txt`.
@@ -341,6 +370,22 @@ without `.md`) and run
 Fix every ERROR it prints before the close question. After a close, run it again
 with `--story [path]` to check the written Completion Notes against the report.
 
+**Build the edit list before asking.** Run the planner with the report's own values:
+
+```
+python3 .claude/scripts/story-close.py --story [story path] --root . --verdict [verdict] --criteria X/Y --test-evidence "[the Test Evidence path, or waived at qa.level minimal, or none required]" --reviewed-by "[value]" [--same-seed "[the line]"] [--deviations "[None, or each kept deviation]"] [--code-review "[the code review value]"] [--own-calls /tmp/opencode/story-done-[story-slug]-own-calls.md]
+```
+
+When own calls were kept, write them one per line to
+`/tmp/opencode/story-done-[story-slug]-own-calls.md` first. The planner writes
+nothing: it prints every edit the close makes (Status → Complete, Last Updated,
+the full `## Completion Notes` block, the `production/sprint-status.yaml` entry,
+the `EPIC.md` Stories row, and at `minimal` the brief Features line), each as
+file, field, before → after, then the exact `git add -- ...` list. Show that plan
+in the close question (or directly above it): the close is reviewed before
+anything is written. A refusal (a non-closing verdict, an empty Test Evidence) is
+a report error: fix it, never bypass it.
+
 **Then ask, before writing anything:** "How do you want to proceed?" Options:
 Close the story — mark it Complete and log notes (Recommended) / Close and log the
 advisory deviations as tech debt in `docs/tech-debt-register.md` / Don't close yet
@@ -389,8 +434,9 @@ close.
    Stories table to `Complete`, when the table lists it.
 7. Ask "Commit this story? (`feat: [story title]`)" with `Yes, commit` / `Not now`, in
    every mode, so each closed story is a point the person can go back to. On a yes, run
-   git add -- [the story's `## Files` paths] [story path] (with any other file this close
-   changed), then `git commit -m "feat: [story title] ([TR-ID])"`. Never `git add -A` or
+   the planner's `git add -- ...` line (the story's `## Files` paths, the story path and
+   every other file this close changed; add `docs/tech-debt-register.md` when step 3 wrote
+   it), then `git commit -m "feat: [story title] ([TR-ID])"`. Never `git add -A` or
    `.`: other changes stay out of it. The yes is the instruction a commit needs.
 
 **On "Don't close yet":** change no story file. List what the user flagged. Never

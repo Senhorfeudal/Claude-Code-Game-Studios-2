@@ -4,7 +4,7 @@ description: "Implementa uma story em código com testes, seguindo seus ADRs. Us
 argument-hint: "[story-path]"
 user-invocable: true
 disable-model-invocation: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/dev-story/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/story-facts.sh *), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/md-section.sh *), Bash(bash .claude/scripts/session-state.sh *), Bash(bash .claude/scripts/review-receipts.sh hash *), Bash(godot *), Bash(mkdir -p production/qa/evidence/*), Bash(npm run smoke), Bash(npm run build:single), Bash(bash .claude/scripts/page-shot.sh *), Bash(bash .claude/scripts/one-shot-grow.sh replay *), Bash(bash .claude/scripts/one-shot-grow.sh accept *), Bash(python3 .claude/scripts/dev-story-ledger.py*), Bash(python3 .claude/scripts/dev-story-check.py*), Bash(python3 .claude/scripts/dev-story-verify.py*)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/dev-story/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/story-facts.sh *), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/md-section.sh *), Bash(bash .claude/scripts/session-state.sh *), Bash(bash .claude/scripts/review-receipts.sh hash *), Bash(godot *), Bash(mkdir -p production/qa/evidence/*), Bash(npm run smoke), Bash(npm run build:single), Bash(bash .claude/scripts/page-shot.sh *), Bash(bash .claude/scripts/one-shot-grow.sh replay *), Bash(bash .claude/scripts/one-shot-grow.sh accept *), Bash(python3 .claude/scripts/dev-story-ledger.py*), Bash(python3 .claude/scripts/dev-story-check.py*), Bash(python3 .claude/scripts/dev-story-verify.py*), Bash(python3 .claude/scripts/dev-story-scaffold.py*), Bash(python3 .claude/scripts/dev-story-resume.py*)
 model: sonnet
 ---
 
@@ -40,7 +40,9 @@ result parses and looks right, and hands off.
 **Writes** (each after an ask that names it): the story's `Status`, `Last Updated`
 and `## Files`, and its `production/sprint-status.yaml` entry. The programmer agents
 write the code and tests under the code root and test root
-(`.claude/docs/code-root-resolution.md`). The session checkpoint and the evidence
+(`.claude/docs/code-root-resolution.md`); the Phase 4 scaffold offer, when accepted,
+first writes a failing test skeleton at the story's Test Evidence path, which the
+programmer then replaces with the real tests. The session checkpoint and the evidence
 stamp are written without an ask.
 **Next:** `/story-done [story-path]`; at `standard` and `full`, `/code-review
 [files]` first. `/dev-story` and `/story-done` start only when the person types them, so never offer to start one as an option: print it as a line to type.
@@ -72,6 +74,14 @@ as options. No story file under `production/epics/` at all: stop with
 
 `bash .claude/scripts/story-facts.sh <story-path>` gives its type, layer, TR-IDs,
 ADRs and dependencies. Then read the story in full.
+
+**Resume pack.** When the checkpoint names this story, run
+`python3 .claude/scripts/dev-story-resume.py --story [story path] --root .` before
+going on. Show the brief to the person when the checkpoint is stale (its date is
+older than the story's last commit) or the story is INCOMPLETE or BLOCKED;
+otherwise use it yourself and continue. It reads the story, the checkpoint and the
+implementation ledger and never edits them: it prints what was done, what remains,
+the pending own calls and the exact next command.
 
 **Tier.** `workflow` for the story's system, keyed on the GDD filename stem of its
 `GDD:` path (`design/gdd/<stem>.md` → `<stem>`; the `[system]` of its TR-ID only when
@@ -162,6 +172,18 @@ and go on without one. On Web there is no engine specialist: `primary` is
 `lead-programmer`, and the engine check below goes to it, against
 `docs/engine-reference/web/`. Say so in one line ("Web: engine check by
 lead-programmer against docs/engine-reference/web/").
+
+**The test scaffold, before the brief.** When the story's Test Evidence names a
+test file that does not exist yet, offer the scaffold through the question tool:
+"The test file [path] does not exist. May I generate a failing scaffold with one
+stub per acceptance criterion before handing the brief to [agent]?" Options:
+Yes, generate it / No, skip it. On yes run
+`python3 .claude/scripts/dev-story-scaffold.py --story [story path] --root . --write`
+and name the written file in the brief as the starting point. Every stub fails
+with a TODO: the programmer replaces each one with the real test, and the scaffold
+never counts as the story's tests. On no, or when the file already exists, the
+brief is unchanged. At `qa.level: minimal`, or when the Test Evidence names no
+test file (Visual/Feel, UI), do not offer it.
 
 ## Phase 5: Hand out the work
 

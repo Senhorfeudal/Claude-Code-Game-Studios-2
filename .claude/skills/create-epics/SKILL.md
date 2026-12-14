@@ -3,7 +3,7 @@ name: create-epics
 description: "Transforma os GDDs e a arquitetura em épicos, um por módulo arquitetural. Use quando o usuário quiser quebrar o jogo em épicos ou planejar o trabalho antes de escrever stories. Não é para dividir um épico em stories."
 argument-hint: "[system-name | layer: foundation|core|feature|presentation | all] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/create-epics/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/gdd-structure-check.sh*), Bash(bash .claude/scripts/adr-status.sh*), Bash(bash .claude/scripts/md-section.sh *), Bash(bash .claude/scripts/write-guard.sh overwrite *), Bash(python3 .claude/scripts/epics-ledger.py*), Bash(python3 .claude/scripts/epic-check.py*), Bash(python3 .claude/scripts/epic-coverage.py*)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/create-epics/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/gdd-structure-check.sh*), Bash(bash .claude/scripts/adr-status.sh*), Bash(bash .claude/scripts/md-section.sh *), Bash(bash .claude/scripts/write-guard.sh overwrite *), Bash(python3 .claude/scripts/epic-plan.py*), Bash(python3 .claude/scripts/epic-order.py*), Bash(python3 .claude/scripts/epics-ledger.py*), Bash(python3 .claude/scripts/epic-check.py*), Bash(python3 .claude/scripts/epic-coverage.py*)
 model: sonnet
 ---
 
@@ -73,6 +73,16 @@ in-scope system's own GDD bar comes from its `system_overrides` row, when it has
 `/create-stories` builds the epic from `design/game-brief.md` by itself. Then go on
 when they asked for epics.
 
+**Recommended creation order.** Once the in-scope epic list is known (after the
+inputs are loaded), run `python3 .claude/scripts/epic-order.py --root .` and show
+the order it prints. Use its topological order (dependencies first) as the
+recommended creation order in Phase 3 and for the `Next step` line; the user still
+decides and may start with another epic. The planner covers every epic on disk or
+in the systems index, not only the in-scope ones: keep the in-scope epics in their
+relative order and say when an out-of-scope epic sits between two of them. If it
+reports a cycle, name the cycle and its members before asking about the first epic:
+no creation order is claimed past it.
+
 ## Phase 2: Load the inputs
 
 ### `minimal`: the brief
@@ -136,9 +146,29 @@ required sections, and only critical (Foundation-layer) ADRs are expected.
 
 ## Phase 3: Define each epic, ask one at a time
 
-Process by layer: Foundation, then Core, Feature, Presentation; within a layer, the
-systems index order (at `minimal`, the brief's Build order). For each system, its
-module from `architecture.md` (at `minimal`, the brief's feature group).
+Process in the recommended creation order from Phase 1 (dependencies first). With
+no planner order, process by layer: Foundation, then Core, Feature, Presentation;
+within a layer, the systems index order (at `minimal`, the brief's Build order).
+For each system, its module from `architecture.md` (at `minimal`, the brief's
+feature group).
+
+**Name a cycle first.** When the planner reported a cycle, say so before the
+first epic: "Cycle: [members] depend on each other. No creation order is claimed
+past it; break the cycle, or write these epics together." Then ask about the
+cycle's epics in any order, one at a time as below. The user still decides which
+epic comes first.
+
+**Build each block from the planner** (at `standard` and `full`). Run
+`python3 .claude/scripts/epic-plan.py --scope <all | layer:<name> | <system>>`
+once for the Phase 1 scope and draft each epic from its output: it orders the
+systems by layer then design order and prints, per epic, the layer, GDD path,
+architecture module, governing Accepted ADRs, engine risk, the covered/total
+requirement count, the untraced TR-IDs with why, and a suggested epic slug. Use
+its numbers as printed: never mark a requirement covered that it lists as
+untraced, and never invent a module it reports as unmapped. A system the
+planner omits is never silently skipped: name it and why (no row in
+`systems-index.md`, no GDD on disk, an empty scope) before asking about the
+epics it did print.
 
 **Requirement coverage** (not at `minimal`). Each TR-ID of the system is:
 
@@ -161,6 +191,7 @@ Foundation-layer requirements at `standard`; any other untraced requirement at
 **Engine Risk**: [LOW | MEDIUM | HIGH — the highest among governing ADRs, else VERSION.md's]
 **Requirements covered by Accepted ADRs**: [n / total]
 **Untraced Requirements**: [TR-IDs with why, or "None"]
+**Suggested Epic Slug**: [slug]
 ```
 
 The warning, when it applies: "⚠️ [N] requirements in [system] have no Accepted ADR.
