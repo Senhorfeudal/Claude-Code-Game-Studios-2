@@ -3,7 +3,7 @@ name: create-control-manifest
 description: "Gera uma lista curta de regras de código do tipo faça/não faça por sistema a partir dos ADRs aceitos. Use quando o usuário quiser regras para programadores ou um cheat sheet dos ADRs, ou precisar regenerar após mudanças nos ADRs."
 argument-hint: "[update — regenerate from current ADRs] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/create-control-manifest/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/adr-status.sh*), Bash(bash .claude/scripts/md-section.sh *)
+allowed-tools: Read, Glob, Grep, Write, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/create-control-manifest/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/adr-status.sh*), Bash(bash .claude/scripts/md-section.sh *), Bash(python3 .claude/scripts/manifest-check.py *), Bash(python3 .claude/scripts/manifest-consumers.py *), Bash(python3 .claude/scripts/manifest-ledger.py *)
 model: sonnet
 ---
 
@@ -37,7 +37,7 @@ never to do, by architectural layer, taken from the Accepted ADRs, the project's
 technical preferences and the engine reference docs. The ADRs say *why*; the
 manifest says *what*.
 
-**Writes:** `docs/architecture/control-manifest.md`, after the user's yes.
+**Writes:** `docs/architecture/control-manifest.md`, after the user's yes, and its ledger `docs/architecture/control-manifest-ledger.json` when the user accepts the ledger step in Phase 5.
 **When:** after `/architecture-review` passes and the ADRs are Accepted. Run it
 again whenever an ADR is accepted or revised.
 
@@ -305,12 +305,42 @@ These APIs are deprecated or unverified for [engine + version]:
 - [constraint that applies in every layer] — source: [ADR-NNNN, preference key or engine-reference file]
 ```
 
+### Check the written manifest
+
+After the write, run:
+
+```bash
+python3 .claude/scripts/manifest-check.py --manifest docs/architecture/control-manifest.md --strict
+```
+
+Fix every ERROR in the draft and re-ask before going on: a manifest error is never silently ignored. Report WARNINGs to the user; they do not block.
+
+### After the write: the ledger
+
+Once the manifest is written, offer: "May I write the control-manifest ledger and compare it with the previous one?" Options: Yes, write and compare / No, skip the ledger.
+
+On yes, build the ledger JSON from the manifest just written, one entry per rule: `id` (stable, e.g. `FOUND-REQ-01`), `layer`, `kind` (`required|forbidden|guardrail|naming|api|library|global`), `text`, `source` (`ADR-NNNN` or the preference/engine file), `source_ref`, `status: active`, plus `manifest_version`, `date`, `engine` and `adrs_covered`. Write it to `docs/architecture/control-manifest-ledger.next.json` (the committed ledger stays untouched for the comparison), then run:
+
+```bash
+python3 .claude/scripts/manifest-ledger.py diff docs/architecture/control-manifest-ledger.next.json --write
+```
+
+Report removed rules first: every `REMOVED (source superseded)` and `REMOVED (unexplained)` line, then changed and new rules, then the per-layer counts. A superseded removal is explained by its ADR's status; an unexplained one needs the user's answer before it is dropped. Replace `docs/architecture/control-manifest-ledger.json` with the enriched `control-manifest-ledger.next.json` only after the report. With no previous ledger every rule is new. Later, `python3 .claude/scripts/manifest-ledger.py status` summarizes the committed ledger: active rules per layer and unexplained removals.
+
 ## Phase 6: Next steps
 
 - No epics yet: "Run `/create-epics layer: foundation`, then `/create-stories
   [epic-slug]`: stories embed this manifest's rules and version."
 - A regeneration: "Updated. Tell the team about the changed rules, above all any
   new Forbidden entries."
+
+Run the consumers check:
+
+```bash
+python3 .claude/scripts/manifest-consumers.py --manifest docs/architecture/control-manifest.md
+```
+
+Add its stale and removed rows to the message: a stale story is named with its version and refreshed with `/create-stories [epic-slug]` (update mode) before it is implemented; a cited rule that no longer exists is named with the story that cites it. No rows: say that no story embeds an older manifest version.
 
 Every rule traces to an ADR, a technical preference or an engine reference doc;
 none is invented, and none is paraphrased in a way that changes its meaning. End

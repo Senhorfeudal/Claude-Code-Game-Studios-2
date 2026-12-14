@@ -3,7 +3,7 @@ name: propagate-design-change
 description: "Encontra decisões de arquitetura (ADRs) que ficaram desatualizadas por uma mudança no GDD e orienta a resolver cada uma. Use quando o usuário mudou um número ou regra em um GDD e pergunta quais ADRs ou decisões de arquitetura estão desatualizadas."
 argument-hint: "[path/to/changed-gdd.md] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/propagate-design-change/../../hooks/yaml-helper.sh" resolve_config *), Bash(git diff *), Bash(git log *), Bash(bash .claude/scripts/adr-status.sh*), Bash(bash .claude/scripts/md-section.sh *)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/propagate-design-change/../../hooks/yaml-helper.sh" resolve_config *), Bash(git diff *), Bash(git log *), Bash(bash .claude/scripts/adr-status.sh*), Bash(bash .claude/scripts/md-section.sh *), Bash(python3 .claude/scripts/change-impact-ledger.py*), Bash(python3 .claude/scripts/propagate-check.py*), Bash(python3 .claude/scripts/impact-scan.py*)
 model: sonnet
 ---
 
@@ -80,6 +80,19 @@ by construction. Read the surrounding section only when a hunk cannot be underst
 alone (a changed number whose meaning depends on the rule above it), and then only
 that section: `bash .claude/scripts/md-section.sh extract design/gdd/[file].md "[Section]"`.
 
+Then run the deterministic scanner and reconcile it with your reading:
+
+```bash
+python3 .claude/scripts/impact-scan.py --gdd design/gdd/[filename].md --base HEAD
+```
+
+It repeats the same diff (with the committed-change fallback), lists the changed
+sections and change tokens, searches the ADRs for the GDD filename and every token
+with file:line evidence, and reads the registry for downstream GDDs. Its ADR count
+is the suggested **M** and its downstream list is the suggested downstream set: keep
+both your own findings and its evidence, and use the union as the scope. "No
+evidence found" is not a claim that nothing is affected.
+
 ## Phase 3: The change summary
 
 ```
@@ -101,7 +114,8 @@ exist or has no entries (it ships as an empty stub until `/design-system` fills 
 skip this; the ADR check below still runs. Otherwise it records which GDDs depend on
 this system's facts: search it for `source: design/gdd/[filename]`. For each entity, constant or formula this GDD owns
 whose value the diff changed, its `referenced_by:` list names the GDDs that may now
-disagree. List them under "Downstream GDDs to re-check".
+disagree. List them under "Downstream GDDs to re-check". The scanner's downstream
+list is the starting point: confirm each GDD against the registry before listing it.
 
 ## Phase 4: The ADRs in scope
 
@@ -125,7 +139,8 @@ check." Stop.
 2. a search of the ADRs for the changed GDD's file name, which catches an ADR that
    cites it in prose without a table row.
 
-The union of the two is the affected set **M**.
+The union of the two is the affected set **M**. The scanner's ADR count is a
+suggested M: reconcile it with this set and use the union as M.
 
 | Result | Meaning | Action |
 |---|---|---|
@@ -193,6 +208,21 @@ ADRs referencing this GDD: [M]
 ### Likely Superseded ([count])
 [ADRs whose assumptions the change contradicts]
 ```
+
+Under each heading, paste the Phase 5 block of every ADR in that group
+(`### ADR-NNNN: [title]`, `Status:`, the two quoted lines, `Assessment:`,
+`Recommended action:`): the checker reads those blocks.
+
+Before the technical review, write the whole report to
+`/tmp/opencode/propagate-[gdd].md` and run:
+
+```bash
+python3 .claude/scripts/propagate-check.py --report /tmp/opencode/propagate-[gdd].md --doc design/gdd/[filename].md --strict
+```
+
+Fix every `ERROR` it prints before the technical review; do not hand the report
+over with a broken count, a duplicate ADR, a missing action or quote, an ADR file
+that does not exist, or an inconsistent verdict.
 
 **The technical review.** Read the `review_gate` line above. `skill-gates=skip`
 (solo or lean): no agent; note `TD-CHANGE-IMPACT skipped — [Solo | Lean] mode`.
@@ -263,6 +293,36 @@ Ask "May I write the change impact report to
 `docs/architecture/change-impact-[date]-[system-slug].md`?" It holds the change
 summary, the impact analysis, the resolution chosen for each ADR, and the ADRs that
 need writing or updating.
+
+Then offer through the question tool: "May I update the change-impact ledger?" On
+yes, append a scan at the end of `docs/architecture/change-impact-ledger.json`:
+
+```json
+{
+  "gdd": "design/gdd/[filename].md",
+  "date": "[today]",
+  "adrs": [
+    {
+      "adr": "ADR-NNNN",
+      "title": "[title]",
+      "status": "[still-valid|needs-review|likely-superseded]",
+      "action": "[keep|update|supersede|skip]",
+      "resolved": "[yes|no]"
+    }
+  ]
+}
+```
+
+`resolved` is `yes` only when nothing is left to do for that ADR (Keep as-is, or it
+was already updated or superseded); `no` for Skip and for pending follow-up. Then run:
+
+```bash
+python3 .claude/scripts/change-impact-ledger.py diff docs/architecture/change-impact-ledger.json --write
+```
+
+Report its summary with reopened items first. `python3 .claude/scripts/change-impact-ledger.py status`
+lists every ADR still unresolved, with its GDD, how many scans it has been open and
+when it was first seen.
 
 ## Phase 10: Follow-up
 

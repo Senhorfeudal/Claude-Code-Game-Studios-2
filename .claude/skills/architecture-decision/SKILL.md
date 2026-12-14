@@ -3,7 +3,7 @@ name: architecture-decision
 description: "Cria um ADR documentando uma decisão técnica: contexto, alternativas consideradas, consequências."
 argument-hint: "[title | retrofit <path> | accept <ADR-id>] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(wc -c *), Bash(bash "*/.claude/skills/architecture-decision/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/registry.sh *)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(wc -c *), Bash(bash "*/.claude/skills/architecture-decision/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/registry.sh *), Bash(python3 .claude/scripts/adr-ledger.py *), Bash(python3 .claude/scripts/adr-check.py *), Bash(python3 .claude/scripts/adr-accept-queue.py *)
 model: sonnet
 ---
 
@@ -101,9 +101,29 @@ Scan `docs/architecture/` for existing ADRs to find the next number.
 
 **Read `references/5-generate.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
 
+After the ADR file is written (and before the registry update and the closing next-steps widget), validate it:
+
+    python3 .claude/scripts/adr-check.py --adr docs/architecture/adr-NNNN-[slug].md --strict
+
+Fix every ERROR it reports in the ADR, then re-run it until it is clean. Warnings are shown to the user but do not block. If the checker cannot run, say so explicitly and do not claim the ADR was validated.
+
 ## 6. Closing Next Steps
 
-After the ADR is written (and registry optionally updated), close with `AskUserQuestion`.
+After the ADR is written (and registry optionally updated), refresh the ADR ledger before closing with `AskUserQuestion`.
+
+Run `python3 .claude/scripts/adr-ledger.py scan` and then `python3 .claude/scripts/adr-ledger.py status` from the project root (add `--root <path>` only when the project root is not the current directory). Show the status rows to the user: Proposed ADRs, ADRs with no `## Status`, stale `Last Verified` dates, superseded ADRs with no successor named, duplicate numbers and numbering gaps. The script only reports; never edit an ADR because of a row it prints.
+
+Then offer to write the ledger with `AskUserQuestion`:
+
+> "ADR ledger refreshed. May I save it to `docs/architecture/adr-ledger.json`?"
+> - [A] Yes — write the ledger (`adr-ledger.py scan --write`)
+> - [B] Not now
+
+Then run the acceptance queue:
+
+    python3 .claude/scripts/adr-accept-queue.py
+
+Show the queue with the just-written ADR's row first, then the rest in the script's order. When that row is `READY TO ACCEPT`, add an "Accept [ADR-NNNN] now" option to the widget below (`/architecture-decision accept ADR-NNNN`); when it is `BLOCKED BY` or `INCOMPLETE`, say why on its row and do not offer acceptance.
 
 Before generating the widget:
 1. Read the `## Required ADRs` section of `docs/architecture/architecture.md` (by section) and list `docs/architecture/adr-*.md`: a required ADR with no file is still unwritten. Without `architecture.md`, look for ADRs flagged in technical-preferences.md or systems-index.md as prerequisites
@@ -115,11 +135,12 @@ Widget format:
 ADR-[NNNN] written and registry updated. What would you like to do next?
 [1] Write [next-priority-adr-name] — [brief description from prerequisites list]
 [2] Write [another-priority-adr] — [brief description]  (include ALL remaining ones)
-[N] Start writing GDDs — run `/design-system [first-undesigned-system]` (only show if all prerequisite ADRs are written)
-[N+1] Stop here for this session
+[N] Accept ADR-[NNNN] now — run `/architecture-decision accept ADR-[NNNN]` (only when the queue says READY TO ACCEPT)
+[N+1] Start writing GDDs — run `/design-system [first-undesigned-system]` (only show if all prerequisite ADRs are written)
+[N+2] Stop here for this session
 ```
 
-If there are no remaining priority ADRs and no undesigned GDD systems, offer only "Stop here" and suggest delegating `/architecture-review` to a subagent (fresh context, same session).
+If there are no remaining priority ADRs and no undesigned GDD systems, offer only "Stop here" (plus "Accept [ADR-NNNN] now" when the queue says READY TO ACCEPT) and suggest delegating `/architecture-review` to a subagent (fresh context, same session).
 
 **Always include this fixed notice in the closing output (do NOT omit it):**
 

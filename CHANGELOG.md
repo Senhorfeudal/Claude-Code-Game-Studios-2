@@ -12,6 +12,14 @@ existing project on the older config files.
 
 **Added**
 
+- **Manifest, change-propagation and ADR tooling.** `create-control-manifest`
+  gains a rules ledger (`manifest-ledger.py`), a written-manifest checker
+  (`manifest-check.py`) and a downstream-consumer check
+  (`manifest-consumers.py`). `propagate-design-change` gains an impact ledger
+  (`change-impact-ledger.py`), a report checker (`propagate-check.py`) and a
+  deterministic diff scanner (`impact-scan.py`). `architecture-decision` gains
+  an ADR ledger built from the files (`adr-ledger.py`), an ADR template checker
+  (`adr-check.py`) and an acceptance queue (`adr-accept-queue.py`).
 - **Epic, story and dev-story tooling.** `create-epics` gains an epic ledger
   (`epics-ledger.py`), an `EPIC.md` contract checker (`epic-check.py`) and a
   requirement coverage matrix (`epic-coverage.py`). `create-stories` gains a
