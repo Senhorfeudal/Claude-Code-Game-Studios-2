@@ -15,8 +15,8 @@
 
 Use `AskUserQuestion` for the write approval:
 - "Review complete. What would you like to write?"
-  - [A] Write all three files — review report (`docs/architecture/architecture-review-[date].md`), traceability index (`docs/architecture/requirements-traceability.md`), TR registry (`docs/architecture/tr-registry.yaml`)
-  - [B] Write review report only — `docs/architecture/architecture-review-[date].md`
+  - [A] Write all three files + the review ledger — review report (`docs/architecture/architecture-review-[date].md` and `.json`), traceability index (`docs/architecture/requirements-traceability.md`), TR registry (`docs/architecture/tr-registry.yaml`)
+  - [B] Write the review report + ledger only — `docs/architecture/architecture-review-[date].md` and `.json`
   - [C] Don't write anything yet — I need to review the findings first
 
 **A `single-gdd` run saw one system**, so in that mode [A] writes the review
@@ -50,6 +50,24 @@ It is the same list as Phase 1a's check, with `[engine]` filled in the same way.
 An optional input that does not exist prints `not stamped, no such file` and is
 left out; that is expected. Paste the stamp lines into the report under its
 header, where the Phase 7 template shows them.
+
+### Architecture review ledger
+
+The report has a machine view: `docs/architecture/architecture-review-[date].json`,
+one row per requirement (`tr`, `gdd`, `system`, `requirement`, `adrs`,
+`status` = covered | proposed | partial | gap | not-assessed), the ADR statuses
+and the verdict. Write it in the same approved write as the report, then:
+
+```
+Bash: python3 .claude/scripts/arch-review-ledger.py diff docs/architecture/architecture-review-[date].json
+Bash: python3 .claude/scripts/arch-review-ledger.py diff docs/architecture/architecture-review-[date].json --write
+```
+
+Paste the first output into the report's Coverage Trend section; the second
+enriches the ledger (`first_seen`, `reviews_open`, resolved rows). `trend`
+shows every review at once, `status` lists what is still open, and
+`impact ADR-NNNN` lists the requirements that would lose coverage if that ADR
+were superseded.
 
 ### RTM Output (rtm mode only)
 

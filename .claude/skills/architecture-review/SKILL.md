@@ -3,7 +3,7 @@ name: architecture-review
 description: "Matriz de rastreabilidade mapeando requisitos do GDD para ADRs. Encontra lacunas, conflitos entre ADRs, compatibilidade de engine. PASS/CONCERNS/NOT ASSESSED/FAIL."
 argument-hint: "[focus: full | coverage | consistency | engine | rtm | single-gdd path/to/gdd.md]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(bash "*/.claude/skills/architecture-review/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/review-receipts.sh check *), Bash(bash .claude/scripts/review-receipts.sh hash *), Bash(bash .claude/scripts/adr-dep-graph.sh*), Bash(bash .claude/scripts/registry.sh validate*)
+allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(bash "*/.claude/skills/architecture-review/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/review-receipts.sh check *), Bash(bash .claude/scripts/review-receipts.sh hash *), Bash(bash .claude/scripts/adr-dep-graph.sh*), Bash(bash .claude/scripts/registry.sh validate*), Bash(python3 .claude/scripts/arch-review-ledger.py*), Bash(python3 .claude/scripts/arch-review-check.py*), Bash(python3 .claude/scripts/arch-chain.py*)
 model: opus
 ---
 
@@ -33,6 +33,13 @@ and Pre-Production.
 
 **This skill spawns no agents.** Phase 5's engine specialist look runs here,
 from `references/lens-engine.md`.
+
+**Deterministic passes.** `arch-chain.py` joins GDD → TR → ADR → story → test
+from the files themselves; `arch-review-check.py` validates the drafted report
+(matrix ids, ADR status, verdict vs coverage, receipt); `arch-review-ledger.py`
+keeps the JSON history of the matrix and diffs reviews (new/recurring/reopened/
+resolved), prints the coverage trend and lists what one ADR's supersession
+would impact. The model judges coverage; the scripts check the chain it claims.
 
 **Argument modes:**
 - **No argument / `full`**: Full review — all phases

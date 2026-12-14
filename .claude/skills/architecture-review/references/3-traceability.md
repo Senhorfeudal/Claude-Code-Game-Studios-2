@@ -58,6 +58,27 @@ Build the full matrix:
 
 Count the totals: X covered, Y partial, Z gaps.
 
+**Verify the chain deterministically** before trusting the matrix:
+
+```
+Bash: python3 .claude/scripts/arch-chain.py --json
+```
+
+It joins GDD → TR → ADR → story → test from the files: orphan TRs (cited by an
+ADR or story but defined by no GDD), requirements with no ADR or no story,
+stories citing test files that do not exist, and coverage resting only on
+non-Accepted ADRs. Its `error` rows are blocking links, `warning` rows cap the
+verdict at CONCERNS, and `summary.complete` is the full-chain count to quote.
+Then validate the drafted report:
+
+```
+Bash: python3 .claude/scripts/arch-review-check.py --report /tmp/opencode/architecture-review-[date].md --root . --final
+```
+
+Fix every `ERROR` before presenting (a PASS with gaps, a ✅ row backed by a
+Proposed ADR or a missing ADR id is an error, not a note); carry `WARNING`s into
+the report.
+
 ---
 
 ## Phase 3b: Story and Test Linkage (RTM mode only)

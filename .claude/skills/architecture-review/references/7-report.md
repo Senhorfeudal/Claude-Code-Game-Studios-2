@@ -13,6 +13,7 @@ Workflow: [the resolved workflow tier]
 Engine: [name + version, or "none configured"]
 GDDs Reviewed: [N]
 ADRs Reviewed: [M]
+Ledger: docs/architecture/architecture-review-[date].json
 
 [the receipt — one Reviewed-Content-Hash line per review input, taken in
  Phase 8 when the report is written, never in this draft. Phase 1a's freshness
@@ -49,6 +50,11 @@ For each gap:
 
 ### Architecture Document Coverage
 [List missing systems and orphaned architecture from Phase 6]
+
+### Coverage Trend (previous reviews)
+[`arch-review-ledger.py diff` summary: NEW / RECURRING / REOPENED / RESOLVED
+counts and the coverage line, then the `trend` table when prior reviews exist.
+First review for this project: say so.]
 
 ---
 

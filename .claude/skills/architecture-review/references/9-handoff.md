@@ -18,6 +18,8 @@ After completing the review and writing approved files, present:
    as an option if any item is ❌ — offer the missing skill to run instead.
 3. **Rerun trigger**: "Re-run `/architecture-review` after each new ADR is written
    to verify coverage improves"
+4. **Trend line**: the `arch-review-ledger.py trend` row for this review, and
+   `arch-review-ledger.py impact ADR-NNNN` for any ADR a next step would touch
 
 Then close with `AskUserQuestion` tailored to the pre-gate checklist state:
 - If ADR gaps remain or any pre-gate item is ❌:

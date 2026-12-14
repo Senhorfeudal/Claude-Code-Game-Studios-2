@@ -12,6 +12,15 @@ existing project on the older config files.
 
 **Added**
 
+- **Architecture-review tooling.** `/architecture-review` now has a machine view
+  and deterministic guards: `arch-chain.py` joins GDD → TR → ADR → story → test
+  from the files (orphan TRs, missing ADRs or stories, missing test files,
+  non-Accepted coverage, full-chain %) and lists what an ADR's supersession
+  would impact; `arch-review-check.py` validates the report (matrix ids, GDD and
+  ADR existence, ADR status vs ✅, summary arithmetic, PASS vs gaps, receipt);
+  `arch-review-ledger.py` keeps `docs/architecture/architecture-review-[date].json`
+  with a diff (new/recurring/reopened/resolved), coverage trend and per-ADR
+  impact. The report gains a Coverage Trend section.
 - **Design-review tooling.** `/design-review` now has a machine view and
   deterministic guards: `design-review-ledger.py` keeps
   `design/gdd/reviews/[doc]-review.json` with stable finding fingerprints and
