@@ -10,6 +10,22 @@ existing project on the older config files.
 
 ## [Unreleased]
 
+**Changed**
+
+- **Skill and agent descriptions are in Brazilian Portuguese.** The
+  `description` frontmatter of all 83 skills and 91 agents was translated to
+  pt-BR, and the OpenCode layer (`.opencode/skills`, `.opencode/commands`,
+  `.opencode/agents`) was regenerated. IDs, names, code and verdict keywords
+  are unchanged.
+
+**Fixed**
+
+- **`ruff` B904 in `bump-version.py`.** The `SystemExit` raised inside the
+  date-parsing `except` now uses `from None`.
+- **Plugin typecheck in CI.** `plugins/package.json` now depends on
+  `@types/node` and `plugins/tsconfig.json` lists `"node"` in `types`, so
+  `node:fs`, `process` and `Buffer` resolve under `tsc --noEmit`.
+
 ## [1.8.2] — 2026-12-12
 
 **Added**
