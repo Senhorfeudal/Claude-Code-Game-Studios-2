@@ -53,6 +53,9 @@ risk still open. First gate for this transition: say so.]
 - [each concern, as listed above] — accepted by the user, [date]
 ```
 
+> This template is rendered by `.claude/scripts/gate-report.py` from the
+> ledger JSON (see below) — do not hand-write the tables.
+
 **Before presenting the verdict**, run the deterministic engine on the ledger:
 
 ```
@@ -62,7 +65,31 @@ Bash: python3 .claude/scripts/gate-ledger.py verdict production/gate-checks/gate
 It recomputes the verdict from the items by the precedence above and states
 whether the CONCERNS override may be offered. A `MISMATCH` line means the
 declared verdict is softer than the items allow: fix the verdict, never the
-items. Once the report is written, validate it:
+items.
+
+**Render the report with the script, never by hand.** Once the verdict is
+confirmed (Section 5a done), render the markdown from the ledger instead of
+writing the tables yourself:
+
+```
+Bash: python3 .claude/scripts/gate-report.py --ledger production/gate-checks/gate-[phase]-[date].json
+```
+
+Add `--evidence production/gate-checks/gate-evidence-[date].json` when the
+`gate-evidence.py --json` output was captured, and `--json` to inspect the
+structured report. It fills every section from the ledger: the artifact and
+quality lines with their status and evidence, the `### Ledger Diff` block,
+numbered Blockers (every required fail / NOT ASSESSED item), Recommendations
+(the CONCERNS items plus the evidence findings), the computed verdict, Accepted
+Risks with their dates and still-open flag, and the Chain-of-Verification
+placeholder line. Review the output; do not paste or hand-edit the tables. It
+refuses to render a PASS the items do not support: a ledger that declares PASS
+while the items compute anything else prints the MISMATCH and exits 3, so fix
+the verdict, never the items. Without `--out` it only prints.
+
+After the write is approved (Section 6.0), re-run it with
+`--out production/gate-checks/gate-[phase]-[date].md`. Once the report is
+written, validate it:
 
 ```
 Bash: python3 .claude/scripts/gate-ledger.py contract production/gate-checks/gate-[phase]-[date].md --strict

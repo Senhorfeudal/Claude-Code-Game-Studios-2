@@ -269,6 +269,20 @@ Spawn `game-designer` for all GDDs that describe gameplay mechanics or player-fa
 Spawn `systems-designer` for all GDDs that contain formulas or system interaction rules.
 These are the most common baselines — but not required for pure UI specs, audio specs, or lore documents. Use the domain table above to determine which specialists are truly relevant.
 
+**Generate the pack instead of improvising the list:**
+
+```
+Bash: python3 .claude/scripts/specialist-pack.py --gdd [target-doc-path] --root . --mode full
+```
+
+It reads the GDD by section headings and the domain table above, and prints the
+specialist list with the signal that triggered each one, the GDD sections each
+specialist must challenge, 3-5 adversarial questions per specialist, and the
+`creative-director` synthesis prompt. Use its list as the default. Add a
+specialist only with a stated reason (a signal the table does not cover), and do
+not drop one it lists without saying why. In `lean` or `solo` mode it prints
+`specialists skipped at [mode]` and only the main-review checklist.
+
 ### Step 2 — Spawn all relevant specialists in parallel
 
 `Agent` in this skill spawns a subagent: a separate Claude session with its own
@@ -278,6 +292,11 @@ this session has already taken for granted, so a simulated review is not a
 specialist review.
 
 Issue all `Agent` calls simultaneously. Do not spawn one at a time.
+
+**Use the pack as the brief.** For each specialist the pack lists, the `Agent`
+prompt is the shared adversarial instruction below plus that specialist's
+questions, scoped to the sections it names. The pack is the default list: add a
+specialist only with a stated reason, and never silently drop one.
 
 **Prompt each specialist adversarially:**
 > "Here is the GDD for [system] and the main review's structural findings so far.

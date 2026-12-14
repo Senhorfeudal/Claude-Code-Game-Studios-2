@@ -3,7 +3,7 @@ name: spy
 description: "Batedor externo de setor — varre web, fóruns, lojas de apps e GitHub em busca do que há de novo e diferente em um setor de jogos ou software, e retorna aprendizados com fonte reaplicáveis a este projeto. Use quando pesquisa fora do repo mudaria uma decisão."
 argument-hint: "[research brief: engine, platform, feature and decision] [--status | --apply <id> | --decline <id> [reason] | --full | --budget sources=N,calls=N]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Agent, AskUserQuestion
+allowed-tools: Read, Glob, Grep, Agent, AskUserQuestion, Bash(python3 .claude/scripts/sector-profile.py*)
 model: sonnet
 ---
 
@@ -85,9 +85,16 @@ scan (`queries`) so the research is reproducible.
 
 Defaults: budget `sources=8`, `calls=20`; stop early when two independent
 sources corroborate a claim that drives a proposal. On a re-scan (a scan exists
-and is not stale), keep the previous source ids, list what is new since it, and
-research only the gap: the decision without a matching proposal, the changed
-sector, or a dead source.
+and is not stale), start from the sector profile instead of from zero:
+
+    python3 .claude/scripts/sector-profile.py seed --sector "<sector>"
+
+The profile (`design/external-scan-profiles/<sector-slug>.json`) lists the
+sources earlier scans already opened. Pass its active sources to the agent brief
+so it researches only the gap, keep the previous source ids, and list what is
+new since the scan. Re-check every profiled source before citing it: the profile
+is a starting list, never evidence. Research only the gap: the decision without
+a matching proposal, the changed sector, or a dead source.
 
 ## Phase 2 — Delegate to the agent
 
@@ -134,7 +141,12 @@ decision or offer an alternative set the scan did not contain.
 After the answer, offer the scan for writing through the same widget: "May I
 write this to `design/external-scan.md` and `design/external-scan.json`?" Write
 both files in the format from `.claude/docs/external-scan.md` only on explicit
-approval, with stable ids, the scorecard and proposals marked `proposed`. Then
+approval, with stable ids, the scorecard and proposals marked `proposed`. When
+the sector has a profile at `design/external-scan-profiles/<sector-slug>.json`,
+offer one more question through the same widget after the write: "May I update
+the sector profile from this scan?" On approval run
+`python3 .claude/scripts/sector-profile.py update --sector "<sector>" --scan design/external-scan.json`.
+The script only writes the profile; it never edits the scan or a GDD. Then
 offer one follow-up through the same widget: `prototype`, `map-systems`,
 `design-system`, `create-architecture`, `code-review`, or "research another
 target". Do not start that work or apply a proposal without a separate
