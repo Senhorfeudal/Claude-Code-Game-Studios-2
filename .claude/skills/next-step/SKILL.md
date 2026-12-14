@@ -3,7 +3,7 @@ name: next-step
 description: "Nomeia o único próximo passo: fazer um jogo, mudá-lo depois de jogar, fazê-lo crescer, ou o próximo passo do modo estúdio. Use quando perguntarem o que fazer a seguir, ou estiver travado."
 argument-hint: "[optional: what you just finished, e.g. 'finished design-review' or 'stuck on ADRs']"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/next-step/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash "*/.claude/skills/next-step/../../scripts/story-status.sh"), Bash(bash .claude/scripts/story-status.sh*), Bash(bash .claude/scripts/artifact-check.sh *), Bash(bash ".claude/scripts/artifact-check.sh" *), Bash(bash ./.claude/scripts/artifact-check.sh *), Bash(git log *)
+allowed-tools: Read, Glob, Grep, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/next-step/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash "*/.claude/skills/next-step/../../scripts/story-status.sh"), Bash(bash .claude/scripts/story-status.sh*), Bash(bash .claude/scripts/artifact-check.sh *), Bash(bash ".claude/scripts/artifact-check.sh" *), Bash(bash ./.claude/scripts/artifact-check.sh *), Bash(git log *), Bash(python3 .claude/scripts/next-step-ledger.py*), Bash(python3 .claude/scripts/next-step-check.py*), Bash(python3 .claude/scripts/catalog-check.py*)
 model: haiku
 ---
 
@@ -24,7 +24,10 @@ the widget can present them unchanged.
 
 # Next Step — What Do I Do Next?
 
-This skill is read-only — it reports findings but writes no files.
+This skill is read-only for project content: it reports findings and writes no
+project files. Its writes are session state and scratch: each recommended run is
+appended to `production/session-state/next-step-ledger.json` and the option menu
+is written to `/tmp/opencode/next-step-menu.md` for checking (Step 7b).
 
 This skill figures out where the project is and tells you the one thing to do
 next. The main path comes first: make a game (`/prototype`), change it after you
@@ -58,12 +61,25 @@ the artifact globs that indicate completion.
 
 ## Step 1b: Find Skills Not in the Catalog
 
-After reading the catalog, list `.claude/skills/*/SKILL.md` to get the full list
-of installed skills. For each file, extract the `name:` field from its frontmatter.
+Run the catalog cross-check once:
 
-Compare against the `command:` values in the catalog. Any skill whose name does
-not appear as a catalog command is an **uncataloged skill** — still usable but not
-part of the phase-gated workflow.
+```
+python3 .claude/scripts/catalog-check.py --root .
+```
+
+It compares `.claude/skills/*/SKILL.md` and `.claude/agents/*.md` with
+`studio-tests/catalog.yaml` in both directions, flags skills without a generated
+`.opencode/commands/<id>.md` (regenerate with
+`.opencode/scripts/generate-opencode-layer.py`), and checks
+`references/agent-routing.md` against the agents on disk. If it exits 2 the
+catalog is missing or empty: say so and skip the footer, never report the
+project as consistent.
+
+Use its `skill-not-in-catalog` rows as the **uncataloged skills** — still usable
+but not part of the phase-gated workflow. A `catalog-skill-missing` row is a
+stale catalog entry, and a `routing-agent-missing` row names an agent the
+routing file points at but that does not exist: name both in the output instead
+of routing to them.
 
 Collect these for the output in Step 7 — show them as a footer block:
 
@@ -452,6 +468,9 @@ feature, with `/prototype` as its command.
 
 Verdict: **COMPLETE** — next steps identified.
 
+**Recording the run:** after Step 7b chooses the action and crew, append it to
+`production/session-state/next-step-ledger.json` (see Step 7b, "Record the run").
+
 ---
 
 ## Step 7b: Choose the Action and Its Crew
@@ -466,6 +485,37 @@ before it. Build the options from Step 5 (or Step 4m at `minimal`):
    it is the blocker, and what part of the project it touches
 2. Each `~ Also available` step — one option each, at most three
 3. **Nothing right now** — description: keep the report and stop
+
+**Check the menu before asking.** Write the option list to
+`/tmp/opencode/next-step-menu.md` in this shape, then run the checker with
+`--strict` and fix every ERROR before calling the widget:
+
+```
+## Where You Are: Production
+Gate: close
+
+### → Next up
+- `/dev-story production/epics/core/story-002.md` (recommended)
+  Crew: gameplay-programmer, qa-tester
+
+### ~ Also available
+- `/gate-check`
+  Crew: producer, qa-lead
+
+---
+Approaching the **Production → Polish** stage gate → run `/gate-check` when ready.
+```
+
+Use the real stage, `Gate: close` when Step 8 would show the gate warning and
+`Gate: far` otherwise (`far` at `minimal`: no gates), with the warning line
+after it when close. The checker validates the header, that every option names a
+real skill or agent, duplicates, exactly one `(recommended)`, each crew agent
+against `references/agent-routing.md`, the gate warning, and template
+placeholders. **Nothing right now** is added to the widget, not to this file:
+
+```
+python3 .claude/scripts/next-step-check.py --report /tmp/opencode/next-step-menu.md --strict
+```
 
 Keep labels short and put context in the descriptions. A free-text answer is
 already available through the runtime's own affordance: if the user types a
@@ -522,6 +572,25 @@ asking in its own output, where nobody can answer.
 
 **Verdict after the choice:** `Verdict: **COMPLETE** — action chosen,
 [team loaded here | crew approved | crew not approved | no delegation requested].`
+
+### Record the run
+
+After an action (and the crew, when one was approved) is chosen, append the run
+to `production/session-state/next-step-ledger.json` so the next invocation knows
+what was already recommended. Skip it when the user picks **Nothing right now**:
+
+```
+python3 .claude/scripts/next-step-ledger.py record --json-file <run.json>
+```
+
+The run JSON carries `date`, `stage`, `workflow`, `step`, `action`, `crew`,
+`blocked` (`yes` when the recommendation clears something that stops the build,
+`no` when it advances it) and `gate_warning`. Write the run file outside the
+project (`/tmp/opencode/next-step-run.json`) and delete it after recording: the
+ledger is the only file this skill writes and it changes no project content, so
+it needs no write approval. `python3 .claude/scripts/next-step-ledger.py diff`
+shows what changed since the last run, and `status` shows how many runs in a row
+recommended the same action (a signal the user is stuck).
 
 ---
 

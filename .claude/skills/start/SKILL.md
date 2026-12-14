@@ -3,7 +3,7 @@ name: start
 description: "Guia um usuário de primeira viagem pelo onboarding e escolhe o fluxo certo. Use quando o usuário for novo, acabou de clonar ou instalar o estúdio, não tem ideia ou engine ainda, pergunta por onde começar, ou quer trazer um jogo existente. Um pedido de um jogo em si ('faça um jogo onde...') é do /prototype."
 argument-hint: "[no arguments]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, AskUserQuestion, Skill, Agent, Bash(bash .claude/scripts/project-state.sh*), Bash(bash .claude/scripts/set-stage.sh *), Bash(bash .claude/scripts/config-set.sh *)
+allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Skill, Agent, Bash(bash .claude/scripts/project-state.sh*), Bash(bash .claude/scripts/set-stage.sh *), Bash(bash .claude/scripts/config-set.sh *), Bash(python3 .claude/scripts/start-intake.py *), Bash(python3 .claude/scripts/start-check.py *), Bash(python3 .claude/scripts/start-route-check.py *)
 model: sonnet
 ---
 
@@ -175,6 +175,14 @@ Name the immediate next step only. The full path waits for Phase 6, after the ri
   Otherwise: `/setup-engine` when no engine is set and there is no more than a concept; else
   `/project-stage-detect`.
 
+After the route is chosen, run `python3 .claude/scripts/start-route-check.py --root .` and read
+its rows: it derives the route the tree implies and compares it with the one recorded in
+`production/session-state/intake.json`. On a MISMATCH, reconcile it with the user before
+continuing: the tree is evidence (code, brief, engine, stories), and their answers may override
+it deliberately. Say which side wins and why in one line, and keep the route only when the
+answer explains the difference. On MATCH, or with no record yet, go on without a question. On
+route A their request already wins: mention a MISMATCH in one line and go to Phase 7.
+
 Then, except on route A, say: "I'll lay out the full path in a moment."
 
 ## Phase 4: Show what you assume, then save it
@@ -246,11 +254,21 @@ or later with `/project-settings`.
 - **Change something:** ask what to change, starting with a *guessed* goal, then show the card
   again with the new value and "you said" as its reason, and ask the save question again. A value
   changed here is saved even when it was already set.
-- **Save them:** run `bash .claude/scripts/set-stage.sh "[stage]"`, then
+- **Save them:** first write `/tmp/opencode/start-intake-run.json` with the values above
+  (`stage`, `path` = the rigor, `engine`, `platform`, `workflow`, `project_kind` when known) and
+  one `answers` entry per value, each with its `provenance`: `user` when the person picked or
+  typed it (including a value changed on the card), `inferred` when it was read from their words,
+  the project files or `project.yaml`, `default` for a fallback or a value kept because it was
+  already set. Record it:
+  `python3 .claude/scripts/start-intake.py record --json-file /tmp/opencode/start-intake-run.json`.
+  Then run `bash .claude/scripts/set-stage.sh "[stage]"`, then
   `bash .claude/scripts/config-set.sh modes.rigor [value]` and
   `bash .claude/scripts/config-set.sh project.goal [value]`, each only when that key was not
-  already set or was changed on the card. Check the read-back rows match. Say: "Saved. Rigor
-  `[value]` sets six other settings; `/project-settings` shows them and changes any of them."
+  already set or was changed on the card. Check the read-back rows match. After the writes,
+  record the files actually written with a second run file holding only
+  `{"files_written": ["project.yaml", "production/stage.txt"]}` and the same `record` command.
+  Say: "Saved. Rigor `[value]` sets six other settings; `/project-settings` shows them and
+  changes any of them."
 - **Don't save**, or anything other than an explicit yes: write nothing, keep the values for this
   run, and say they were not saved.
 
@@ -275,6 +293,11 @@ unless the Phase 4 save was declined (then say it was not saved).
 
 Say: "Here's your path at rigor `[value]`. Every skill still runs at any rigor; rigor changes
 what's required, not what's allowed."
+
+When Phase 4 saved the settings, run `python3 .claude/scripts/start-intake.py show` and keep its
+rows in the reply: each value is marked `user` (you answered it), `inferred` (read from your words
+or the files) or `default` (a fallback), so an assumption is visible and `/project-settings` can
+correct it. Skip it when nothing was saved.
 
 Except on path D, lead with the main path, in one line: "The main path: make a game
 (`/prototype`), change it after you play it (ask in plain words), then grow it into a project
@@ -335,6 +358,27 @@ Senhorfeudal Game Studios template repo, so a push or pull request would go ther
 `git remote rename origin template`, then `git remote add origin <your repo URL>`. `UPGRADING.md`
 pulls updates from `template`; skip its own `git remote add template` step, since that remote now
 exists." Suggest it; do not run it.
+
+Before the handoff, write the path you are about to show to `/tmp/opencode/start-path.md` and
+check it:
+
+```
+workflow: [minimal|standard|full]
+stage: [stage]
+branch: game
+completed: /[step already done]
+next: /[first step you will offer]
+1. /[first step]
+2. /[next step]
+```
+
+Fill in the real values: `branch` is `app/tool` when the project is an app or tool, and
+`completed` lists only steps that are actually done (leave it empty when none are). Then run
+`python3 .claude/scripts/start-check.py --report /tmp/opencode/start-path.md --strict` and fix
+every ERROR before the handoff: a step that is not a skill, a software skill on a game path (or
+a game-only skill on an app/tool path), a minimal path missing a required step, a full-ladder
+step on the minimal path, an unknown stage or workflow, a template placeholder, or a `next` that
+is not the first incomplete step.
 
 Ask: "Would you like to start with [first step]?" Options: `Yes, start with [first step]` /
 `Something else first`. Either answer leads to Phase 7, never to running the step.

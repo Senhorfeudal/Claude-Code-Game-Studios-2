@@ -12,6 +12,13 @@ existing project on the older config files.
 
 **Added**
 
+- **Utility tooling (batch 1).** `start` gains an intake record with answer
+  provenance (`start-intake.py`), a path checker (`start-check.py`) and a route
+  consistency check (`start-route-check.py`). `next-step` gains a position
+  ledger (`next-step-ledger.py`), a menu checker (`next-step-check.py`) and a
+  catalog integrity check (`catalog-check.py`). `brainstorm` gains a concept
+  ledger (`brainstorm-ledger.py`), a brief checker (`brief-check.py`) and the
+  mandatory external-scan check (`scan-check.py`).
 - **Consistency-check tooling.** `consistency-check` gains a conflict ledger
   (`consistency-ledger.py`) with stable ids and open-review aging, a report
   checker (`consistency-report-check.py`: counts, two sources with values per

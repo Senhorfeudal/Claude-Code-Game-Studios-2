@@ -3,7 +3,7 @@ name: brainstorm
 description: "Decide primeiro jogo vs app/ferramenta, depois guia o usuário até um conceito escrito e os agentes/skills certos. Use para ideias de jogo, ideias de app/ferramenta, conceitos novos ou para explorar outras direções."
 argument-hint: "[idea, 'open', or 'app/tool'] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, WebSearch, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/brainstorm/../../hooks/yaml-helper.sh" resolve_config *)
+allowed-tools: Read, Glob, Grep, Write, WebSearch, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/brainstorm/../../hooks/yaml-helper.sh" resolve_config *), Bash(python3 .claude/scripts/brainstorm-ledger.py *), Bash(python3 .claude/scripts/brief-check.py *), Bash(python3 .claude/scripts/scan-check.py *)
 model: sonnet
 ---
 
@@ -100,6 +100,28 @@ dismissed question is not an answer.
 
 The 38 `sw-*` agents and the routing table live in `docs/software-agents.md`.
 
+## 2. Concept record (`brainstorm-ledger.py`) — both branches
+
+Keep the concept outside the conversation so it survives a pause, compaction or a
+later session: `production/session-state/brainstorm-<slug>.json` holds the kind, every
+answer with its source, the phases done, the brief/scan paths and the status. Use the
+concept slug (kebab-case working title, 2 to 4 words) for `<slug>`.
+
+- **Right after the project-kind answer (new project),** create the record:
+  `python3 .claude/scripts/brainstorm-ledger.py record --slug <slug> --kind <game|app/tool> --answer project-kind=<game|app/tool> --source user`.
+  For an existing project, start it at the first concept answer with the branch already
+  recorded (`design/software-brief.md` means `app/tool`, otherwise `game`).
+- **After every answered question,** record it: `--answer <key>=<value>` with
+  `--source user` for what the user said, `inferred` for what you inferred from the
+  project, `default` for a config or template default. One call per source group; keys
+  are short, stable ids (`genre`, `platform`, `shape`, `primary-role`, `engine`), so a
+  later answer updates the same key instead of duplicating it.
+- **When the brief or the scan is written,** record both paths in the same call:
+  `--brief design/game-brief.md --scan design/external-scan.md --status brief-written`.
+- `--phase <name>` marks a phase done; `show --slug <slug>` prints the record and
+  `diff --slug <slug>` what the last call changed. At the end of the run, show the record
+  path so the user can resume the concept later.
+
 # Brainstorm
 
 Turns no idea, or a rough one, into a written design the next step builds from. The state
@@ -117,6 +139,11 @@ depends on `workflow`:
   yourself.
 - **app/tool:** use `references/software-concept.md` instead; it writes
   `design/software-brief.md` and selects one `sw-*` agent plus generic software skills.
+
+**Brief self-check.** After writing a brief (`design/game-brief.md` or
+`design/software-brief.md`), run `python3 .claude/scripts/brief-check.py --strict` and fix
+every ERROR before the closing; re-run it until it reports none. A full concept
+(`design/gdd/game-concept.md`) is not a brief: `/design-review` validates it.
 
 `--review` in the text typed after the skill name overrides `review_mode` for this run.
 `docs.density` sets each section's depth: `terse` = bullets; `balanced` = with brief rationale;
@@ -153,6 +180,11 @@ references and record that verdict in the scan.
 Offer the scan for writing with the brief's write approval: name both paths in
 that question and write `design/external-scan.md` only on explicit yes. Applying
 any proposal to the brief or GDD needs that document's own approval.
+
+**Scan self-check.** Before the concept questions, run
+`python3 .claude/scripts/scan-check.py --strict`. On an ERROR (no scan), say the scan is
+mandatory and run `/spy`; on a stale WARNING, offer a re-scan. Never go on to the brief
+with a missing scan.
 
 ## Lean Brief flow (`workflow: minimal`, game branch)
 
@@ -207,7 +239,11 @@ of starting over; its In your words section is never rewritten, only added to.
    yes to this question; agreeing to a cut or saying "go on" is not a yes to the write. On a
    revision, change the named field, show it before and after, and ask again. Then write
    `design/game-brief.md` and the approved `design/external-scan.md`, creating folders as
-   needed. Never write `design/gdd/game-concept.md` at this tier.
+   needed. Never write `design/gdd/game-concept.md` at this tier. Record the write:
+   `python3 .claude/scripts/brainstorm-ledger.py record --slug <slug> --brief design/game-brief.md --scan design/external-scan.md --status brief-written`.
+   Then run
+   `python3 .claude/scripts/brief-check.py --brief design/game-brief.md --kind game --strict`
+   and fix every ERROR (re-run it) before the closing.
 4. **Next steps.** Read `engine.name` in `project.yaml`:
    - **Absent, empty or `web`:** one step, `/prototype`: it builds the brief as a playable
      browser game, after a card of what it will build. Say "Type `/prototype` to build
@@ -227,8 +263,10 @@ of starting over; its In your words section is never rewritten, only added to.
    @design/game-brief.md` and stop — do not start it yourself. The president
    will run two team skills at a time in this chat and ask you between batches.
 
-   Then one summary line: the pitch, the number of Features, and `design/game-brief.md`. End with
-   the line `Verdict: COMPLETE — game brief written; next stop is code.`
+   Then one summary line: the pitch, the number of Features, and `design/game-brief.md`. Say the
+   concept record path (`production/session-state/brainstorm-<slug>.json`) so the concept can be
+   resumed later with `show --slug <slug>`. End with the line
+   `Verdict: COMPLETE — game brief written; next stop is code.`
 
 If the user stops before the write, say the brief was not written, so it lives only in this
 conversation.
