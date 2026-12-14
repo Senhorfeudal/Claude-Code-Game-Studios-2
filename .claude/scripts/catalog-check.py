@@ -39,6 +39,9 @@ from pathlib import Path
 
 CATALOG = Path("studio-tests/catalog.yaml")
 ROUTING = Path(".claude/skills/next-step/references/agent-routing.md")
+# Legacy aliases kept for compatibility: they live in .claude/skills/ but are
+# deliberately not part of the 80 current skills the catalog registers.
+LEGACY_ALIASES = {"changelog", "help", "settings"}
 SKILLS = Path(".claude/skills")
 AGENTS = Path(".claude/agents")
 COMMANDS = Path(".opencode/commands")
@@ -111,11 +114,13 @@ def check(root: Path) -> dict:
     ):
         listed = catalog[section]
         for name in sorted(set(disk) - set(listed)):
+            legacy = label == "skill" and name in LEGACY_ALIASES
             findings.append(
                 finding(
-                    "error",
+                    "info" if legacy else "error",
                     f"{label}-not-in-catalog",
-                    f"{name} is on disk but not in {CATALOG}",
+                    f"{name} is on disk but not in {CATALOG}"
+                    + (" (legacy alias — expected)" if legacy else ""),
                 )
             )
         for name in sorted(set(listed) - set(disk)):

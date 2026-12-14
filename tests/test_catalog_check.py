@@ -78,6 +78,16 @@ class CatalogCheckTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn("ERROR   skill-not-in-catalog: gamma is on disk but not in", result.stdout)
 
+    def test_legacy_alias_is_info_not_an_error(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture(root)
+            write(root, ".claude/skills/help/SKILL.md", "---\nname: help\n---\n")
+            write(root, ".opencode/commands/help.md", "@help\n")
+            result = run(root, "--strict")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("INFO    skill-not-in-catalog: help", result.stdout)
+
     def test_catalog_entry_without_folder(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
