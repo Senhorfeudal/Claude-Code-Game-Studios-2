@@ -11,6 +11,22 @@ analysis of individual GDDs cannot surface.
 
 ### 4a: Identify Key Multi-System Moments
 
+**Start from the deterministic seed list.** Run:
+
+    python3 .claude/scripts/scenario-seeds.py --root .
+
+It reads the system GDDs and lists up to five scenarios built from the
+multi-system signals they already share (dependency edges, registry entries
+referenced by two or more GDDs, tuning knobs defined in two or more GDDs, TR
+ids cited by two or more GDDs), each with a quoted trigger line, the systems
+chain in dependency order, and the failure modes to check. Use its list as the
+starting scenarios and walk each one in 4b.
+
+The model may add one scenario only with a stated reason (for example, a
+player-facing moment that no shared entity, knob, TR id or dependency links
+yet) and must quote the GDD lines that justify it. When the script prints
+"no multi-system signals found", fall back to the manual scan below.
+
 Scan all GDDs and identify the 3–5 most important player-facing moments where
 multiple systems activate simultaneously. Look specifically for:
 

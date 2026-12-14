@@ -3,7 +3,7 @@ name: story-readiness
 description: "Verifica se uma story está pronta para implementar: critérios de aceitação claros, sem questões abertas, ADR e dependências válidas. Use quando o usuário perguntar se uma story, ou as stories do sprint, estão prontas para começar ou construir."
 argument-hint: "[story-file-path or 'all' or 'sprint'] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Agent, Bash(bash "*/.claude/skills/story-readiness/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/story-facts.sh *), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/review-receipts.sh hash *), Bash(bash .claude/scripts/review-receipts.sh check *), Bash(python3 .claude/scripts/story-readiness-ledger.py*), Bash(python3 .claude/scripts/story-readiness-check.py*), Bash(python3 .claude/scripts/sprint-readiness.py*)
+allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Agent, Bash(bash "*/.claude/skills/story-readiness/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/story-facts.sh *), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/review-receipts.sh hash *), Bash(bash .claude/scripts/review-receipts.sh check *), Bash(python3 .claude/scripts/story-readiness-ledger.py*), Bash(python3 .claude/scripts/story-readiness-check.py*), Bash(python3 .claude/scripts/sprint-readiness.py*), Bash(python3 .claude/scripts/story-fix-draft.py*), Bash(python3 .claude/scripts/story-triage.py*)
 model: sonnet
 ---
 
@@ -301,16 +301,27 @@ Not Assessed: [title]: [what could not be read]
 `WARNING: [N] Must Have stories are not ready to implement: [each with its main
 gap]. Fix them before the sprint starts, or replan with /sprint-plan update.`
 
-**Then, for one story:** look for other stories to start. In the newest plan in
-`production/sprints/`, find up to 3 that are Ready or Not Started, not this one,
-not waiting on unfinished dependencies, and Must Have or Should Have. List each
-with a one-line description and its estimate. When there are none, say which:
-`Next ready stories: no sprint file found` or `Next ready stories: none ready in
-[sprint]`.
+**Then, for one story:** run the sprint triage instead of hand-scanning the
+plan:
+
+```
+python3 .claude/scripts/story-triage.py --root . --scope sprint
+```
+
+Take up to 3 stories from its START NOW queue, Must Have and Should Have first,
+skipping this one, and list each with a one-line description and its estimate.
+It also names the stories that became ready since the last triage (a dependency
+is now Complete) and keeps its previous run in
+`production/session-state/story-triage.json`. When START NOW is empty, say
+which: its `no sprint plan` message, or the top WAIT reasons with what unblocks
+them.
 
 **Offer help.** Ask: "Would you like me to draft the missing parts for any of
-these stories?" Options: Yes, draft them / No, that's all. On yes, draft only the
-missing parts, in the conversation. The user, or `/create-stories`, writes them.
+these stories?" Options: Yes, draft them / No, that's all. On yes, run
+`python3 .claude/scripts/story-fix-draft.py --story [story path] --report /tmp/opencode/story-readiness-[scope].md --root .`
+and show its patch table. Each row is a proposal (Section | Line | Before |
+After | Why); the drafter never writes the story. The user, or
+`/create-stories`, applies the rows. With no gap it prints `nothing to draft`.
 
 ### Ledger and receipt
 
@@ -349,9 +360,9 @@ Redirects:
 
 ```
 Review: [QL-STORY-READY skipped — Solo mode | skipped — Lean mode | its verdict]
-Next ready stories: [up to 3 | no sprint file found | none ready in [sprint]]   (one-story scope)
+Next ready stories: [up to 3 from the triage | no sprint file found | none ready in [sprint]]   (one-story scope)
 Next step: [/dev-story [path] when READY | fix the gaps above, then /story-readiness [path]]
-Files changed: [none | the readiness ledger and receipt in production/story-readiness/]
+Files changed: [none | the readiness ledger and receipt in production/story-readiness/ | production/session-state/story-triage.json (triage state)]
 ```
 
 Before ending the turn, write the reply to

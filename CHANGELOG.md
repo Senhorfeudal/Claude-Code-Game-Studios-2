@@ -12,6 +12,12 @@ existing project on the older config files.
 
 **Added**
 
+- **Retrofit functional passes (batch 2).** `review-all-gdds` gains deterministic
+  scenario seeds (`scenario-seeds.py`) and a cross-GDD fix plan
+  (`gdd-fix-plan.py`). `architecture-review` gains an ADR gap planner
+  (`adr-gap-plan.py`) and an engine risk matrix (`engine-risk-matrix.py`).
+  `story-readiness` gains exact fix drafts (`story-fix-draft.py`) and batch
+  triage with a start-now queue (`story-triage.py`).
 - **Retrofit functional passes (batch 1).** `spy` gains a reusable sector profile
   (`sector-profile.py`) and deterministic source scoring (`source-score.py`).
   `gate-check` gains a report renderer from the ledger (`gate-report.py`) and a

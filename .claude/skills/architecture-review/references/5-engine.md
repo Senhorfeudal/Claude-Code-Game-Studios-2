@@ -48,6 +48,27 @@ Post-Cutoff API Conflicts:
   - ADR-0004 and ADR-0007 both use [API] with incompatible assumptions
 ```
 
+### Engine Risk Matrix
+
+After the cross-check, run the matrix over the same ADRs:
+
+```bash
+python3 .claude/scripts/engine-risk-matrix.py
+```
+
+It groups the ADRs by GDD system, keeps the highest Knowledge Risk per system,
+and lists every HIGH item with its ADR and API. Fold its rows into the
+**Engine Compatibility Issues** section of the report (Phase 7):
+
+- every **HIGH** item, with the ADR and the API;
+- every **STALE** row (Knowledge Risk MEDIUM/HIGH and `Last Verified` older than
+  90 days);
+- every **UNVERIFIED** row (post-cutoff APIs with no `Verification Required`).
+
+When no engine is pinned the matrix says `no engine pinned: risk levels not
+assessed` and still lists the ADR-declared risks; keep that line beside the
+`Engine validation: NOT ASSESSED` item rather than dropping the findings.
+
 ---
 
 ### Engine Specialist Look

@@ -12,6 +12,18 @@ Bash: python3 .claude/scripts/review-ledger.py gate
 Bash: python3 .claude/scripts/review-ledger.py graph
 ```
 
+Then turn the ledger into the ordered work list for the next re-run:
+
+```
+Bash: python3 .claude/scripts/gdd-fix-plan.py --ledger design/gdd/gdd-cross-review-[date].json
+```
+
+Quote its `Fix order (upstream first)` line in the closing message. The plan
+groups the open findings per GDD, upstream GDDs first, and each row names the
+anchor, the related GDDs to re-check, the checklist item to re-run (2a-2f /
+3a-3g / 4a-4c) and a suggested action. It only reads: it never edits a GDD.
+Working it top to bottom is what feeds the next `/review-all-gdds` run.
+
 Put the `GATE:` line and the `FIX ORDER` in the closing message, then use
 `AskUserQuestion` for a closing widget.
 
@@ -24,6 +36,7 @@ Before building options, check project state:
 Build the option list dynamically — only include options that apply:
 
 **Option pool:**
+- `[_] Work the fix plan: [first GDD] first (N open findings)` (include when the fix plan has open findings; name the first GDD in its upstream-first order)
 - `[_] Apply quick fix: [W-XX description] in [gdd-name].md — [effort estimate]` (one option per simple-edit warning; only for Warning-level, not Blocking)
 - `[_] Run /design-review [flagged-gdd-path] — address flagged warnings` (one per flagged GDD, if any)
 - `[_] Run /design-system [next-system] — next in design order` (always include, name the actual system)

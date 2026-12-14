@@ -95,7 +95,15 @@ gap was looked for.
 [List items that must be resolved — FAIL verdict only]
 
 ### Required ADRs
-[Prioritised list of ADRs to create, most foundational first]
+[Filled from the planner, never hand-written, most foundational first:
+
+Bash: python3 .claude/scripts/adr-gap-plan.py --root .
+
+Paste its table here. It proposes one ADR per uncovered group, ordered by layer
+then requirement count, each with its requirements, layer, priority and
+dependencies; the evidence lines under the table name the GDD, the registry
+line and any ADR that cites each requirement. When it prints "no TR registry:
+cross-check skipped", keep that line: the section was not assessed, not empty.]
 ```
 
 ---
