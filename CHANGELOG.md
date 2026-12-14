@@ -12,6 +12,16 @@ existing project on the older config files.
 
 **Added**
 
+- **Design-review tooling.** `/design-review` now has a machine view and
+  deterministic guards: `design-review-ledger.py` keeps
+  `design/gdd/reviews/[doc]-review.json` with stable finding fingerprints and
+  diffs reviews (new/recurring/reopened/resolved) so "Prior verdict resolved"
+  is computed, not written by hand; `design-review-check.py` validates the
+  report against its own findings, completeness denominator, dependency graph
+  claims and review-log receipt, and lints untestable acceptance criteria;
+  `design-context.py` builds a compact context pack (dependencies, registry,
+  related GDD values, changes since the last review) and recommends the review
+  mode and mandatory specialists from a risk score.
 - **Deterministic gate tooling.** `/gate-check` now writes a JSON ledger next to
   its report and pairs the model assessment with two scripts: `gate-evidence.py`
   checks artifact content (skeleton GDDs, cross-GDD verdicts, smoke-report

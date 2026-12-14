@@ -3,7 +3,7 @@ name: design-review
 description: "Revisa um documento de design quanto a completude, consistência interna, implementabilidade e padrões de design. Antes de entregar aos programadores."
 argument-hint: "[path-to-design-doc] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/design-review/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/review-receipts.sh check *), Bash(bash .claude/scripts/review-receipts.sh hash *), Bash(bash .claude/scripts/gdd-structure-check.sh *), Bash(grep -E '^  - name:' design/registry/entities.yaml), Bash(grep -n -i -E *)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/design-review/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/review-receipts.sh check *), Bash(bash .claude/scripts/review-receipts.sh hash *), Bash(bash .claude/scripts/gdd-structure-check.sh *), Bash(grep -E '^  - name:' design/registry/entities.yaml), Bash(grep -n -i -E *), Bash(python3 .claude/scripts/design-context.py*), Bash(python3 .claude/scripts/design-review-check.py*), Bash(python3 .claude/scripts/design-review-ledger.py*)
 model: sonnet
 ---
 
@@ -60,6 +60,8 @@ Resolved mode controls how thorough this review is:
 - **`lean`**: All phases, no specialist agents — faster, single-session analysis
 - **`solo`**: Phases 1-4 only, no delegation, no Phase 5 next-step prompt — use when called from within another skill
 
+If `$ARGUMENTS` does not fix the mode, Phase 1's context pack recommends one from its risk score; state it when asking.
+
 ---
 
 ## Phase 1: Load Documents
@@ -115,6 +117,14 @@ existed and covers nothing.
   byte-identical to what was reviewed then — it says nothing about whether
   that prior pass was itself complete, and attention narrows to the flagged
   change even under an instruction to scan everything anyway.
+
+**Build the context pack before reading:**
+
+```
+Bash: python3 .claude/scripts/design-context.py [target-doc-path]
+```
+
+It prints the declared dependencies with existence (`✓`/`✗`), the registry entries this system owns or that reference it, a compact extract of related GDDs, what changed since the last review, and `RISK: n/8 → review mode: [solo|lean|full]` with the mandatory specialists. Use the recommended mode when offering the Phase 0 choice (the user still decides), and use the pack instead of glob-reading sibling GDDs.
 
 Read the target design document in full. This step needs the whole GDD: read it in ranges by its headings (found with the Grep tool: pattern `^#`, content mode), since a whole-file Read over 40 KB is refused. Read CLAUDE.md to understand project context and standards.
 
@@ -354,6 +364,8 @@ systems touched, and whether new ADRs are required.
 - **XL** — cross-cutting concern, 5+ dependencies, multiple new ADRs likely
 Label clearly: "Rough scope signal: M (producer should verify before sprint planning)"
 
+Start from the context pack's `RISK: n/8 → mode` line; adjust the signal only with a named reason (the pack does not know sprint capacity).
+
 ### Verdict: [APPROVED / NEEDS REVISION / MAJOR REVISION NEEDED / NOT ASSESSED]
 
 > **`NOT ASSESSED` when the review could not actually be performed.**
@@ -370,7 +382,13 @@ Label clearly: "Rough scope signal: M (producer should verify before sprint plan
 > than an unknown one.
 ```
 
-This skill is read-only — no files are written during Phase 4.
+The project is read-only during Phase 4. Before presenting the report, write the draft to the scratch directory and validate it:
+
+```
+Bash: python3 .claude/scripts/design-review-check.py --report /tmp/opencode/design-review-[doc].md --doc [target-doc-path] --workflow [resolved tier]
+```
+
+Fix every `ERROR` before presenting (a verdict that disagrees with its own findings is an error, not a note); carry `WARNING`s into the report as advisory notes. Only the scratch file is written — no project file changes.
 
 ---
 
@@ -459,6 +477,18 @@ Findings rules: one line per finding, named by the section it lives in;
 write `- none` when the verdict carried no findings. This is documentation
 for a human reader of the revision history, not a mechanism the skill reads
 back.
+
+**Ledger (machine view).** Alongside the log, write
+`design/gdd/reviews/[doc-name]-review.json` using the schema in
+`.claude/scripts/design-review-ledger.py`, then run
+`python3 .claude/scripts/design-review-ledger.py diff <json>` and copy its
+`PRIOR VERDICT RESOLVED: Yes/No` into the log entry's
+`Prior verdict resolved:` line. Run it again with `--write` to enrich the
+ledger (ids, fingerprints, `first_seen`, `reviews_open`). The systems-index
+status follows the ledger: `Approved` only with an APPROVED verdict, `Needs
+Revision` while a blocking finding is open, `In Review` when revisions were
+applied and a re-review is pending. `design-review-ledger.py status` lists the
+open findings.
 
 The hash line is the receipt Phase 1 reads on the next run to detect a
 byte-identical re-review — the one form of skip that's actually safe,
