@@ -4,7 +4,7 @@ description: "Implementa uma story em código com testes, seguindo seus ADRs. Us
 argument-hint: "[story-path]"
 user-invocable: true
 disable-model-invocation: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/dev-story/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/story-facts.sh *), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/md-section.sh *), Bash(bash .claude/scripts/session-state.sh *), Bash(bash .claude/scripts/review-receipts.sh hash *), Bash(godot *), Bash(mkdir -p production/qa/evidence/*), Bash(npm run smoke), Bash(npm run build:single), Bash(bash .claude/scripts/page-shot.sh *), Bash(bash .claude/scripts/one-shot-grow.sh replay *), Bash(bash .claude/scripts/one-shot-grow.sh accept *)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/dev-story/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/story-facts.sh *), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/md-section.sh *), Bash(bash .claude/scripts/session-state.sh *), Bash(bash .claude/scripts/review-receipts.sh hash *), Bash(godot *), Bash(mkdir -p production/qa/evidence/*), Bash(npm run smoke), Bash(npm run build:single), Bash(bash .claude/scripts/page-shot.sh *), Bash(bash .claude/scripts/one-shot-grow.sh replay *), Bash(bash .claude/scripts/one-shot-grow.sh accept *), Bash(python3 .claude/scripts/dev-story-ledger.py*), Bash(python3 .claude/scripts/dev-story-check.py*), Bash(python3 .claude/scripts/dev-story-verify.py*)
 model: sonnet
 ---
 
@@ -312,6 +312,13 @@ adds `Bash(<that executable> *)` to `.claude/settings.local.json`.
 
 ## Phase 7: Summary, files, checkpoint
 
+**Verify before the summary.** After the programmer reports, run
+`python3 .claude/scripts/dev-story-verify.py --story [story path] --root .`
+(read-only: it checks the story's Files and Test Evidence on disk, the UI
+evidence folder, and the changed files against the story's scope). Fold its
+OUT OF SCOPE and missing rows into **Deviations** below; an ERROR row is not a
+clean handoff.
+
 ```
 ## Implementation Complete: [title]
 
@@ -361,6 +368,10 @@ this when the Phase 3 ask was declined.
 **Open questions:** [none, or one line each]
 ```
 
+**The implementation ledger.** After the checkpoint, offer through the question tool: "May I write the implementation ledger to production/dev-story/?" Options: Yes, write it / No, skip it. On yes, write `production/dev-story/<story-stem>.json` (schema in the docstring of `.claude/scripts/dev-story-ledger.py`) and run
+`python3 .claude/scripts/dev-story-ledger.py diff production/dev-story/<story-stem>.json --write`.
+Report its rows with INCOMPLETE and REOPENED first, then the rest: a reopened story was Implemented before and is open again, and a resolved one is now Implemented.
+
 **The run's last reply ends with this block**, the only place the `Run result:` line
 is printed: print it nowhere else in the reply. The Next step goes by the tier you stated in Phase 1 (the `workflow` line,
 never `rigor` or `qa.level`). The Next step: at `minimal`, `/story-done [path]`. At `standard` and `full`,
@@ -375,3 +386,7 @@ Run result: [OBSERVED — … | NOT VERIFIED — … | N/A — …]
 Same-seed run: [a grown game only, as in Phase 6]
 Next step: [Implemented, Tier: workflow minimal → /story-done [path] | Implemented, Tier: workflow standard or full → /code-review [changed files], then /story-done [path] | INCOMPLETE → /dev-story [path] to resume | BLOCKED → the unblocking action]
 ```
+
+**Check the reply before sending it.** After drafting the closing block, write the reply to `/tmp/opencode/dev-story-[story].md` (`[story]` is the story file's name without `.md`) and run
+`python3 .claude/scripts/dev-story-check.py --report /tmp/opencode/dev-story-[story].md --story [story path] --tier [workflow tier] --strict`.
+It checks the acceptance criteria count and marks, the Files block, the single Run result line, the checkpoint fields, the Next step route and the headline claim. Fix every `ERROR` row it prints before ending the turn.

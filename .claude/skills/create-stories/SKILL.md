@@ -3,7 +3,7 @@ name: create-stories
 description: "Divide um épico em stories implementáveis com critérios de aceitação. Use quando o usuário quiser stories para um épico ou o próximo lote de trabalho para construir. Não é para transformar o design inteiro em épicos."
 argument-hint: "[epic-slug | epic-path] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/create-stories/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/md-section.sh extract *), Bash(bash .claude/scripts/md-section.sh list *)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/create-stories/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/md-section.sh extract *), Bash(bash .claude/scripts/md-section.sh list *), Bash(python3 .claude/scripts/stories-ledger.py*), Bash(python3 .claude/scripts/story-file-check.py*)
 model: sonnet
 ---
 
@@ -360,12 +360,61 @@ Set the epic's `Stories` cell to `[N] stories`,
 the epic's total after this run. When the file does not exist, say so:
 `Epics index not updated: production/epics/index.md absent`.
 
+### Check the written stories
+
+Run the checker on each story written this run, with the resolved
+`story_granularity` and `qa.level`:
+
+```
+python3 .claude/scripts/story-file-check.py --story production/epics/[epic-slug]/story-NNN-[slug].md --granularity [coarse|balanced|fine] --qa-level [minimal|standard|full]
+```
+
+Fix every ERROR it reports in the stories written this run before Phase 8:
+placeholder brackets left, an out-of-range acceptance-criteria count, a missing
+Test Evidence section, a Ready story whose ADR is not Accepted, a Files path
+outside the code/test roots. An error in a story that already existed is
+reported to the user, never silently rewritten: `/create-stories` does not
+rewrite existing stories.
+
 ## Phase 8: Close
 
 Say "[N] stories written to `production/epics/[epic-slug]/`." and print the
 next command as a line: "Type `/dev-story [first-story-path]` to build the first
 one." at `minimal`, "Run `/story-readiness [first-story-path]` first." otherwise.
 `/dev-story` and `/story-done` start only when the person types them, so never offer to start one as an option: print it as a line to type.
+
+**Ledger.** After the stories are written, ask through the question tool: "May I
+write the stories ledger and check the epic table?" Options: Yes, write it / No,
+skip. On yes:
+
+1. Write `production/epics/[epic-slug]/stories-ledger.json` with the schema in
+   `.claude/scripts/stories-ledger.py`: `epic`, `date`, and one `stories` entry
+   per story in the epic (`number`, `path`, `title`, `type`, `tr`, `adr`,
+   `status`, `estimate`).
+2. Run
+   `python3 .claude/scripts/stories-ledger.py diff production/epics/[epic-slug]/stories-ledger.json --write`
+   and show its summary: it classifies each story new, recurring, reopened or
+   resolved, and flags NUMBER REUSE.
+3. Run
+   `python3 .claude/scripts/stories-ledger.py check-epic production/epics/[epic-slug]`
+   and report its rows: a story file missing from the EPIC.md Stories table, a
+   table row for a missing file, a duplicate story number, or a ledger story not
+   on disk. The check observes; correct the table only when the user asks.
+
+On no, write no ledger and say the epic table check was skipped.
+
+**Coverage.** After the stories are written, run
+
+```
+python3 .claude/scripts/epic-story-coverage.py --epic [epic-slug]
+```
+
+and show its matrix before the "What next?" question (at `minimal` the empty
+requirement table is expected). Name every TR it reports with no story and
+suggest another `/create-stories` pass for them: the epic asked for those
+requirements and no story implements them. Duplicate coverage and Blocked
+stories are reported with their ADR reason, not fixed here.
+
 If other epics in `production/epics/` have no stories, list them. Then, when an
 option below other than stopping applies, ask "What next?" with those that apply:
 

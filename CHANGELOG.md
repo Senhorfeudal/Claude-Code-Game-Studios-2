@@ -12,6 +12,14 @@ existing project on the older config files.
 
 **Added**
 
+- **Epic, story and dev-story tooling.** `create-epics` gains an epic ledger
+  (`epics-ledger.py`), an `EPIC.md` contract checker (`epic-check.py`) and a
+  requirement coverage matrix (`epic-coverage.py`). `create-stories` gains a
+  stories ledger (`stories-ledger.py`), a story-file checker
+  (`story-file-check.py`) and epic-to-story coverage
+  (`epic-story-coverage.py`). `dev-story` gains an implementation ledger
+  (`dev-story-ledger.py`), a closing-block checker (`dev-story-check.py`) and a
+  scope/evidence verifier (`dev-story-verify.py`).
 - **Story and code-review tooling.** `story-readiness` gains a JSON ledger
   (`story-readiness-ledger.py`) with a readiness receipt, a report validator
   (`story-readiness-check.py`) and a sprint readiness matrix

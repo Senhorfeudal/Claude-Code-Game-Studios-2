@@ -44,6 +44,7 @@ traceability — sits between architecture review and story decomposition.
 |------|------------------------------|-------|
 | `production/epics/[epic-slug]/EPIC.md` | `Layer`, `GDD` path, `Architecture Module`, `Status: Ready`, `## Governing ADRs` table, `## GDD Requirements` table with TR-IDs and ADR coverage, `## Definition of Done`, `## Overview` | Created per approved epic |
 | `production/epics/index.md` | `Epic`, `Layer`, `System`, `GDD`, `Stories`, `Status` columns | Created, or a row added per new epic; an existing epic's row is updated in place and keeps its `Stories` value |
+| `production/epics/[epic-slug]/epic-ledger.json` | `epic`, `layer`, `system`, `gdd`, `status`, `adrs[]`, `requirements[]` (`tr`, `status: covered\|untraced`, `adr`, `reason`), `stories`, `date`, `verdict`; `epics-ledger.py diff --write` adds `transition`, `first_seen`, `runs_open` | Written only with user approval, after the epics; `epics-ledger.py check-index` reads it and never edits the index |
 
 ### Output Guarantees
 - Every EPIC.md contains a `## Governing ADRs` table with at least one row (or a documented note if none apply)

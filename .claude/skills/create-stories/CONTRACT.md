@@ -39,6 +39,7 @@ and `/story-readiness` + `/dev-story`.
 | `production/epics/[epic-slug]/story-NNN-[slug].md` | `Epic:`, `Status:`, `Layer:`, `Type:`, `Manifest Version:`, `## Context` (GDD path + `TR-[system]-NNN` + ADR reference + ADR Decision Summary + Engine/Risk + Engine Notes + Control Manifest Rules), `## Acceptance Criteria`, `## Implementation Notes`, `## Out of Scope`, `## Files`, `## Test Evidence`, `## Dependencies` | Created per story |
 | `production/epics/[epic-slug]/EPIC.md` | `## Stories` table replacing the "Not yet created" placeholder | Updated in-place; a return visit appends rows for new stories only. At `minimal`, when none exists yet, the skill creates it from the brief, after the write ask names it |
 | `production/epics/index.md` | The epic's `Stories` column set to `[N] stories` | Only when the index exists; otherwise the run prints `Epics index not updated: production/epics/index.md absent` |
+| `production/epics/[epic-slug]/stories-ledger.json` | `epic`, `date`, one `stories` entry per story (`number`, `path`, `title`, `type`, `tr`, `adr`, `status`, `estimate`) plus `first_seen` / `runs_open` / `transition`, and `counts.by_type` / `counts.by_status` | Only with user approval, after the stories are written; `stories-ledger.py diff --write` enriches it, and `check-epic` reports drift against the EPIC.md Stories table |
 
 ### Output Guarantees
 - Every story file contains a `TR-[system]-NNN` reference in its `## Context` section (or `TR-[system]-???` with a warning if the registry has no match) — at `minimal`, `Brief MVP feature N` instead
