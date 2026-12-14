@@ -10,6 +10,18 @@ existing project on the older config files.
 
 ## [Unreleased]
 
+**Added**
+
+- **Deterministic cross-GDD tooling.** `/review-all-gdds` now pairs the model
+  review with three scripts: `cross-check.py` (dependency symmetry,
+  cross-reference targets, duplicate tuning knobs, numeric acceptance
+  conflicts), `review-curves.py` (GDD scaling formulas evaluated at checkpoints
+  from a JSON model, never code) and `review-ledger.py` (JSON ledger with stable
+  fingerprints, new/recurring/reopened/resolved diff, open-review aging, gate
+  summary and a Mermaid contradiction graph with hubs and upstream-first fix
+  order). The report gains a Ledger Diff, Coverage Matrix, Contradiction Graph
+  and Scaling Curves section.
+
 **Changed**
 
 - **Skill and agent descriptions are in Brazilian Portuguese.** The

@@ -3,7 +3,7 @@ name: review-all-gdds
 description: "Revisão holística cruzada de GDDs — contradições entre sistemas, estratégias dominantes, desequilíbrio econômico, sobrecarga cognitiva, desvio dos pilares."
 argument-hint: "[focus: full | consistency | design-theory | since-last-review]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Agent, Bash(bash "*/.claude/skills/review-all-gdds/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/review-scope.sh*)
+allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Agent, Bash(bash "*/.claude/skills/review-all-gdds/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/review-scope.sh*), Bash(python3 .claude/scripts/cross-check.py*), Bash(python3 .claude/scripts/review-ledger.py*), Bash(python3 .claude/scripts/review-curves.py*)
 model: opus
 ---
 
@@ -56,6 +56,23 @@ Every `AskUserQuestion` call follows `.claude/docs/automation-modes.md`
 - **`consistency`**: Cross-GDD consistency checks only (faster)
 - **`design-theory`**: Game design holism checks only
 - **`since-last-review`**: Only GDDs modified since the last review report (git-based)
+
+**Deterministic passes.** Three scripts carry the parts a model should not do by
+eye, and their output is quoted in the report instead of re-derived:
+
+- `.claude/scripts/cross-check.py` (Phase 2 baseline) — dependency symmetry,
+  cross-reference targets, duplicate tuning knobs, numeric acceptance conflicts,
+  each with `file:line` and excerpt. Report its findings as **verified by script**
+  and keep the judgment passes for what it cannot decide.
+- `.claude/scripts/review-curves.py` (Phase 3e/3d) — evaluates the scaling model
+  in `design/gdd/review-model.json` and turns formulas into numbers. The model is
+  data, never code.
+- `.claude/scripts/review-ledger.py` (Phases 5-7) — diffs the JSON ledger against
+  the previous review (`new / recurring / reopened / resolved`, aging), prints the
+  gate summary and draws the contradiction graph with hubs and fix order.
+
+Never edit a script's finding by hand; if it is wrong, say so with the source
+line and keep the script's output visible.
 
 ---
 

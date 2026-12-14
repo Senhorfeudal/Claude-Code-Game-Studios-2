@@ -17,6 +17,8 @@ GDDs Reviewed: [N] of [M] present
 Not read: [each GDD that could not be read or is present but empty, by file name — or "none"]
 Focus: [full / consistency only — design theory not run / design theory only — consistency not run]
 Systems Covered: [list]
+Ledger: design/gdd/gdd-cross-review-[date].json
+Gate: [PASS / CONCERNS / FAIL from `review-ledger.py gate`]
 
 ---
 
@@ -60,6 +62,37 @@ Scenarios walked: [N]
 #### Info
 ℹ️  [Scenario name] — [Systems involved]
 [Minor ordering ambiguity or note]
+
+---
+
+### Ledger Diff
+
+[Paste the output of `python3 .claude/scripts/review-ledger.py diff
+design/gdd/gdd-cross-review-[date].json`: the NEW / RECURRING / REOPENED /
+RESOLVED counts and one line per finding with its open-review age. On the first
+review, say so.]
+
+### Coverage Matrix
+
+One row per checklist item, one column per in-scope GDD; cell = `assessed`,
+`n/a` or `not assessed: [reason]`. A `not assessed` cell is what the verdict's
+NOT ASSESSED line must account for.
+
+| Checklist | [gdd-a].md | [gdd-b].md |
+|-----------|-----------|-----------|
+| 2a Dependency bidirectionality | assessed | not assessed: no Dependencies section |
+| 2b Rule contradictions | | |
+| … 2c-2f, 3a-3g, 4a-4c | | |
+
+### Contradiction Graph
+
+[`python3 .claude/scripts/review-ledger.py graph` output: the Mermaid graph,
+the hubs and the upstream-first fix order.]
+
+### Scaling Curves
+
+[The `review-curves.py` table for the modelled series, with each formula's GDD
+citation, or "no formulas to model" when the GDDs define none.]
 
 ---
 

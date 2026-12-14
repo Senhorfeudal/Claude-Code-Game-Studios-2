@@ -16,6 +16,22 @@
 
 Work through every pair and group of GDDs to find contradictions and gaps.
 
+### 2z: Deterministic baseline (run first)
+
+Run:
+
+```
+Bash: python3 .claude/scripts/cross-check.py --json
+```
+
+It mechanically verifies dependency bidirectionality (2a), cross-reference
+targets (2c), duplicate tuning knobs (2d) and a numeric acceptance-criteria
+heuristic (2f). Every finding carries `file:line`, the excerpt and a severity.
+Import them into the report as **verified by script** (quote the script line),
+then run the judgment passes below: 2b, 2e and anything the script flagged as
+`info` or could not decide. Do not re-word a script finding into a different
+one; if the script is wrong, cite its line and say why.
+
 ### 2a: Dependency Bidirectionality
 
 For every GDD's Dependencies section, check that every listed dependency is

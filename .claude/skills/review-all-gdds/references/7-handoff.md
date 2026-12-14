@@ -5,7 +5,15 @@
 
 ## Phase 7: Handoff
 
-After all file writes are complete, use `AskUserQuestion` for a closing widget.
+After all file writes are complete, first print the gate summary and the graph:
+
+```
+Bash: python3 .claude/scripts/review-ledger.py gate
+Bash: python3 .claude/scripts/review-ledger.py graph
+```
+
+Put the `GATE:` line and the `FIX ORDER` in the closing message, then use
+`AskUserQuestion` for a closing widget.
 
 Before building options, check project state:
 - Are there any Warning-level items that are simple edits (flagged with "30-second edit", "brief addition", or similar)? → offer inline quick-fix option

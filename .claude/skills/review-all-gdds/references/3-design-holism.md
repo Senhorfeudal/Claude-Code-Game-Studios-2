@@ -126,6 +126,21 @@ For each system that scales over time, extract:
 - How it scales (linear, exponential, stepped)
 - When it scales (level, time, area)
 
+When the GDDs define formulas, write them into `design/gdd/review-model.json`
+(one series per scaling quantity with `system`, `formula` and `citation`, and
+`pairs` for quantities that meet, such as `enemy_hp` vs `player_damage` with a
+`max_ratio`), then run:
+
+```
+Bash: python3 .claude/scripts/review-curves.py design/gdd/review-model.json
+```
+
+The script prints the values at each checkpoint, each series' growth type and
+the pairs that diverge. Quote its numbers in the report and cite the GDD section
+each formula came from. The model is data, never code. For 3d, the same model
+can carry resource sources and sinks as series: a pair `sources/sinks` with a
+`max_ratio` makes an unbounded surplus numeric.
+
 Compare all scaling curves. Flag mismatches:
 
 ```

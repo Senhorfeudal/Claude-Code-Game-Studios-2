@@ -35,6 +35,8 @@ Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
 - [ ] `allowed-tools` includes Write, so "May I write" language is present (Phase 6 report write)
 - [ ] Has a next-step handoff at the end
 - [ ] Documents parallel spawning of Phase 2 (Consistency) and Phase 3 (Design Theory)
+- [ ] Names the deterministic passes and their scripts: `cross-check.py`, `review-ledger.py`, `review-curves.py`
+- [ ] The report template carries the Ledger Diff, Coverage Matrix, Contradiction Graph and Scaling Curves sections
 
 ---
 

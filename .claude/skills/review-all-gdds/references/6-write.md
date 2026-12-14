@@ -6,8 +6,48 @@
 ## Phase 6: Write Report and Flag GDDs
 
 Use `AskUserQuestion` for write permission:
-- Prompt: "May I write this review to `design/gdd/gdd-cross-review-[date].md`?"
-- Options: `[A] Yes — write the report` / `[B] No — skip`
+- Prompt: "May I write this review to `design/gdd/gdd-cross-review-[date].md` and `design/gdd/gdd-cross-review-[date].json`?"
+- Options: `[A] Yes — write both files` / `[B] No — skip`
+
+If approved, in this order:
+
+1. Write the JSON ledger (schema below) with the Phase 5 findings.
+2. Run `python3 .claude/scripts/review-ledger.py diff design/gdd/gdd-cross-review-[date].json`
+   and paste its summary into the markdown report's `### Ledger Diff`.
+3. Write the markdown report.
+4. Run the same command with `--write` to enrich the JSON with fingerprints,
+   `first_seen`, `reviews_open`, `transition` and resolved entries.
+
+Ledger schema (the script fills `id`, `fingerprint`, `first_seen`, `last_seen`,
+`reviews_open`, `transition` and resolves findings that disappeared):
+
+```json
+{
+  "review_id": "GCR-YYYY-MM-DD",
+  "date": "YYYY-MM-DD",
+  "verdict": "PASS | NOT ASSESSED | CONCERNS | FAIL",
+  "focus": "full | consistency | design-theory | since-last-review",
+  "gdds_present": 0,
+  "gdds_reviewed": 0,
+  "dependencies": { "combat.md": ["inventory.md"] },
+  "findings": [
+    {
+      "category": "consistency | design-theory | scenario | verified",
+      "check": "2a",
+      "severity": "blocking | warning | info",
+      "title": "[short stable title]",
+      "gdds": ["combat.md", "inventory.md"],
+      "anchors": [{ "file": "combat.md", "line": 42, "quote": "[exact text]" }],
+      "status": "open"
+    }
+  ]
+}
+```
+
+`dependencies` comes from Phase 2a (or from `cross-check.py --json`); the graph
+command uses it for the fix order. A finding's `title` is its identity across
+reviews: keep it stable when the issue persists, change it only when the issue
+genuinely changed.
 
 > **`[date]` here means ISO 8601 — `YYYY-MM-DD`, e.g.
 > `gdd-cross-review-2026-08-19.md`. This is not a style preference.**
@@ -37,6 +77,7 @@ append to `production/session-state/active.md`:
     - Phases not run: [names, or "None"]
     - Flagged for revision: [comma-separated list, or "None"]
     - Blocking issues: [N — brief one-line descriptions, or "None"]
+    - Ledger: [open findings by status, e.g. "2 open (1 blocking), 1 recurring, 0 reopened"]
     - Recommended next: [the Phase 7 handoff action, condensed to one line]
     - Report: design/gdd/gdd-cross-review-[date].md   ← only if user approved the write
     - Report: (not written — user declined at [date])  ← only if user declined the write
