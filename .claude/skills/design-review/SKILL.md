@@ -3,7 +3,7 @@ name: design-review
 description: "Revisa um documento de design quanto a completude, consistência interna, implementabilidade e padrões de design. Antes de entregar aos programadores."
 argument-hint: "[path-to-design-doc] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/design-review/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/review-receipts.sh check *), Bash(bash .claude/scripts/review-receipts.sh hash *), Bash(bash .claude/scripts/gdd-structure-check.sh *), Bash(grep -E '^  - name:' design/registry/entities.yaml), Bash(grep -n -i -E *), Bash(python3 .claude/scripts/design-context.py*), Bash(python3 .claude/scripts/design-review-check.py*), Bash(python3 .claude/scripts/design-review-ledger.py*)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/design-review/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/review-receipts.sh check *), Bash(bash .claude/scripts/review-receipts.sh hash *), Bash(bash .claude/scripts/gdd-structure-check.sh *), Bash(grep -E '^  - name:' design/registry/entities.yaml), Bash(grep -n -i -E *), Bash(python3 .claude/scripts/design-context.py*), Bash(python3 .claude/scripts/design-fix-plan.py*), Bash(python3 .claude/scripts/design-review-check.py*), Bash(python3 .claude/scripts/design-review-ledger.py*)
 model: sonnet
 ---
 
@@ -432,9 +432,32 @@ If NEEDS REVISION or MAJOR REVISION NEEDED, build the options from the findings:
 
 **If user selects [A] — Revise now:**
 
-Work through all blocking items, asking for design decisions only where you cannot resolve the issue from the GDD and existing docs alone. Group all design-decision questions into a single multi-tab `AskUserQuestion` before making any edits — do not interrupt mid-revision for each blocker individually.
+Build the work list from the ledger instead of improvising it:
 
-After all revisions are complete, show a summary table (blocker → fix applied) and use `AskUserQuestion` for a **post-revision closing widget**:
+```
+Bash: python3 .claude/scripts/design-fix-plan.py --ledger design/gdd/reviews/[doc-name]-review.json --root .
+```
+
+It prints one row per open finding, ordered by severity then `reviews_open`
+(oldest first), with the section, the exact GDD heading line, the fix category,
+the related GDDs to re-check and the re-review mode needed. Findings already
+`fixed` or `waived` are skipped, and it never edits the GDD. If this review has
+no ledger yet, write it first from the Phase 4 findings using the schema in
+`.claude/scripts/design-review-ledger.py`, then run
+`python3 .claude/scripts/design-review-ledger.py diff <json> --write`.
+
+Work the rows top to bottom, asking for design decisions only where you cannot resolve the issue from the GDD and existing docs alone. Group all design-decision questions into a single multi-tab `AskUserQuestion` before making any edits — do not interrupt mid-revision for each blocker individually.
+
+After all revisions are complete, re-run the planner and show what is left:
+
+```
+Bash: python3 .claude/scripts/design-fix-plan.py --ledger design/gdd/reviews/[doc-name]-review.json --root .
+```
+
+A finding still listed is still open: the ledger closes one only when a
+re-review records it as fixed, or when it is marked waived. Show the summary
+table (blocker → fix applied), then use `AskUserQuestion` for a
+**post-revision closing widget**:
 
 - Prompt: "Revisions complete — [N] blockers resolved. What next?"
 - Note current context usage: if context is above ~50%, add: "(Recommended: re-review via subagent — this session has used X% context; the subagent starts with a fresh context window.)"

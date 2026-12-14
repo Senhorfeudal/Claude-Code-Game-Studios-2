@@ -12,6 +12,12 @@ existing project on the older config files.
 
 **Added**
 
+- **Retrofit functional passes (batch 1).** `spy` gains a reusable sector profile
+  (`sector-profile.py`) and deterministic source scoring (`source-score.py`).
+  `gate-check` gains a report renderer from the ledger (`gate-report.py`) and a
+  persistent accepted-risk register with review dates (`risk-register.py`).
+  `design-review` gains a generated specialist pack (`specialist-pack.py`) and a
+  section-level fix planner (`design-fix-plan.py`).
 - **Utility tooling (batch 2).** `skill-test` gains a `regression` mode
   (`skill-test-regression.py`), consolidated batch reports
   (`skill-test-batch.py`) and a report checker

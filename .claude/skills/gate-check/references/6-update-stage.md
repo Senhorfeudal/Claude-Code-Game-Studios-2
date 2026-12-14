@@ -13,9 +13,10 @@ write by default. If the user asks to advance anyway, list every concern and
 ask: "The gate returned CONCERNS. Accept these risks — [list] — and may I update
 `project.stage` in `project.yaml` to '[stage]' (and the legacy
 `production/stage.txt`)?" Only on an explicit yes, add the `### Accepted Risks`
-section to the gate report (each concern, accepted by the user, with the date)
-and write the stage as below. **A FAIL is never overridden into a stage change, and
-neither is NOT ASSESSED** — the blockers must be fixed, or the missing input
+section to the gate report (each concern, accepted by the user, with the date),
+register each accepted risk (see 6.0 step 5) and write the stage as below.
+**A FAIL is never overridden into a stage change, and neither is NOT ASSESSED**
+— the blockers must be fixed, or the missing input
 produced, and the gate re-run. That holds inside a CONCERNS verdict too: CONCERNS
 outranks NOT ASSESSED in the verdict, but while any required check is NOT ASSESSED
 the override is not offered. Name each such check and what would let it run.
@@ -36,7 +37,25 @@ report to `production/gate-checks/`?":
    A `MISMATCH` blocks the stage write until the verdict or the items are
    corrected.
 5. When advancing on accepted CONCERNS, add each accepted risk to the JSON's
-   `accepted_risks` (`item`, `risk`, `accepted`) before the final write.
+   `accepted_risks` (`item`, `risk`, `accepted`) before the final write, and to
+   the persistent register so it survives this ledger:
+
+   ```
+   Bash: python3 .claude/scripts/risk-register.py add --gate [phase] --item [item id] --risk "[risk]" [--review-days 30] [--owner name]
+   ```
+
+   Ids are assigned by the register (`RISK-[phase]-[nn]`) and are never
+   reused. Then print what the next gate will carry and paste it into (or right
+   after) the report's `### Accepted Risks` section:
+
+   ```
+   Bash: python3 .claude/scripts/risk-register.py carry --gate [next-phase]
+   ```
+
+   The register at `production/gate-checks/accepted-risks.json` is append-only:
+   a risk is expired by review date or closed with a reason, never deleted.
+   `--review-days` defaults to 30; pick a shorter window when the next gate is
+   close.
 
 The stage write below is bound to the verdict the engine confirms, not to the
 one drafted in prose.

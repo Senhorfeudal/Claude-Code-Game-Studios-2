@@ -3,7 +3,7 @@ name: spy
 description: "Batedor externo de setor — varre web, fóruns, lojas de apps e GitHub em busca do que há de novo e diferente em um setor de jogos ou software, e retorna aprendizados com fonte reaplicáveis a este projeto. Use quando pesquisa fora do repo mudaria uma decisão."
 argument-hint: "[research brief: engine, platform, feature and decision] [--status | --apply <id> | --decline <id> [reason] | --full | --budget sources=N,calls=N]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Agent, AskUserQuestion, Bash(python3 .claude/scripts/sector-profile.py*)
+allowed-tools: Read, Glob, Grep, Agent, AskUserQuestion, Bash(python3 .claude/scripts/sector-profile.py*), Bash(python3 .claude/scripts/source-score.py*)
 model: sonnet
 ---
 
@@ -141,8 +141,19 @@ decision or offer an alternative set the scan did not contain.
 After the answer, offer the scan for writing through the same widget: "May I
 write this to `design/external-scan.md` and `design/external-scan.json`?" Write
 both files in the format from `.claude/docs/external-scan.md` only on explicit
-approval, with stable ids, the scorecard and proposals marked `proposed`. When
-the sector has a profile at `design/external-scan-profiles/<sector-slug>.json`,
+approval, with stable ids, the scorecard and proposals marked `proposed`.
+
+After the scan is written, offer one more question through the same widget:
+"May I score the sources and write the evidence strengths back to
+`design/external-scan.json`?" On approval run
+`python3 .claude/scripts/source-score.py --scan design/external-scan.json --write`;
+without approval run it without `--write` (or with `--md`) so it only prints the
+factor breakdown. The score comes from documented factors - recency, source type
+from the URL and corroboration between sources - never from the proposal text.
+A proposal is never upgraded above its weakest source: its confidence is capped
+at the minimum strength of its evidence sources and only lowered, never raised.
+
+When the sector has a profile at `design/external-scan-profiles/<sector-slug>.json`,
 offer one more question through the same widget after the write: "May I update
 the sector profile from this scan?" On approval run
 `python3 .claude/scripts/sector-profile.py update --sector "<sector>" --scan design/external-scan.json`.

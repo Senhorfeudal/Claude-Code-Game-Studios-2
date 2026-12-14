@@ -11,6 +11,29 @@
 - Quality Checks
 - Cross-Reference Checks
 
+**Before anything else, carry the accepted risks forward.** The persistent
+register at `production/gate-checks/accepted-risks.json` holds every risk the
+user accepted at a CONCERNS override, with a review date, so it outlives the
+ledger item it came from:
+
+```
+Bash: python3 .claude/scripts/risk-register.py carry --gate [target-phase]
+```
+
+It prints the risks still open for this gate (accepted here or at an earlier
+phase), expired first. Surface each one in the report context before the
+artifact checks:
+
+- `open` — a known, user-accepted gap. Restate it; do not re-count it as a new
+  Blocker.
+- `expired` — its `review_by` date has passed. Ask the user whether to
+  re-review, extend or close it, and record the answer; never silently drop it.
+- `mitigated` / `closed` — already handled; `closed` ones are not printed.
+
+If the register does not exist yet, `carry` prints `none` and changes nothing.
+Do not edit the register by hand during a gate check; `add`, `expire` and
+`close` are the only writers.
+
 **Before running artifact checks**, read `docs/consistency-failures.md` if it exists.
 Extract entries whose Domain matches the target phase (e.g., if checking
 Systems Design → Technical Setup, pull entries in Economy, Combat, or any GDD domain;
