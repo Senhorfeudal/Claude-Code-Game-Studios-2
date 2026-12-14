@@ -137,7 +137,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         dt.date.fromisoformat(args.date)
     except ValueError:
-        raise SystemExit(f"bump-version: not a YYYY-MM-DD date: {args.date}")
+        raise SystemExit(f"bump-version: not a YYYY-MM-DD date: {args.date}") from None
 
     bump(Path(args.root).resolve(), args.version, args.date, args.dry_run)
     print()
