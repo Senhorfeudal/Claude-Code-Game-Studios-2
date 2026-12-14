@@ -3,7 +3,7 @@ name: story-readiness
 description: "Verifica se uma story está pronta para implementar: critérios de aceitação claros, sem questões abertas, ADR e dependências válidas. Use quando o usuário perguntar se uma story, ou as stories do sprint, estão prontas para começar ou construir."
 argument-hint: "[story-file-path or 'all' or 'sprint'] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, AskUserQuestion, Agent, Bash(bash "*/.claude/skills/story-readiness/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/story-facts.sh *), Bash(bash .claude/scripts/adr-status.sh *)
+allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Agent, Bash(bash "*/.claude/skills/story-readiness/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/story-facts.sh *), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/review-receipts.sh hash *), Bash(bash .claude/scripts/review-receipts.sh check *), Bash(python3 .claude/scripts/story-readiness-ledger.py*), Bash(python3 .claude/scripts/story-readiness-check.py*), Bash(python3 .claude/scripts/sprint-readiness.py*)
 model: sonnet
 ---
 
@@ -35,8 +35,10 @@ to wait. A skipped or dismissed question is not an answer: ask again in plain te
 Checks that a story file holds everything a developer needs before writing code:
 no design questions mid-build, no guessing, no vague acceptance criteria.
 
-**Read-only.** It never writes or edits a file. It reports, and offers to draft
-fixes in the conversation.
+**Read-only, except the readiness ledger and receipt.** It never writes or
+edits a story, ADR, GDD or design file. It reports, and offers to draft fixes
+in the conversation. On a READY verdict it offers to write
+`production/story-readiness/<story-stem>.json` and its `.receipt` (Phase 6).
 
 **Verdicts**, one per story. The first that matches wins, in this order:
 
@@ -64,6 +66,11 @@ the story, epic or sprint the user's request names is the scope.
 
 - **A story path**: that story.
 - **`sprint`**: the stories the current sprint lists (Phase 2 reads them).
+  Once the sprint is read, run
+  `python3 .claude/scripts/sprint-readiness.py --root .` and show its matrix
+  before checking any story. Name every `ERROR` row (a sprint-plan story
+  missing on disk) to the user; a `WARNING` row about a Must Have story that is
+  not READY feeds the sprint warning in Phase 6.
 - **`all`**: every `story-*.md` under `production/epics/`.
 - **An epic** (a slug or its folder): the `story-*.md` files in that folder.
 - **Blank**: Ask: "What would you like to check?" Options: A specific story file /
@@ -305,6 +312,32 @@ with a one-line description and its estimate. When there are none, say which:
 these stories?" Options: Yes, draft them / No, that's all. On yes, draft only the
 missing parts, in the conversation. The user, or `/create-stories`, writes them.
 
+### Ledger and receipt
+
+Only when the verdict is READY, ask through the question tool: "May I write the
+readiness ledger and receipt to `production/story-readiness/`?" Options: Yes,
+write them / No, skip. On no, write nothing: the report stands alone.
+
+On yes:
+
+1. Write `production/story-readiness/<story-stem>.json` with the schema in
+   `.claude/scripts/story-readiness-ledger.py`: `story`, `date`, `verdict`,
+   `review_mode`, `workflow`, `receipt_file`, and one `items` entry per checklist
+   item (`group`, `check`, `status` pass|fail|n/a|advisory, `evidence`, `fix`).
+   Advisory items are included: they are listed gaps.
+2. Generate the receipt, stamping every file this review read:
+   `bash .claude/scripts/review-receipts.sh hash <story> <each cited ADR> <each GDD file whose sections were read> > production/story-readiness/<story-stem>.receipt`
+3. Run
+   `python3 .claude/scripts/story-readiness-ledger.py diff production/story-readiness/<story-stem>.json --write`
+   and show its summary: it carries `first_seen` and `runs_open` per item, so the
+   next run tells a new gap from a recurring one.
+
+A later `/story-done` runs
+`bash .claude/scripts/review-receipts.sh check production/story-readiness/<story-stem>.receipt`.
+`CHANGED:` or `GONE:` means the story was checked against content that has since
+changed: the READY verdict no longer applies, and `/story-readiness` must run
+again. Only `UNCHANGED:` lines prove the review still covers what it read.
+
 Redirects:
 - Story file missing: run `/create-stories [epic-slug]` (at `standard` and
   `full`, `/create-epics` first).
@@ -318,5 +351,18 @@ Redirects:
 Review: [QL-STORY-READY skipped — Solo mode | skipped — Lean mode | its verdict]
 Next ready stories: [up to 3 | no sprint file found | none ready in [sprint]]   (one-story scope)
 Next step: [/dev-story [path] when READY | fix the gaps above, then /story-readiness [path]]
-Files changed: none
+Files changed: [none | the readiness ledger and receipt in production/story-readiness/]
 ```
+
+Before ending the turn, write the reply to
+`/tmp/opencode/story-readiness-[scope].md` (`[scope]` is the Phase 1 value,
+slugged: `sprint`, `all`, or the story file stem) and run:
+
+```
+python3 .claude/scripts/story-readiness-check.py --report /tmp/opencode/story-readiness-[scope].md --strict
+```
+
+Fix every `ERROR` row and re-run until it is clean: do not end the turn with an
+open error. The scratch file is the only write of this step; the skill stays
+otherwise read-only, and the readiness ledger and receipt remain the only
+project writes (READY verdict, user approval).

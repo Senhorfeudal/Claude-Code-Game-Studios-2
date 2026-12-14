@@ -4,7 +4,7 @@ description: "Fecha uma story concluída: verifica cada critério de aceitação
 argument-hint: "[story-file-path] [--review full|lean|solo]"
 user-invocable: true
 disable-model-invocation: true
-allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Agent, Bash(bash "*/.claude/skills/story-done/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/story-facts.sh *), Bash(bash .claude/scripts/story-status.sh*), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/md-section.sh *), Bash(bash .claude/scripts/review-receipts.sh check *), Bash(bash .claude/scripts/session-state.sh *), Bash(git status --porcelain*), Bash(git add -- *), Bash(git commit -m *)
+allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Agent, Bash(bash "*/.claude/skills/story-done/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/story-facts.sh *), Bash(bash .claude/scripts/story-status.sh*), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/md-section.sh *), Bash(bash .claude/scripts/review-receipts.sh check *), Bash(bash .claude/scripts/session-state.sh *), Bash(git status --porcelain*), Bash(git add -- *), Bash(git commit -m *), Bash(python3 .claude/scripts/story-done-ledger.py*), Bash(python3 .claude/scripts/story-done-check.py*), Bash(python3 .claude/scripts/story-deviations.py*)
 model: sonnet
 ---
 
@@ -123,6 +123,16 @@ By the tier. Read every document by section, never whole.
 
 At every tier, when `docs/architecture/control-manifest.md` exists, note its
 `Manifest Version` line.
+
+### Readiness receipt
+
+When `production/story-readiness/<story-stem>.receipt` exists (`<story-stem>`: the
+story file's name without `.md`), run
+`bash .claude/scripts/review-receipts.sh check <receipt> <story path> <cited ADR paths> <GDD files whose sections you read>`.
+Each `CHANGED:` or `GONE:` line means the story was marked READY against content
+that has since moved: report "readiness is stale — re-run `/story-readiness [path]`".
+It is advisory and never blocks by itself. `RECEIPT: NONE` means no receipt was
+written.
 
 ## Phase 3: Verify each criterion
 
@@ -324,13 +334,20 @@ exists yet.
    WITH NOTES.
 4. **COMPLETE:** every criterion passes, nothing advisory.
 
+**Check the report before asking.** Write the drafted report to
+`/tmp/opencode/story-done-[story-slug].md` (`[story-slug]`: the story file's name
+without `.md`) and run
+`python3 .claude/scripts/story-done-check.py --report /tmp/opencode/story-done-[story-slug].md --strict`.
+Fix every ERROR it prints before the close question. After a close, run it again
+with `--story [path]` to check the written Completion Notes against the report.
+
 **Then ask, before writing anything:** "How do you want to proceed?" Options:
 Close the story — mark it Complete and log notes (Recommended) / Close and log the
-advisory deviations as tech debt / Don't close yet — I'll fix things first / Close
-anyway, accepting the deviations. On COMPLETE and COMPLETE WITH NOTES this ask
-always appears. On BLOCKED or NOT ASSESSED it does not: report the verdict, list
-what must change and recommend "Don't close yet"; show the menu only when the user
-explicitly asks to close anyway. Closing such a story is a `scope_changes` decision:
+advisory deviations as tech debt in `docs/tech-debt-register.md` / Don't close yet
+— I'll fix things first / Close anyway, accepting the deviations. On COMPLETE and
+COMPLETE WITH NOTES this ask always appears. On BLOCKED or NOT ASSESSED it does
+not: report the verdict, list what must change and recommend "Don't close yet";
+show the menu only when the user explicitly asks to close anyway. Closing such a story is a `scope_changes` decision:
 when the `automation_always_ask` line lists it, ask in every automation mode, even
 when the user's own request is what got here. Write only on an explicit choice to
 close.
@@ -355,8 +372,11 @@ close.
    - [each call the person kept, with where it is] · kept [date]
    ```
    With no calls, the section reads `- none beyond the design`.
-3. "Close and log as tech debt": read `references/tech-debt-row.md` and add one
-   row per advisory deviation.
+3. "Close and log as tech debt": read `references/tech-debt-row.md`. Before
+   adding rows, run `python3 .claude/scripts/story-deviations.py` and propose the
+   deduped rows, highest priority first, to the user. Only on the user's yes, run
+   it again with `--write` to append them to `docs/tech-debt-register.md`. Never
+   write the register without that yes.
 4. `production/sprint-status.yaml`, when it exists: this story's entry gets
    `status: done` and `completed: [date]`, and the top-level `updated` gets today.
    The close answer covers it.
@@ -418,6 +438,14 @@ With a sprint plan: read `references/sprint-next.md`.
 **Files in progress:** none
 **Open questions:** [tech debt logged: N items, or none]
 ```
+
+**The completion ledger.** After the close (or after the checkpoint when the
+story stayed open), offer through the question tool: "May I write the completion
+ledger to `production/story-done/`?" Options: Yes, write it / No, skip it. On yes,
+write `production/story-done/<story-stem>.json` (schema in the docstring of
+`.claude/scripts/story-done-ledger.py`; `receipt_file` is the readiness receipt
+when one exists) and run
+`python3 .claude/scripts/story-done-ledger.py diff production/story-done/<story-stem>.json --write`.
 
 **The run's last reply ends with this block** (repeat it if you showed it earlier):
 

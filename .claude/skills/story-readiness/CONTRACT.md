@@ -32,21 +32,30 @@ implementation and produces a READY / NEEDS WORK / BLOCKED / NOT ASSESSED verdic
 ## Outputs Produced
 
 ### Files Written
-None. This skill is strictly read-only and produces no file modifications under any circumstance.
+None, unless the verdict is READY and the user approves the write. The one
+exception is the readiness ledger and its receipt:
+
+| File | Guaranteed Fields / Sections | Notes |
+|------|------------------------------|-------|
+| `production/story-readiness/[story-stem].json` | `story`, `date`, `verdict`, `review_mode`, `workflow`, `receipt_file`, `items[]` (`group`, `check`, `status` pass/fail/n/a/advisory, `evidence`, `fix`), plus the `diff --write` enrichment (`first_seen`, `runs_open`, `transition`) | written only after the user answers yes to "May I write the readiness ledger and receipt to production/story-readiness/?" |
+| `production/story-readiness/[story-stem].receipt` | One `Reviewed-Content-Hash:` line per file the review read (the story, each cited ADR, each GDD file whose sections were read), from `review-receipts.sh hash` | sidecar of the ledger; `/story-done` runs `review-receipts.sh check` on it and reads CHANGED/GONE as reviewed content that changed since |
+
+No other file is written: story files, ADRs, GDDs, the manifest, the TR
+registry, sprint files and assets stay untouched.
 
 ### Output Guarantees
 - A verdict of READY, NEEDS WORK, BLOCKED or NOT ASSESSED is produced for every story file evaluated. `NOT ASSESSED` is not a synonym for `BLOCKED`: BLOCKED names a real, listable obstacle, while NOT ASSESSED means the story could not be evaluated at all. An empty scope yields `NOT ASSESSED — no stories in scope`, never a `Ready: 0 / Needs Work: 0 / Blocked: 0` summary over an empty list
 - Every non-READY verdict includes a specific gap list with fix instructions for each failing checklist item
 - Every BLOCKED verdict names the specific blocker (missing dependency story path, Proposed ADR ID, or unresolved design question marker)
 - For `sprint` scope: a sprint-level escalation warning is prepended if any Must Have story is not READY (NEEDS WORK, BLOCKED or NOT ASSESSED)
-- The skill offers to draft missing sections in conversation but never writes or edits a file
+- The skill offers to draft missing sections in conversation but never writes or edits a file, except the readiness ledger and receipt (READY verdict, user approval only)
 
 ## Immutability Rules
 - READS but does NOT modify: story files, `docs/architecture/control-manifest.md`, `docs/architecture/tr-registry.yaml`, all ADR files, sprint files, any referenced asset files (existence only)
-- MODIFIES: nothing
+- MODIFIES: nothing, except `production/story-readiness/[story-stem].json` and its `.receipt` (READY verdict, user approval only)
 
 ## Hard Constraints (Never Violate)
-- Never write or edit a file under any circumstances
+- Never write or edit a file under any circumstances, except the readiness ledger and receipt on a READY verdict with user approval
 - Never draft corrections directly into files — offer drafts in conversation only
 - Never mark a story READY if its governing ADR has `Status: Proposed`, `Deprecated` or `Superseded`, at any tier
 - Never mark a story READY if a dependency story file is missing or has `Status: Draft`

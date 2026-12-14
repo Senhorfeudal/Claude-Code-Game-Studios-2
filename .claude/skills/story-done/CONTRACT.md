@@ -21,6 +21,13 @@ Closes the implementation loop for a single story by verifying every acceptance 
 > `qa.level: minimal` no test evidence is required (SKILL.md Phase 4) — but the
 > Visual/UI run-and-observe screenshot is not waived.
 
+> **Readiness receipt (optional).** When `production/story-readiness/<story-stem>.receipt`
+> exists (`<story-stem>`: the story file's name without `.md`), Phase 2 runs
+> `review-receipts.sh check` on it with the story, its cited ADRs and the GDD files
+> read. A `CHANGED:` or `GONE:` line means the story was marked READY against
+> content that has since moved: it is reported as "readiness is stale" and is
+> advisory, never blocking by itself. `RECEIPT: NONE` means no receipt was written.
+
 ### Test Evidence Files (presence checked, not pre-required to exist — absence triggers gate)
 | Story Type | Expected Location |
 |------------|------------------|
@@ -53,6 +60,7 @@ then `COMPLETE`; see the verdict section of `SKILL.md`.
 |------|------------------------------|-------|
 | `production/epics/**/*.md` (the story file) | `Status: Complete`, `## Completion Notes` block (date, criteria count, deviations, test evidence path, code review status, Reviewed by) | updated after explicit user approval |
 | `production/sprint-status.yaml` | `status: done`, `completed: [date]`, top-level `updated` field | updated silently alongside story file if file exists |
+| `production/story-done/<story-stem>.json` | story path, date, verdict, review mode, workflow tier, Reviewed by, criteria (`id`, `text`, `status`, `covered_by`), deviations (`severity`, `description`, `reference`), own calls (`call`, `decision`, `location`), `receipt_file` | written only after the user approves the Phase 8 ledger question; `story-done-ledger.py diff … --write` enriches it with `first_seen`, `runs_open` and `transition` |
 | `docs/tech-debt-register.md` | Advisory deviation entries (if user confirms) | appended if advisory deviations exist and user agrees |
 | `production/session-state/active.md` | `<!-- CHECKPOINT -->` block: current task (story path, verdict, closed or left open), next step (the next story, or the fix the verdict named), blocker, tech debt count | written on every verdict, closed or not, by `session-state.sh checkpoint`: the block is replaced, never appended (the file is created from `.claude/docs/templates/session-state.md` if absent) |
 

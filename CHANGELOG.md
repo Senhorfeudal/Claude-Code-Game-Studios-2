@@ -12,6 +12,16 @@ existing project on the older config files.
 
 **Added**
 
+- **Story and code-review tooling.** `story-readiness` gains a JSON ledger
+  (`story-readiness-ledger.py`) with a readiness receipt, a report validator
+  (`story-readiness-check.py`) and a sprint readiness matrix
+  (`sprint-readiness.py`). `story-done` gains a completion ledger
+  (`story-done-ledger.py`) that reads the readiness receipt, a close validator
+  (`story-done-check.py`) and deviation aggregation (`story-deviations.py`)
+  into the tech-debt register. `lead-programmer` gains a structured code-review
+  output contract, an architecture-sketch template
+  (`docs/architecture/sketches/`) and a deterministic code-smell observer
+  (`code-smells.py`).
 - **Architecture-review tooling.** `/architecture-review` now has a machine view
   and deterministic guards: `arch-chain.py` joins GDD → TR → ADR → story → test
   from the files (orphan TRs, missing ADRs or stories, missing test files,

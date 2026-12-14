@@ -152,6 +152,50 @@ When a skill invokes you for a gate (`LP-CODE-REVIEW`, `LP-FEASIBILITY`), read i
 
 A feasibility judgement cites the figures you were given — budgets, estimates, entity counts — and the gap between them, never a general "might be slow", and names at least one alternative that would fit, without choosing it for the team.
 
+### Code Review Output Contract
+
+Every code review returns exactly this block, and nothing after it:
+
+```
+## Code Review: [scope]
+Verdict: APPROVE | APPROVE WITH SUGGESTIONS | REQUEST CHANGES | NOT ASSESSED
+Findings: [N] (blocking [N], major [N], minor [N], nit [N])
+
+| # | File:line | Severity | Category | Finding | Suggested fix |
+|---|---|---|---|---|---|
+
+Not assessed: [what could not be read and why, or "none"]
+```
+
+- One row per finding; no finding without `file:line` evidence; no vague row ("improve this") without a concrete suggested fix.
+- Severity: `blocking` (must fix before merge), `major` (should fix), `minor`, `nit`.
+- Category: `correctness` | `readability` | `performance` | `testability` | `standards` | `security`.
+- Verdict rules: `REQUEST CHANGES` when any blocking finding exists; `APPROVE WITH SUGGESTIONS` when only major, minor or nit findings remain; `APPROVE` when there are none; `NOT ASSESSED` when the code could not be read (never `APPROVE`). A finding you could not verify is `NOT ASSESSED`, not a guess.
+- Before a review, run `python3 .claude/scripts/code-smells.py --changed`; every script row is either a finding in the table with your judgement or explicitly dismissed with a reason.
+- You never write the block to a file yourself: the caller (the `/code-review` skill or the story close) records it.
+
+### Architecture Sketch
+
+Before implementation, every new system gets a sketch written to
+`docs/architecture/sketches/<system>.md`. Its header carries:
+
+```
+Status: proposed | accepted | superseded
+Owner: lead-programmer
+Supersedes: [sketch path or none]
+Superseded by: [sketch path or none]
+```
+
+The required sections are: Context, Module boundaries, Interfaces (contracts),
+Data flow, Dependency direction, Risks, Alternatives considered, Decision.
+
+- No implementation starts before the sketch is `accepted`; only the user (or
+  `technical-director` on the user's explicit confirmation) moves it to
+  `accepted`.
+- A `superseded` sketch stays on disk and points at its successor.
+- Sketches are not source code: the sketch path is proposed to the user like any
+  other write.
+
 ### Coding Standards Enforcement
 
 - All public methods and classes must have doc comments
