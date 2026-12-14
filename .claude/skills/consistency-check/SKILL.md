@@ -3,7 +3,7 @@ name: consistency-check
 description: "Varre GDDs contra o registro de entidades em busca de conflitos entre documentos. Abordagem grep-first mira seções conflitantes, stats diferentes."
 argument-hint: "[full | since-last-review | entity:<name> | item:<name>]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(bash "*/.claude/skills/consistency-check/../../hooks/yaml-helper.sh" resolve_config *), Bash(git log *), Bash(bash .claude/scripts/registry.sh validate*)
+allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(bash "*/.claude/skills/consistency-check/../../hooks/yaml-helper.sh" resolve_config *), Bash(git log *), Bash(bash .claude/scripts/registry.sh validate*), Bash(python3 .claude/scripts/consistency-ledger.py *), Bash(python3 .claude/scripts/consistency-report-check.py *), Bash(python3 .claude/scripts/registry-reconcile.py *)
 model: sonnet
 ---
 
@@ -242,14 +242,15 @@ Registry entries checked: [N entities, N items, N formulas, N constants]
 GDDs scanned: [N] ([list names])
 Scope: [all GDD sections | required sections only — workflow: standard | per GDD — name each GDD whose effective tier differs, and its tier]
 Not checked at this tier: [each value stated outside the required sections (name, GDD, section) — or "none"; omit when every GDD is at `full`]
+Conflicts: [N] total ([N] blocking, [N] warning)
 
 ---
 
 ### Conflicts Found (must resolve before architecture)
 
-🔴 [Entity/Item/Formula/Constant Name]
-   Registry (source: [gdd]): [attribute] = [value]
-   Conflict in [other_gdd].md: [attribute] = [different_value]
+🔴 [Entity/Item/Formula/Constant Name] (blocking)
+   Registry (source: [gdd]:[line]): [attribute] = [value]
+   Conflict in [other_gdd].md:[line]: [attribute] = [different_value]
    → Resolution needed: [which doc to change and to what]
 
 ---
@@ -286,6 +287,20 @@ Verdict: PASS | CONFLICTS FOUND | NOT ASSESSED
   which.
 - **PASS** — no conflicts. Registry and GDDs agree on all checked values, across at least one GDD.
 
+**Check the draft before Phase 6.** Write the drafted report to
+`/tmp/opencode/consistency-report.md` and run:
+
+```bash
+python3 .claude/scripts/consistency-report-check.py --report /tmp/opencode/consistency-report.md --strict
+```
+
+The checker validates the report against its own contract: the summary counts
+must match the conflict blocks, every conflict needs an entity, at least two GDD
+sources with `file:line` and the value each states, a severity and a resolution
+(or an authoritative GDD), registry-correction rows must match a conflict, the
+verdict must be one of the skill's verdicts, and no template placeholder may be
+left. Fix every ERROR it prints and re-run until it exits 0 before Phase 6.
+
 ---
 
 ## Phase 6: Registry Corrections
@@ -312,6 +327,38 @@ Only add entries that appear in more than one GDD (true cross-system facts).
 
 **Never delete registry entries.** Set `status: deprecated` if an entry is removed
 from all GDDs.
+
+### 6a: Reconciliation Planner
+
+When the stale-entry corrections are approved, plan them with the script before
+editing:
+
+```bash
+python3 .claude/scripts/registry-reconcile.py --root .
+```
+
+It greps each registry entry's name across `design/gdd/*.md`, takes the nearest
+number on each citing line and classifies the entry: `in-sync`,
+`registry-stale` (every citing GDD agrees on a different value), `gdd-conflict`
+(the GDDs disagree), `no-gdd-mention` or `no-value`. For each `registry-stale`
+entry it prints the old → new value, the citing GDD:line and a unified diff of
+the exact YAML edit (value line, `# was <old> (from <gdd>)` comment,
+`revised: <today>`).
+
+Show the proposals and ask:
+
+> "May I apply the [N] registry-stale corrections to `design/registry/entities.yaml`?"
+
+Only on an explicit yes, run:
+
+```bash
+python3 .claude/scripts/registry-reconcile.py --root . --write --yes
+```
+
+`--write` without `--yes` is refused. The script writes `registry-stale` entries
+only, line by line, keeping comments, entry order and line endings; it never
+writes a `gdd-conflict` (choose the authoritative GDD first) and never edits a
+GDD. If the script is missing, fall back to the manual steps above.
 
 After writing, run `bash .claude/scripts/registry.sh validate` and fix every row
 about an entry this write added or changed (a DUPLICATE, STATUS or LAYOUT row,
@@ -353,6 +400,32 @@ If `docs/consistency-failures.md` does not exist, create it with this header bef
 ```
 
 Then append the new conflict entries. Never skip logging on your own — a missing file is not a reason to lose conflict history; only the user's "no" is.
+
+### 6c: Consistency Ledger
+
+`design/registry/consistency-ledger.json` carries each conflict across runs
+(new / recurring / reopened / resolved, with `first_seen` and `runs_open`), so a
+conflict that comes back after being fixed shows as **reopened** instead of
+looking new.
+
+Ask: "May I write the consistency ledger?"
+
+On yes:
+1. Write this run's conflicts to
+   `design/registry/consistency-ledger.next.json` as
+   `{"date": "[date]", "conflicts": [...]}`. Each conflict has `entity`, `kind`
+   (`value-mismatch | missing-owner | duplicate | stale-reference | other`),
+   `gdds`, `values`, `severity` (`blocking | warning`), `status`
+   (`open | resolved | waived`), `resolution` and, when known, `first_seen`.
+2. Run:
+   ```bash
+   python3 .claude/scripts/consistency-ledger.py diff design/registry/consistency-ledger.next.json --write
+   ```
+3. Report the summary with **reopened and blocking rows first**, then name the
+   stored ledger path.
+
+On no, say the ledger was not written. The ledger never replaces the report or
+`docs/consistency-failures.md`; it only adds history.
 
 ---
 

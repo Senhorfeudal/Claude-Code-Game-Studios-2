@@ -12,6 +12,12 @@ existing project on the older config files.
 
 **Added**
 
+- **Consistency-check tooling.** `consistency-check` gains a conflict ledger
+  (`consistency-ledger.py`) with stable ids and open-review aging, a report
+  checker (`consistency-report-check.py`: counts, two sources with values per
+  conflict, severity, resolution, correction rows, verdict) and a registry
+  reconciliation planner (`registry-reconcile.py`) that proposes exact YAML
+  edits and applies only unambiguous stale values with explicit approval.
 - **Systems-map, vertical-slice and design-system tooling.** `map-systems` gains
   a systems-index ledger (`systems-index-ledger.py`), an index checker
   (`systems-index-check.py`) and a dependency-order analyser
