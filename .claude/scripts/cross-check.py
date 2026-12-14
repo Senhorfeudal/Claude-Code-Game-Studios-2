@@ -152,7 +152,7 @@ class Checker:
         for name, section in self.sections.items():
             rows = table_rows(section.get("dependencies", []))
             if not rows and "dependencies" in section:
-                for number, line in section["dependencies"]:
+                for _number, line in section["dependencies"]:
                     for match in re.finditer(r"([A-Za-z0-9_-]+)\.md", line):
                         target = self.resolve_system(match.group(1))
                         if target:
