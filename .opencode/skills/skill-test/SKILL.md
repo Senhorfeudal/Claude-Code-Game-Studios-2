@@ -1,6 +1,6 @@
 ---
 name: "skill-test"
-description: "Valida arquivos de skill quanto a conformidade estrutural e correção comportamental. Quatro modos: linter estático, spec, rubrica por categoria, audit."
+description: "Valida arquivos de skill quanto a conformidade estrutural e correção comportamental. Cinco modos: linter estático, spec, rubrica por categoria, audit, regressão."
 metadata:
   opencode/autoinvoke: true
 ---
@@ -9,7 +9,7 @@ metadata:
 
 Load the complete upstream skill at `.claude/skills/skill-test/SKILL.md` with the `read` tool and follow it in full. If this workspace has no `.claude/skills` directory (global install), read `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/skill-test/SKILL.md` instead. Read any `references/` or scripts it names from that same directory, not from this wrapper.
 
-Expected arguments: static [skill-name | all] | spec [skill-or-agent-name] | category [skill-or-agent-name | all] | audit
+Expected arguments: static [skill-name | all] | spec [skill-or-agent-name] | category [skill-or-agent-name | all] | audit | regression [skill-name] [--mode static|spec|category|audit]
 
 ## Tool-name mapping (Claude Code → OpenCode)
 

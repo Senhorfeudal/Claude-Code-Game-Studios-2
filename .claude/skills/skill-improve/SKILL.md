@@ -3,7 +3,7 @@ name: skill-improve
 description: "Melhora uma skill via loop testar-corrigir-retestar — checagens estáticas, correções direcionadas, mantém ou reverte conforme mudança de pontuação."
 argument-hint: "[skill-name]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Bash(bash "*/.claude/skills/skill-improve/../../hooks/yaml-helper.sh" resolve_config *)
+allowed-tools: Read, Glob, Grep, Write, Bash(bash "*/.claude/skills/skill-improve/../../hooks/yaml-helper.sh" resolve_config *), Bash(python3 .claude/scripts/skill-improve-plan.py*), Bash(python3 .claude/scripts/skill-improve-ledger.py*), Bash(python3 .claude/scripts/skill-improve-guard.py*)
 model: sonnet
 ---
 
@@ -44,15 +44,30 @@ before and after the change.
 
 ## Phase 1: Parse Argument
 
-Read the skill name from the first argument. If missing, output usage and stop:
+Read the skill name from the first argument (the second one after `--resume`).
+If missing, output usage and stop:
 
 ```
 Usage: /skill-improve [skill-name]
+       /skill-improve --resume [skill-name]
 Example: /skill-improve tech-debt
 ```
 
 Verify `.claude/skills/[name]/SKILL.md` exists. If not, stop with:
 "Skill '[name]' not found."
+
+**Resume.** When the first argument is `--resume`, read the ledger instead of
+starting from Phase 2:
+
+```
+python3 .claude/scripts/skill-improve-ledger.py resume --skill [name]
+```
+
+It names the pending iteration with its change, files and scores. Re-read those
+files, re-run `/skill-test static [name]` to confirm the recorded
+`score_after` is still current, and continue at Phase 6 with that iteration's
+numbers. When there is no pending iteration, report the ledger's status and
+stop.
 
 Glob `CCGS Skill Testing Framework/catalog.yaml`. When it exists, say so first:
 "`CCGS Skill Testing Framework/` was renamed `studio-tests/` in 1.2.0, and this
@@ -135,6 +150,28 @@ identify the exact gap in the skill's text. For example:
 
 Show the full combined diagnosis to the user before proposing any changes.
 
+### Phase 3b: Improvement Plan
+
+Turn the diagnosis into an order before writing any fix:
+
+```
+python3 .claude/scripts/skill-improve-plan.py --skill [name]
+```
+
+It reads the same lint rows as the static baseline, maps each finding to a
+category, an effort (S/M/L) and an expected gain (high/medium/low), and prints
+a plan table ordered by expected gain then effort, with the first edit for each
+row. Show that table as the proposed order for Phase 4.
+
+- The plan never adds a finding that is not in the baseline: it observes, it
+  edits nothing.
+- When the baseline findings were saved to a file, pass them with
+  `--findings [file]` instead of re-running the lint; `--json` prints the same
+  plan as JSON.
+- The order is a proposal, not a gate. Ask whether the user wants to
+  reprioritize, merge or drop rows before Phase 4 writes anything; their order
+  wins.
+
 ---
 
 ## Phase 4: Propose Fix
@@ -171,6 +208,37 @@ Combined: [before] → [after] (improved / no change / worse)
 
 `[before]` and `[after]` are the Phase 6 combined counts — failures plus
 warnings, both dimensions — e.g. `Combined: 3 → 0 (improved)`.
+
+Before keeping the iteration, run the guard on the files this iteration edited:
+
+```
+python3 .claude/scripts/skill-improve-guard.py --skill [name] --mode [static|category|spec] --baseline-score [N] --current-score [N'] --files [comma-separated files] --strict
+```
+
+It checks that every edited file is inside `.claude/skills/[name]/`, that the
+mode did not change, that the skill still lints structurally, and recommends
+KEEP, REVERT or PENDING from the score (lower is better). A rejected iteration
+(any ERROR, or a worse score) is reverted to the content recorded at the start
+of this phase and recorded with `--decision reverted`.
+
+Record the iteration in the ledger:
+
+```
+python3 .claude/scripts/skill-improve-ledger.py record --skill [name] --change "[what changed]" --files [comma-separated files] --score-before [N] --score-after [N'] [--decision kept|reverted|pending] [--reason "..."]
+```
+
+If no ledger exists for this skill yet, start it from the Phase 2 baseline
+first:
+
+```
+python3 .claude/scripts/skill-improve-ledger.py start --skill [name] --mode [static|category|spec] --score [baseline]
+```
+
+`--decision` defaults from the scores, lower is better: kept when
+`score_after` is lower, reverted when higher, pending when equal (pass
+`--higher-is-better` for a score where a higher number wins). A pending
+iteration is resumed later with `/skill-improve --resume [name]`. When the
+loop ends, set the ledger's `status` to `done` (or `abandoned`).
 
 ---
 

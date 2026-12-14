@@ -50,6 +50,19 @@ multiple-choice flag.
    - `multiple`: only when the user may pick more than one option
 3. Wait for the answer before writing or committing anything.
 
+Before sending, lint the drafted question text and fix every ERROR:
+
+```bash
+python3 .claude/scripts/question-spec.py --lint - --strict < draft.txt
+```
+
+`--lint TEXT` takes the draft inline (`-` reads stdin) in the plain shape
+`Header: question` followed by `N. label - description` lines. It reports the
+line and rule for raw tool JSON, reasoning before the question, too many
+options, duplicate labels, XML tool markup, secret-like content, more than one
+question, and a missing or long header; `--json` prints them as JSON. It never
+rewrites the draft, and `--strict` exits 1 while any finding remains.
+
 ## Fallback
 
 If `question` errors, is interrupted, or renders no visible widget:
@@ -57,6 +70,18 @@ If `question` errors, is interrupted, or renders no visible widget:
 1. Restate the question as short numbered text in your visible reply.
 2. Include a free-text answer option.
 3. Wait for the answer before writing or committing anything.
+
+Generate that numbered text with the script instead of hand-writing it:
+
+```bash
+python3 .claude/scripts/question-spec.py --spec spec.json --fallback en
+python3 .claude/scripts/question-spec.py --spec - --fallback pt
+```
+
+`--fallback` accepts `pt`, `en`, `es` or `fr` (default `en`), validates the same
+spec rules as the payload, and prints one header line, one `1. label` line per
+option and the localized free-text line. Paste its output into the reply
+unchanged; never paste the spec JSON itself.
 
 ## Widget-safe payload
 
@@ -72,6 +97,33 @@ inside these limits:
   words and one-sentence descriptions.
 
 Long context belongs in your message before the question, not in the widget.
+
+### Format the payload with the script
+
+Do not hand-write the payload. Build the spec as JSON and let
+`.claude/scripts/question-spec.py` format and validate it:
+
+```json
+{
+  "header": "Engine",
+  "question": "Qual engine usar neste projeto?",
+  "options": [
+    {"label": "Web (Recomendado)", "description": "Browser/Android, sem instalação local"},
+    {"label": "Godot 4", "description": "GDScript/C#, 2D/3D"}
+  ]
+}
+```
+
+```bash
+python3 .claude/scripts/question-spec.py --spec spec.json           # print the ask payload
+python3 .claude/scripts/question-spec.py --spec - --check           # validate stdin only
+python3 .claude/scripts/question-spec.py --spec spec.json --check --json
+```
+
+The script names the broken rule (`header-length`, `question-empty`,
+`options-count`, `option-label`, `option-description`, `duplicate-label`,
+`one-question`, `secret-like`, ...) and exits 1 on errors. Fix the spec until
+`--check` passes, then pass its payload to `ask`.
 
 ## Rules
 

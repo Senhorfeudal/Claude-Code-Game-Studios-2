@@ -34,6 +34,27 @@ Before asking anything, read the project's signals. **Never ask "What are we
 creating?", "Do you have an idea?" or "Do you want an idea?" when work is already
 in progress.** Those questions belong to a new project only.
 
+**Open brainstorm records (check first).** Look for
+`production/session-state/brainstorm-*.json`. For each record, read its `status`.
+If any record is `open` (not `brief-written`, not `abandoned`):
+
+- If there is one, show it with
+  `python3 .claude/scripts/brainstorm-ledger.py show --slug <slug>`, then ask one
+  question: "I found an unfinished brainstorm (`<slug>`). What should we do?"
+  Options: `Resume it` (Recommended) / `Start a new brainstorm` / `Mark it abandoned`.
+- If there are several, list each slug with kind/status/date and ask which one to
+  resume, or whether to start a new one.
+- **Resume:** load the record's answers, phases, brief/scan paths and kind. State
+  what is already known, do not re-ask answered questions, and continue from the
+  next missing piece of that branch. If the record already has a brief path, read
+  that brief before asking.
+- **Mark it abandoned:** record it with
+  `python3 .claude/scripts/brainstorm-ledger.py record --slug <slug> --status abandoned`,
+  then continue below.
+- **Start a new brainstorm:** continue below without changing the record.
+
+If no open record exists, continue.
+
 **Existing-project signals** — any one is enough:
 
 - `production/session-state/active.md` has an in-progress task, epic or next step
@@ -59,9 +80,16 @@ ask ONE question with the question tool:
 The question is the last thing in the reply; wait for the answer. A skipped or
 dismissed question is not an answer.
 
-- **Refine the existing design:** read the discovered document first. Never
-  overwrite its "In your words" section or locked pillars; ask only about the
-  fields the user wants to change, then follow the workflow tier for the branch
+- **Refine the existing design:** read the discovered document first and show a
+  compact summary of its current fields (field: current value, one line each).
+  Never overwrite its "In your words" section or locked pillars. Ask one question:
+  "Which part do you want to change?" with grouped options that fit the document:
+  `Pitch / hooks / feel` (pitch, hooks, question, look, audience/feel),
+  `Loop / goal / challenge` (core loop, goal & fail state, first minute, challenge),
+  `Scope / features / order` (features, out of scope, build order, kill condition),
+  `Another field` (I'll name it in chat). After the answer, ask for the specific
+  change, apply only the named fields, show before/after for each changed field, and
+  ask for write approval before saving. Follow the workflow tier for the branch
   already recorded in `project.yaml`.
 - **Document what is built:** name the exact `/reverse-document design <code root>`
   command and stop. Ask no concept, genre, idea or game-vs-app question.
@@ -194,19 +222,31 @@ fields, the rest one line each). If `design/game-brief.md` exists, read it and r
 of starting over; its In your words section is never rewritten, only added to.
 
 1. **Concept.** From the hint typed after the skill name (or one quick open question if there is
-   none), propose **2 or 3 one-line concepts** (verb-first or a mashup of genre and theme), not
-   full concept cards. Ask the user to pick or combine them. This is the one creative question
-   every run asks.
+   none), choose one path:
 
-   **No engine set, at this tier:** the pick is the only question. (`engine.name` in
-   `project.yaml` absent, empty or `web`.) On the pick, write nothing and say, with the picked
-   concept and their hint in the brackets:
+   - **Detailed idea (fast path):** if the message already gives enough detail to fill most
+     required fields (clear action/genre, goal or fail condition, some features, feel, or a
+     strong reference), do **not** propose 3 concepts. Extract one clean concept line from the
+     user's own words, draft the brief from what they gave, mark inferred fields as
+     `*(inferred)*` or `*(guessed)*`, and go straight to step 2 showing what is missing or
+     needs confirmation. Keep the external scan mandatory.
+   - **Rough/empty idea:** propose **2 or 3 one-line concepts** (verb-first or a mashup of
+     genre and theme), not full concept cards. Ask the user to pick or combine them. This is
+     the one creative question every run asks.
+
+   **No engine set, at this tier:** for a rough idea, the pick is the only question.
+   (`engine.name` in `project.yaml` absent, empty or `web`.) On the pick, write nothing and
+   say, with the picked concept and their hint in the brackets:
    "Type `/prototype <the picked concept, in their words>` to build it: it asks one round of
    questions, writes the one-page brief from the genre's sheet and builds a playable browser
    game." End with `Verdict: COMPLETE — concept picked; /prototype writes
    the brief.` Go on to step 2 only when they ask to write the brief here first ("write it
-   down", "formalize it", or `/start`'s `Formalize it first`).
-2. **Fill the brief** in conversation, several fields per exchange:
+   down", "formalize it", or `/start`'s `Formalize it first`). For a detailed idea with no
+   engine set, prefer the same handoff: summarize the extracted concept in one line and point
+   to `/prototype <concept>` unless the user asked to write the brief here first.
+2. **Fill the brief** in conversation, several fields per exchange. In the fast path, show the
+   draft brief already filled from the user's message and ask only for missing required fields or
+   fields that need confirmation; do not re-ask what the user already specified.
    - **In your words:** everything the user writes about the game, word for word: the hint, their
      descriptions, their changes. Never your concept lines; when they only picked one, it holds
      their hint and which concept they picked.

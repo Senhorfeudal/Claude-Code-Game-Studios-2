@@ -12,6 +12,14 @@ existing project on the older config files.
 
 **Added**
 
+- **Utility tooling (batch 2).** `skill-test` gains a `regression` mode
+  (`skill-test-regression.py`), consolidated batch reports
+  (`skill-test-batch.py`) and a report checker
+  (`skill-test-report-check.py`). `skill-improve` gains a prioritized
+  improvement plan (`skill-improve-plan.py`), a resumable iteration ledger
+  (`skill-improve-ledger.py`) and a loop guard (`skill-improve-guard.py`).
+  `question-card` gains an executable spec formatter (`question-spec.py`), a
+  localized plain-text fallback renderer and a draft linter.
 - **Utility tooling (batch 1).** `start` gains an intake record with answer
   provenance (`start-intake.py`), a path checker (`start-check.py`) and a route
   consistency check (`start-route-check.py`). `next-step` gains a position

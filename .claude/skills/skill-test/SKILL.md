@@ -1,9 +1,9 @@
 ---
 name: skill-test
-description: "Valida arquivos de skill quanto a conformidade estrutural e correção comportamental. Quatro modos: linter estático, spec, rubrica por categoria, audit."
-argument-hint: "static [skill-name | all] | spec [skill-or-agent-name] | category [skill-or-agent-name | all] | audit"
+description: "Valida arquivos de skill quanto a conformidade estrutural e correção comportamental. Cinco modos: linter estático, spec, rubrica por categoria, audit, regressão."
+argument-hint: "static [skill-name | all] | spec [skill-or-agent-name] | category [skill-or-agent-name | all] | audit | regression [skill-name] [--mode static|spec|category|audit]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Bash(bash "*/.claude/skills/skill-test/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/agent-check.sh*), Bash(bash .claude/scripts/compat-inventory.sh*)
+allowed-tools: Read, Glob, Grep, Write, Edit, Bash(bash "*/.claude/skills/skill-test/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/agent-check.sh*), Bash(bash .claude/scripts/compat-inventory.sh*), Bash(python3 .claude/scripts/skill-test-regression.py*), Bash(python3 .claude/scripts/skill-test-report-check.py*)
 model: sonnet
 ---
 
@@ -36,7 +36,7 @@ Validates skills (`.claude/skills/*/SKILL.md`) and agents (`.claude/agents/*.md`
 for structural compliance and behavioral correctness. No external dependencies —
 runs entirely within the existing skill/hook/template architecture.
 
-**Four modes:**
+**Five modes:**
 
 | Mode | Command | Purpose | Token Cost |
 |------|---------|---------|------------|
@@ -44,6 +44,7 @@ runs entirely within the existing skill/hook/template architecture.
 | `spec` | `/skill-test spec [name]` | Behavioral verifier — evaluates assertions in a skill's or agent's test spec | Medium (~5k each) |
 | `category` | `/skill-test category [name\|all]` | Category rubric — checks a skill or agent against its category-specific metrics | Low (~2k each) |
 | `audit` | `/skill-test audit` | Coverage report — skills, agent specs, last test dates | Low (~3k total) |
+| `regression` | `/skill-test regression [name] [--mode static\|spec\|category\|audit]` | Baseline comparison — re-runs the mode's deterministic input (the static linter, or the latest stored result for spec/category/audit) and diffs it against the stored baseline | Low (~1k) |
 
 **What a pass proves.** Every mode reads files; none runs the skill. `static`:
 the file has the structure a skill needs, not that it behaves. `spec`: read
@@ -66,6 +67,15 @@ Determine mode from the first argument:
 - `category [name]` → run category-specific rubric from `studio-tests/quality-rubric.md`
 - `category all` → run category rubric for every skill and every agent that has a `category:` in catalog
 - `audit` (or no argument) → read catalog, list all skills and agents, show coverage
+- `regression [name]` → run the mode's deterministic input (`static` by default; `--mode spec|category|audit` reads the latest stored result) and compare it with the stored baseline
+
+**`all` scopes feed the batch report.** `static all` and `category all` (and
+`audit`) write their consolidated per-skill rows with
+`python3 .claude/scripts/skill-test-batch.py --mode [static|category] --all`:
+`studio-tests/results/skill-test-batch-YYYY-MM-DD.md` and `.json` hold one row
+per skill, the counts and the 10 worst skills. `--compare` diffs the run against
+the previous batch report (regressions first), `--json` prints the report and
+`--out DIR` moves it. Per-skill results live in `studio-tests/results/`.
 
 If the argument is unrecognized, output usage and stop.
 
@@ -614,9 +624,50 @@ checks? Or `/skill-test spec [name]` to run a specific behavioral test?"
 
 ---
 
+## Phase 2E: Regression Mode — Baseline Comparison
+
+Compares a run against the last stored one: the static linter is re-run; spec,
+category and audit read their latest stored result. A change becomes a list
+instead of a re-read of two reports.
+
+### Step 1 — Run
+
+`python3 .claude/scripts/skill-test-regression.py --skill [name] --mode [mode] --root .`
+
+- `static` (default): runs `bash .claude/scripts/skill-lint.sh [name] --root .`
+  and derives one status per check from its observations, with the thresholds
+  Phase 2A documents. The linter emits observations, never verdicts; the status
+  rows exist only to diff runs.
+- `spec`, `category`, `audit`: reads the latest stored result under
+  `studio-tests/results/` (`skill-test-spec-[name]-*.md`,
+  `skill-test-category-[name]-*.md`, `skill-test-audit-*.md`). With no stored
+  result it says so and stops: it never invents a run.
+
+### Step 2 — Compare
+
+The baseline is `studio-tests/results/[name].json` (`--baseline PATH` overrides
+it). With no baseline it prints `no baseline: nothing to compare` and stops;
+`--update-baseline` writes the first one (`first run: baseline written`).
+
+### Step 3 — Report
+
+Report the script's output: NEW FAILURES (status before → after), FIXED,
+UNCHANGED and the score delta. `--json` gives the same comparison as JSON.
+Exit 1 means new failures; `--update-baseline` accepts them.
+
+No file writes in this mode except the baseline with `--update-baseline`: it
+never edits the skill.
+
+---
+
 ## Phase 3: Recommended Next Steps
 
 After any mode completes, offer contextual follow-up:
+
+- Before presenting any report, single or batch: save it, run
+  `python3 .claude/scripts/skill-test-report-check.py --report [file] --strict --root .`
+  and fix every ERROR before presenting it. A report with an unfixed ERROR is
+  not presented.
 
 - After `static [name]`: "Run `/skill-test spec [name]` to validate behavioral
   correctness if a test spec exists."
@@ -629,3 +680,9 @@ After any mode completes, offer contextual follow-up:
 - After `audit`: "Start with the critical-priority gaps. Use the spec template
   at `studio-tests/templates/skill-test-spec.md` (agents:
   `agent-test-spec.md`) to create new specs."
+- After `static all` or `category all`: run
+  `python3 .claude/scripts/skill-test-batch.py --mode [static|category] --all`
+  to write the consolidated batch report to `studio-tests/results/`; add
+  `--compare` to surface regressions against the previous batch, new failures
+  first. `--mode spec|audit` reads each skill's latest stored result and marks a
+  skill MISSING when none exists.
