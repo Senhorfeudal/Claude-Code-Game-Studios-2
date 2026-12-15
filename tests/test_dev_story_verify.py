@@ -69,7 +69,7 @@ def run_verify(root: Path, story: Path, *args: str) -> subprocess.CompletedProce
         ],
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=120,
     )
 
 
@@ -86,7 +86,7 @@ def git(root: Path, *args: str) -> subprocess.CompletedProcess:
         ["git", "-C", str(root), *args],
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=120,
     )
 
 

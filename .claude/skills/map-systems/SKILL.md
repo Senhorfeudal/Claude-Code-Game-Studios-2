@@ -126,7 +126,23 @@ Extract and identify all systems the game needs. This is the creative core of th
 skill — it requires human judgment because concept docs rarely enumerate every
 system explicitly.
 
-### Step 2a: Extract Explicit Systems
+### Step 2a: Run the candidate extractor
+
+Start from the deterministic candidate table instead of enumerating from memory:
+
+```bash
+python3 .claude/scripts/system-extract.py --root .
+```
+
+It reads `design/gdd/game-concept.md` (or `design/game-brief.md` at `minimal`),
+turns every Features / Required for MVP entry into one candidate, adds mechanic
+nouns and verbs repeated across sections (count ≥ 2), marks a candidate already
+in `design/gdd/systems-index.md` as `existing` instead of duplicating it, and
+prints `Candidate | Source (file:line, quoted) | Layer hint | Rationale | State`.
+It never writes the systems index. `--json` returns the same rows as data and
+`--out FILE` writes a copy. Step 2d curates its rows with the user.
+
+### Step 2b: Extract Explicit Systems
 
 Scan the game concept for directly mentioned systems and mechanics:
 - Core Mechanics section (most explicit)
@@ -134,7 +150,7 @@ Scan the game concept for directly mentioned systems and mechanics:
 - Technical Considerations section (networking, procedural generation, etc.)
 - MVP Definition section (required features = required systems)
 
-### Step 2b: Identify Implicit Systems
+### Step 2c: Identify Implicit Systems
 
 For each explicit system, identify the **hidden systems** it implies. Games always
 need more systems than the concept doc mentions. Use this inference pattern:
@@ -156,9 +172,11 @@ need more systems than the concept doc mentions. Use this inference pattern:
 
 Explain in conversation text why each implicit system is needed (with examples).
 
-### Step 2c: User Review
+### Step 2d: User Review
 
-Present the enumeration organized by category. For each system, show:
+Start from the Step 2a table: merge, rename, split, drop or add rows with the
+user instead of re-listing systems from memory. Present the enumeration
+organized by category. For each system, show:
 - Name
 - Category
 - Brief description (1 sentence)
@@ -232,18 +250,44 @@ Present the assessment. If REJECT, revise the system boundaries with the user, s
 
 Assign each system to a priority tier based on what milestone it's needed for.
 
-### Step 4a: Auto-Assign Based on Concept
+### Step 4a: Slice the Index into Tiers
 
-Use these heuristics for initial assignment:
+Before assigning priorities by hand, derive the default proposal from the
+dependency graph. When `design/gdd/systems-index.md` already exists (a resume
+run), run:
+
+```bash
+python3 .claude/scripts/mvp-slice.py --root .
+```
+
+`--core "system-a,system-b"` names the core loop explicitly; without it the
+slicer infers the core set from the Core layer (plus any system on a path
+between two Core systems), closes over its dependencies for the **MVP** tier,
+trims the **Vertical slice** to the smallest playable set (listing the stubs and
+any hole they leave), and groups the rest as **Full** by layer. Each tier prints
+its systems, count, what it unlocks and any hole warning. It observes, never
+edits, the index.
+
+The MVP tier is the MVP priority set; the Vertical slice is the first build
+inside MVP (it is the smallest playable subset, not the index's Vertical Slice
+priority tier); the Full tier splits into Vertical Slice / Alpha / Full Vision
+with the heuristics below. The user still decides. On a first run the index does
+not exist yet: draft the enumeration and dependency map first (Step 5a), run the
+slicer on the draft, and fold the tiers into the Phase 5 approval ask.
+
+### Step 4b: Auto-Assign Based on Concept
+
+Start from the Step 4a tiers, then refine with these heuristics:
 - **MVP**: Systems mentioned in the concept's "Required for MVP" section, plus their
   Foundation-layer dependencies
 - **Vertical Slice**: Systems needed for a complete experience in one area
 - **Alpha**: All remaining gameplay systems
 - **Full Vision**: Polish, meta, and nice-to-have systems
 
-### Step 4b: User Review
+### Step 4c: User Review
 
-Present the priority assignments in a table. For each tier, explain why systems
+Show the three tiers from Step 4a first (systems, count, unlocks, holes), then
+present the priority assignments in a table. For each tier, explain why systems
 were placed there.
 
 Use `AskUserQuestion` to ask: "Do these priority assignments match your vision?
@@ -276,8 +320,8 @@ both, and cites the pillar it serves:
 > game's vocabulary instead of this one's.
 
 **Review mode check** — apply before spawning PR-SCOPE:
-- `solo` → skip. Note: "PR-SCOPE skipped — Solo mode." Proceed to Step 4c.
-- `lean` → skip (not a PHASE-GATE). Note: "PR-SCOPE skipped — Lean mode." Proceed to Step 4c.
+- `solo` → skip. Note: "PR-SCOPE skipped — Solo mode." Proceed to Step 4d.
+- `lean` → skip (not a PHASE-GATE). Note: "PR-SCOPE skipped — Lean mode." Proceed to Step 4d.
 - `full` → spawn as normal.
 
 **After priorities are approved, spawn `producer` via `Agent` using gate PR-SCOPE (`.claude/docs/director-gates/pr-scope.md`) before writing the index.**
@@ -292,7 +336,7 @@ continue. If NOT ASSESSED [missing input] — often the team size or timeline �
 is not a REALISTIC: name what was missing, then supply it and re-run the gate, or
 continue with `PR-SCOPE: NOT ASSESSED — [input]` noted in the index draft.
 
-### Step 4c: Determine Design Order
+### Step 4d: Determine Design Order
 
 Combine dependency sort + priority tier to produce the final design order:
 1. MVP Foundation systems first

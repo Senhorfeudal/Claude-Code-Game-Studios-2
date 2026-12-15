@@ -3,7 +3,7 @@ name: architecture-decision
 description: "Cria um ADR documentando uma decisão técnica: contexto, alternativas consideradas, consequências."
 argument-hint: "[title | retrofit <path> | accept <ADR-id>] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(wc -c *), Bash(bash "*/.claude/skills/architecture-decision/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/registry.sh *), Bash(python3 .claude/scripts/adr-ledger.py *), Bash(python3 .claude/scripts/adr-check.py *), Bash(python3 .claude/scripts/adr-accept-queue.py *)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(wc -c *), Bash(bash "*/.claude/skills/architecture-decision/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/registry.sh *), Bash(python3 .claude/scripts/adr-ledger.py *), Bash(python3 .claude/scripts/adr-check.py *), Bash(python3 .claude/scripts/adr-accept-queue.py *), Bash(python3 .claude/scripts/adr-skeleton.py *), Bash(python3 .claude/scripts/adr-options.py *)
 model: sonnet
 ---
 
@@ -85,7 +85,10 @@ Use the user's response as the title, then proceed to Step 1.
 
 ## 2. Determine the next ADR number
 
-Scan `docs/architecture/` for existing ADRs to find the next number.
+Scan `docs/architecture/` for existing ADRs to find the next number. The same
+number is computed by `.claude/scripts/adr-skeleton.py` (highest `adr-NNNN`
+seen plus one, so a gap is never reused), which prints it in the skeleton
+heading at Step 5.
 
 ---
 
@@ -97,7 +100,32 @@ Scan `docs/architecture/` for existing ADRs to find the next number.
 
 **Read `references/4-decide.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
 
+Once the alternatives are gathered and before asking the user to choose, run
+the options matrix and present it with the question:
+
+    python3 .claude/scripts/adr-options.py --options <file|->
+
+Write the options as a JSON list or a markdown `Option | Pros | Cons | Engine
+risk | Effort` table first. The script validates each option (a name, at least
+one pro and one con; a single option or a duplicate name is an error) and scores
+engine fit, effort and net pros minus cons, ordered, ending with a
+`RECOMMENDED:` line and its reason. Show the matrix, then let the user choose:
+it observes, it never writes the ADR and never decides for them.
+
 ## 5. Generate the ADR
+
+Generate the skeleton first and fill it, instead of starting from the template
+by hand:
+
+    python3 .claude/scripts/adr-skeleton.py --title "<title>" [--system <system>] --out docs/architecture/adr-NNNN-<slug>.md
+
+It fills only what the project already answers: the next number and title,
+Status `Proposed` with the acceptance note, today's Date and Last Verified,
+Engine (and Layer when `--system` resolves in `systems-index.md`), the ADR
+Dependencies table, and one GDD Requirements row per active TR id of the
+system. Domain, Knowledge Risk, Context, Decision and Alternatives stay
+prompts: decide those in Step 4, never let the skeleton choose. `--out` refuses
+an existing file without `--force`.
 
 **Read `references/5-generate.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
 

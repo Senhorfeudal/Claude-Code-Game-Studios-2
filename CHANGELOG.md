@@ -12,6 +12,12 @@ existing project on the older config files.
 
 **Added**
 
+- **Retrofit functional passes (batch 5).** `propagate-design-change` gains a
+  structured change digest (`change-digest.py`) and an ADR revision drafter
+  (`adr-update-draft.py`). `architecture-decision` gains an ADR skeleton
+  generator (`adr-skeleton.py`) and an options matrix (`adr-options.py`).
+  `map-systems` gains a candidate-system extractor (`system-extract.py`) and an
+  MVP slicer (`mvp-slice.py`).
 - **Retrofit functional passes (batch 3).** `story-done` gains an evidence digest
   (`story-evidence.py`) and a close planner (`story-close.py`). `lead-programmer`
   gains a code-review ledger (`code-review-ledger.py`) and a sketch index

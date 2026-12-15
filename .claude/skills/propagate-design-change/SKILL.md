@@ -3,7 +3,7 @@ name: propagate-design-change
 description: "Encontra decisões de arquitetura (ADRs) que ficaram desatualizadas por uma mudança no GDD e orienta a resolver cada uma. Use quando o usuário mudou um número ou regra em um GDD e pergunta quais ADRs ou decisões de arquitetura estão desatualizadas."
 argument-hint: "[path/to/changed-gdd.md] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/propagate-design-change/../../hooks/yaml-helper.sh" resolve_config *), Bash(git diff *), Bash(git log *), Bash(bash .claude/scripts/adr-status.sh*), Bash(bash .claude/scripts/md-section.sh *), Bash(python3 .claude/scripts/change-impact-ledger.py*), Bash(python3 .claude/scripts/propagate-check.py*), Bash(python3 .claude/scripts/impact-scan.py*)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/propagate-design-change/../../hooks/yaml-helper.sh" resolve_config *), Bash(git diff *), Bash(git log *), Bash(bash .claude/scripts/adr-status.sh*), Bash(bash .claude/scripts/md-section.sh *), Bash(python3 .claude/scripts/change-impact-ledger.py*), Bash(python3 .claude/scripts/propagate-check.py*), Bash(python3 .claude/scripts/impact-scan.py*), Bash(python3 .claude/scripts/change-digest.py*), Bash(python3 .claude/scripts/adr-update-draft.py*)
 model: sonnet
 ---
 
@@ -80,6 +80,22 @@ by construction. Read the surrounding section only when a hunk cannot be underst
 alone (a changed number whose meaning depends on the rule above it), and then only
 that section: `bash .claude/scripts/md-section.sh extract design/gdd/[file].md "[Section]"`.
 
+Build the change digest instead of reading the hunks by eye:
+
+```bash
+python3 .claude/scripts/change-digest.py --gdd design/gdd/[filename].md --base HEAD
+```
+
+It parses the same diff (with the committed-change fallback), pairs each
+removed/added line into a before → after entry with its nearest `## ` section, and
+extracts per entry the numbers changed (old → new), the backticked identifiers and
+the TR ids. It also reads `design/registry/entities.yaml` and lists the entries this
+GDD owns whose name or value appears in the changed text, with their `referenced_by`
+GDDs. `--json` prints the same data structured; `--out FILE` also writes it to a
+file. No git history: it reports that and exits 0. Reconcile its entries with your
+reading: a digest entry is evidence, and an empty digest is not a claim that nothing
+is affected.
+
 Then run the deterministic scanner and reconcile it with your reading:
 
 ```bash
@@ -109,6 +125,21 @@ Key changes affecting architecture:
 - [change likely to affect ADRs]
 ```
 
+Fill it from the digest's output, not from the raw hunks:
+
+- "Changed sections" is its `changed_sections`; "Unchanged sections" is its
+  `unchanged_sections`.
+- Under each changed section, one line per before → after entry: `[Section]:
+  [before] → [after]`, naming the numbers changed (`10 → 25`), the identifiers
+  (`walk_speed → run_speed`) and the TR ids. A removed rule reads
+  `[Section]: rule removed ("…")`; an added one `rule added ("…")`.
+- "Key changes affecting architecture" is its `key_changes`, plus your own
+  judgement when an entry changes a rule an ADR depends on.
+
+Never write "unaffected" for a section, an ADR or a system the digest did not
+touch: an empty digest means nothing changed in this diff, not that nothing is
+affected.
+
 **Other GDDs that use these facts.** When `design/registry/entities.yaml` does not
 exist or has no entries (it ships as an empty stub until `/design-system` fills it),
 skip this; the ADR check below still runs. Otherwise it records which GDDs depend on
@@ -116,6 +147,8 @@ this system's facts: search it for `source: design/gdd/[filename]`. For each ent
 whose value the diff changed, its `referenced_by:` list names the GDDs that may now
 disagree. List them under "Downstream GDDs to re-check". The scanner's downstream
 list is the starting point: confirm each GDD against the registry before listing it.
+The digest's `registry_entries` is a second input: its `referenced_by` GDDs are
+candidates too, confirmed the same way.
 
 ## Phase 4: The ADRs in scope
 
@@ -256,9 +289,23 @@ For each ADR marked Needs Review or Likely Superseded, one at a time, ask: "ADR-
 ([title]) — [status]. What would you like to do?" Options:
 
 - Mark it Superseded (I'll write the new ADR)
-- Update it in place (a small revision): note what to revise; the user edits it
+- Update it in place (a small revision): show the drafted before → after first; the user edits it
 - Keep it as it is (the change does not affect this decision)
 - Skip it for now (revisit later)
+
+**Update it in place.** Draft the revision first, never apply it:
+
+```bash
+python3 .claude/scripts/adr-update-draft.py --report /tmp/opencode/propagate-[gdd].md --adr docs/architecture/[adr-file].md --out /tmp/opencode/adr-[NNNN]-revision.md
+```
+
+It reads the ADR's Context, Decision, Consequences, ADR Dependencies and GDD
+Requirements Addressed, compares them with the changed GDD, and lists per ADR:
+Section | Line | Before (quoted) | After (proposed) | Why, for every place where
+the ADR assumption no longer matches the GDD. A Superseded ADR also gets its
+Status line and the successor placeholder (`ADR-XXXX`). Show the user each
+before → after, then the user edits the ADR: this skill never writes an ADR for
+this option.
 
 **Mark Superseded.** Ask "May I set the Status of [ADR file] to Superseded?" On yes,
 replace only the body of its `## Status` section:
