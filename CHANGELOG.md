@@ -12,6 +12,14 @@ existing project on the older config files.
 
 **Added**
 
+- **Utility tooling (batch 3).** `ai-team` gains a president decision log
+  (`ai-team.py decision/decisions`), a result digest (`ai-team.py digest`) and a
+  run-state checker (`ai-team-check.py`). `project-stage-detect` gains a
+  machine-readable stage record (`stage-record.py`), a gap-to-stage planner
+  (`stage-path.py`) and a record checker (`stage-report-check.py`).
+  `setup-engine` gains an engine doctor (`engine-doctor.py`), an upgrade
+  planner (`engine-upgrade-plan.py`) and a configuration checker
+  (`engine-config-check.py`).
 - **Retrofit functional passes (batch 5).** `propagate-design-change` gains a
   structured change digest (`change-digest.py`) and an ADR revision drafter
   (`adr-update-draft.py`). `architecture-decision` gains an ADR skeleton

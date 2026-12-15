@@ -3,7 +3,7 @@ name: setup-engine
 description: "Configura e fixa a versão da engine: web para um projeto novo, a menos que Godot, Unity ou Unreal seja nomeada. Use para escolher ou atualizar."
 argument-hint: "[engine] | [engine version] | refresh | upgrade [old-version] [new-version] | no args for guided selection"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, WebSearch, WebFetch, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/setup-engine/../../hooks/yaml-helper.sh" resolve_config *), Bash(godot --version), Bash(godot --headless --path . --import), Bash(command -v godot), Bash(uname -s), Bash(bash .claude/scripts/project-coherence.sh*), Bash(node --version), Bash(npm ci*), Bash(npm run build*), Bash(bash .claude/scripts/web-scaffold.sh*), Bash(bash .claude/scripts/web-detect.sh*), Bash(pnpm install --frozen-lockfile*), Bash(yarn install --frozen-lockfile*), Bash(yarn install --immutable*), Bash(bun install --frozen-lockfile*), Bash(pnpm run build*), Bash(yarn run build*), Bash(bun run build*), Bash(bash .claude/scripts/test-run.sh web*), Bash(bash .claude/scripts/page-shot.sh *)
+allowed-tools: Read, Glob, Grep, Write, Edit, WebSearch, WebFetch, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/setup-engine/../../hooks/yaml-helper.sh" resolve_config *), Bash(godot --version), Bash(godot --headless --path . --import), Bash(command -v godot), Bash(uname -s), Bash(bash .claude/scripts/project-coherence.sh*), Bash(python3 .claude/scripts/engine-doctor.py*), Bash(python3 .claude/scripts/engine-upgrade-plan.py*), Bash(python3 .claude/scripts/engine-config-check.py*), Bash(node --version), Bash(npm ci*), Bash(npm run build*), Bash(bash .claude/scripts/web-scaffold.sh*), Bash(bash .claude/scripts/web-detect.sh*), Bash(pnpm install --frozen-lockfile*), Bash(yarn install --frozen-lockfile*), Bash(yarn install --immutable*), Bash(bun install --frozen-lockfile*), Bash(pnpm run build*), Bash(yarn run build*), Bash(bun run build*), Bash(bash .claude/scripts/test-run.sh web*), Bash(bash .claude/scripts/page-shot.sh *)
 model: sonnet
 ---
 
@@ -135,9 +135,46 @@ If invoked as `/setup-engine refresh`:
 
 **Read `references/11-upgrade.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
 
+Before applying any upgrade, build and show the plan:
+
+```
+python3 .claude/scripts/engine-upgrade-plan.py --to <new-version>
+```
+
+Show its rows (flags, files to update, knowledge-risk change, verification) and
+get explicit approval before changing `VERSION.md`, `project.yaml` or any agent
+note. The planner never edits a file itself. The plan's `Verification after`
+commands are the post-upgrade check: run them after applying the upgrade and
+report their rows, including `NOT ASSESSED`, which is never dropped.
+
 ## 12. Output Summary
 
 **Read `references/12-output-summary.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+
+After the summary, run the engine doctor from the project root and show its rows:
+
+```
+python3 .claude/scripts/engine-doctor.py
+```
+
+Print every row together with its `FIX`, including `NOT ASSESSED` rows: a
+`NOT ASSESSED` row is printed, never dropped, because it names a check that did
+not run rather than one that passed. The doctor is advisory at the end of setup:
+report its errors and warnings, do not stop the setup on them. Run it again with
+`--strict` only when the user asks for a non-zero exit on errors.
+
+Then run the engine config checker and fix every `ERROR` it reports before the
+run is complete:
+
+```
+python3 .claude/scripts/engine-config-check.py
+```
+
+It compares the configuration files against each other (pin, engine table,
+`VERSION.md`, `deprecated-apis.md`, the legacy mirror, specialists, technology
+stack) and prints `file:line` for each row. Re-run it after each fix and finish
+when it reports no `ERROR`; `WARNING` and `INFO` rows are reported with their
+fix, not treated as blocking. `--strict` exits 1 while errors remain, for CI.
 
 ## Guardrails
 

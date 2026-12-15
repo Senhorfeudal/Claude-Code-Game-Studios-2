@@ -11,6 +11,20 @@ defaults and the packaged sector map. Pass `--root <project>` when the runner is
 invoked from the installed copy, so prototypes and results land in the project
 and not beside the script. With no `--root`, the project is taken from
 `CCGS_PROJECT_DIR` or the nearest project directory containing the command.
+
+The decision log in `production/ai-team/decisions.json` keeps every user
+decision as `D-NNN` (question, choice, optional feeding skill, status). A
+repeated question+choice merges instead of duplicating, a new choice for the
+same question supersedes the old entry, and `decisions --open` lists only the
+current ones.
+
+The digest reads `production/ai-team/results/*.md` plus the profile and reports
+each sector's verdict, open questions, next actions and one-line summary. It
+flags results with no verdict (shown as NOT ASSESSED), empty or placeholder-only
+results, duplicate sectors and results older than the plan/profile. `--write`
+saves `production/ai-team/digest.md`; only pass it after the user approved the
+write.
+
 Commands:
 
     python3 .opencode/scripts/ai-team.py --root . detect
@@ -19,6 +33,9 @@ Commands:
     python3 .opencode/scripts/ai-team.py prototype --kind game --idea "..."
     python3 .opencode/scripts/ai-team.py prototype-verdict PROCEED
     python3 .opencode/scripts/ai-team.py prototype-status
+    python3 .opencode/scripts/ai-team.py decision --add "question" --choice "option" [--feeds <skill>] [--supersede D-NNN]
+    python3 .opencode/scripts/ai-team.py decisions [--json] [--open]
+    python3 .opencode/scripts/ai-team.py digest [--json] [--write]
     python3 .opencode/scripts/ai-team.py plan --kind game --brief @design/game-brief.md
     python3 .opencode/scripts/ai-team.py status
     python3 .opencode/scripts/ai-team.py batch
@@ -72,8 +89,8 @@ def resolve_root(explicit: str | None = None) -> Path:
 def apply_root(root: Path) -> None:
     """Recompute every path global after the root has been resolved."""
     global ROOT, WORK, PLAN, STATE, BRIEF, PROFILE_MD, PROFILE_JSON
-    global IMPROVEMENTS, PROTOTYPES_DIR, PROTOTYPE_STATE, SECTORS
-    global CONFIG_CANDIDATES, WORK_MAP_CANDIDATES
+    global IMPROVEMENTS, PROTOTYPES_DIR, PROTOTYPE_STATE, SECTORS, DECISIONS
+    global RESULTS_DIR, DIGEST, CONFIG_CANDIDATES, WORK_MAP_CANDIDATES
     ROOT = root.resolve()
     WORK = ROOT / "production/ai-team"
     PLAN = WORK / "plan.json"
@@ -84,6 +101,9 @@ def apply_root(root: Path) -> None:
     IMPROVEMENTS = WORK / "improvements.md"
     PROTOTYPES_DIR = WORK / "prototypes"
     PROTOTYPE_STATE = WORK / "prototype-state.json"
+    DECISIONS = WORK / "decisions.json"
+    RESULTS_DIR = WORK / "results"
+    DIGEST = WORK / "digest.md"
     SECTORS = ROOT / ".opencode/config/ai-team-sectors.json"
     CONFIG_CANDIDATES = (
         SECTORS,
@@ -461,6 +481,471 @@ def cmd_prototype_status(_: argparse.Namespace) -> None:
     print(f"idea: {state.get('idea', '')}")
     if state.get("verdict") == "PROCEED":
         print("Ready to proceed to AI TEAM team orchestration.")
+
+
+def load_decisions() -> dict[str, Any]:
+    if not DECISIONS.is_file():
+        return {"decisions": []}
+    data = json.loads(DECISIONS.read_text(encoding="utf-8"))
+    data.setdefault("decisions", [])
+    return data
+
+
+def decision_key(text: str) -> str:
+    """Case- and whitespace-insensitive identity for a question or choice."""
+    return " ".join(text.split()).casefold()
+
+
+def next_decision_id(entries: list[dict[str, Any]]) -> str:
+    numbers = [
+        int(match.group(1))
+        for entry in entries
+        if (match := re.fullmatch(r"D-(\d+)", str(entry.get("id", ""))))
+    ]
+    return f"D-{max(numbers, default=0) + 1:03d}"
+
+
+def cmd_decision(args: argparse.Namespace) -> None:
+    data = load_decisions()
+    entries = data["decisions"]
+    question = " ".join(args.add.split())
+    choice = " ".join(args.choice.split())
+    if not question or not choice:
+        raise SystemExit("--add and --choice must not be empty")
+
+    target = None
+    if args.supersede:
+        target = next((e for e in entries if e.get("id") == args.supersede), None)
+        if target is None:
+            known = ", ".join(str(e.get("id", "?")) for e in entries) or "none"
+            raise SystemExit(f"unknown decision {args.supersede}; known: {known}")
+
+    key = decision_key(question)
+    entry = next(
+        (
+            e for e in entries
+            if e.get("status") == "open"
+            and decision_key(str(e.get("question", ""))) == key
+            and decision_key(str(e.get("choice", ""))) == decision_key(choice)
+        ),
+        None,
+    )
+    merged = entry is not None
+    if entry is None:
+        entry = {
+            "id": next_decision_id(entries),
+            "date": datetime.now(UTC).isoformat(),
+            "question": question,
+            "choice": choice,
+            "feeds": args.feeds,
+            "status": "open",
+        }
+        entries.append(entry)
+    elif args.feeds:
+        entry["feeds"] = args.feeds
+
+    superseded: list[str] = []
+    for old in entries:
+        if old is entry or old.get("status") != "open":
+            continue
+        if decision_key(str(old.get("question", ""))) == key:
+            old["status"] = "superseded"
+            old["supersededBy"] = entry["id"]
+            superseded.append(str(old["id"]))
+    if target is not None and target is not entry and target.get("status") != "superseded":
+        target["status"] = "superseded"
+        target["supersededBy"] = entry["id"]
+        superseded.append(str(target["id"]))
+
+    write_json(DECISIONS, data)
+    action = "merged" if merged else "added"
+    feeds = f" -> {entry['feeds']}" if entry.get("feeds") else ""
+    print(f"DECISION {entry['id']} {action}: {entry['question']} => {entry['choice']}{feeds}")
+    for old_id in superseded:
+        print(f"SUPERSEDED {old_id} by {entry['id']}")
+
+
+def cmd_decisions(args: argparse.Namespace) -> None:
+    entries = load_decisions()["decisions"]
+    if args.open:
+        entries = [e for e in entries if e.get("status") == "open"]
+    if args.json:
+        print(json.dumps({"decisions": entries}, ensure_ascii=False, indent=2))
+        return
+    if not entries:
+        print("NO_DECISIONS" + (" open" if args.open else ""))
+        return
+    for entry in entries:
+        feeds = f" -> {entry['feeds']}" if entry.get("feeds") else ""
+        date = str(entry.get("date", ""))[:10]
+        print(
+            f"{entry.get('id', '?')} [{entry.get('status', 'open')}] {date} "
+            f"{entry.get('question', '')} => {entry.get('choice', '')}{feeds}"
+        )
+        if entry.get("supersededBy"):
+            print(f"  superseded by {entry['supersededBy']}")
+
+
+VERDICT_RE = re.compile(r"\b(NOT ASSESSED|PASS|CONCERNS|FAIL|READY|BLOCKED)\b", re.IGNORECASE)
+HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.*)$")
+BULLET_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+PLACEHOLDER_RE = re.compile(
+    r"^(?:tbd|todo|n/?a|none|nothing|placeholder|pending|\.\.\.|…|-+|--|<[^>]+>)$",
+    re.IGNORECASE,
+)
+GENERIC_SECTORS = {"result", "results", "report", "summary", "index", "output", "final", "digest"}
+
+
+def slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def clean_line(line: str) -> str:
+    """Strip list markers and surrounding markdown emphasis from a line."""
+    text = BULLET_RE.sub("", line.strip())
+    return text.strip("*_` ")
+
+
+def unique(items: list[str]) -> list[str]:
+    seen: set[str] = set()
+    ordered = []
+    for item in items:
+        key = " ".join(item.split()).casefold()
+        if key and key not in seen:
+            seen.add(key)
+            ordered.append(item)
+    return ordered
+
+
+def section_bodies(lines: list[str]) -> list[tuple[str, list[str]]]:
+    """(lowercase heading, body lines) per heading, in document order."""
+    sections: list[tuple[str, list[str]]] = []
+    open_bodies: list[tuple[int, list[str]]] = []
+    for line in lines:
+        match = HEADING_RE.match(line)
+        if match:
+            level = len(match.group(1))
+            open_bodies = [(lvl, body) for lvl, body in open_bodies if lvl < level]
+            body: list[str] = []
+            sections.append((match.group(2).strip().lower(), body))
+            open_bodies.append((level, body))
+            continue
+        for _, body in open_bodies:
+            body.append(line)
+    return sections
+
+
+def matching_section_lines(
+    sections: list[tuple[str, list[str]]], pattern: str
+) -> list[str]:
+    lines: list[str] = []
+    for title, body in sections:
+        if re.search(pattern, title):
+            lines.extend(body)
+    return lines
+
+
+def extract_verdict(lines: list[str]) -> str | None:
+    """Find the verdict tolerantly: a verdict line first, then a bare keyword line."""
+    for line in lines:
+        if "verdict" not in line.lower():
+            continue
+        match = VERDICT_RE.search(line)
+        if match:
+            return " ".join(match.group(1).upper().split())
+    for line in lines:
+        if HEADING_RE.match(line):
+            continue
+        text = clean_line(line).rstrip(".:!")
+        if VERDICT_RE.fullmatch(text):
+            return " ".join(text.upper().split())
+    return None
+
+
+def extract_questions(lines: list[str], sections: list[tuple[str, list[str]]]) -> list[str]:
+    found = [
+        clean_line(line)
+        for line in matching_section_lines(sections, r"open questions?|^questions?$")
+        if not HEADING_RE.match(line)
+    ]
+    found.extend(
+        clean_line(line)
+        for line in lines
+        if not HEADING_RE.match(line) and clean_line(line).endswith("?")
+    )
+    return [text for text in unique(found) if text and not PLACEHOLDER_RE.match(text)]
+
+
+def extract_next_actions(lines: list[str], sections: list[tuple[str, list[str]]]) -> list[str]:
+    found = [
+        clean_line(line)
+        for line in matching_section_lines(sections, r"next (?:steps?|actions?)")
+        if not HEADING_RE.match(line)
+    ]
+    for line in lines:
+        match = re.match(
+            r"^\s*(?:next (?:step|action)|action)\s*[:\-]\s*(.+)$", line, re.IGNORECASE
+        )
+        if match:
+            found.append(clean_line(match.group(1)))
+    return [text for text in unique(found) if text and not PLACEHOLDER_RE.match(text)]
+
+
+def extract_summary(lines: list[str], sections: list[tuple[str, list[str]]]) -> str:
+    candidates = [
+        clean_line(line)
+        for line in matching_section_lines(sections, r"summary|overview")
+        if not HEADING_RE.match(line)
+    ]
+    candidates.extend(
+        clean_line(line)
+        for line in lines
+        if not HEADING_RE.match(line)
+    )
+    for text in candidates:
+        text = re.sub(r"^(?:summary|overview)\s*[:\-]\s*", "", text, flags=re.IGNORECASE)
+        if not text or text.endswith("?") or text.startswith("|"):
+            continue
+        if PLACEHOLDER_RE.match(text):
+            continue
+        if re.match(
+            r"^(?:verdict|status|sector|result|kind|date|owner|profile)\b",
+            text,
+            re.IGNORECASE,
+        ):
+            continue
+        if VERDICT_RE.fullmatch(text.rstrip(".:! ")):
+            continue
+        return text if len(text) <= 140 else text[:137].rstrip() + "..."
+    return ""
+
+
+def placeholder_only(lines: list[str]) -> bool:
+    """True when a result has only headings, blanks and placeholder tokens."""
+    for line in lines:
+        if HEADING_RE.match(line):
+            continue
+        text = clean_line(line)
+        if not text or PLACEHOLDER_RE.match(text):
+            continue
+        return False
+    return True
+
+
+def sector_for(path: Path, lines: list[str]) -> str:
+    """Sector id from the file name, falling back to the first heading."""
+    stem = slug(path.stem)
+    stem = re.sub(r"^\d+-", "", stem)
+    stem = re.sub(r"^(?:results?|sector)-", "", stem)
+    stem = re.sub(r"-(?:results?|reports?|summary|output|final|digest)$", "", stem)
+    if stem and stem not in GENERIC_SECTORS:
+        return stem
+    for line in lines:
+        match = HEADING_RE.match(line)
+        if not match:
+            continue
+        heading = re.sub(
+            r"-(?:results?|reports?|summary|output|final|digest)$",
+            "",
+            slug(match.group(2)),
+        )
+        if heading and heading not in GENERIC_SECTORS:
+            return heading
+    return stem or slug(path.stem) or path.stem.lower()
+
+
+def result_reference_mtime() -> tuple[float, Path] | None:
+    """Newest plan/profile timestamp; older results are stale."""
+    candidates = [
+        (path.stat().st_mtime, path)
+        for path in (PLAN, PROFILE_JSON, PROFILE_MD)
+        if path.is_file()
+    ]
+    return max(candidates) if candidates else None
+
+
+def collect_result(
+    path: Path,
+    lines: list[str],
+    sector: str,
+    reference: tuple[float, Path] | None,
+    by_sector: dict[str, list[Path]],
+) -> dict[str, Any]:
+    verdict = extract_verdict(lines)
+    sections = section_bodies(lines)
+    mtime = path.stat().st_mtime
+    flags: list[str] = []
+    if verdict is None:
+        flags.append("no verdict line")
+    if placeholder_only(lines):
+        flags.append("empty or placeholder-only result")
+    if reference is not None and mtime < reference[0]:
+        flags.append(f"older than {reference[1].relative_to(ROOT)}")
+    siblings = sorted(p.name for p in by_sector.get(sector, []) if p != path)
+    if siblings:
+        flags.append(f"duplicate sector (also {', '.join(siblings)})")
+    return {
+        "file": str(path.relative_to(ROOT)),
+        "sector": sector,
+        "verdict": verdict or "NOT ASSESSED",
+        "verdictFound": verdict is not None,
+        "openQuestions": extract_questions(lines, sections),
+        "nextActions": extract_next_actions(lines, sections),
+        "summary": extract_summary(lines, sections),
+        "modifiedAt": datetime.fromtimestamp(mtime, UTC).isoformat(),
+        "flags": flags,
+    }
+
+
+def build_digest() -> dict[str, Any]:
+    paths = sorted(RESULTS_DIR.glob("*.md")) if RESULTS_DIR.is_dir() else []
+    parsed = []
+    for path in paths:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        parsed.append((path, lines, sector_for(path, lines)))
+    by_sector: dict[str, list[Path]] = {}
+    for path, _, sector in parsed:
+        by_sector.setdefault(sector, []).append(path)
+    reference = result_reference_mtime()
+    entries = [
+        collect_result(path, lines, sector, reference, by_sector)
+        for path, lines, sector in parsed
+    ]
+    entries.sort(key=lambda entry: (entry["sector"], entry["file"]))
+    not_assessed = sorted(
+        {entry["sector"] for entry in entries if entry["verdict"] == "NOT ASSESSED"}
+    )
+    verdicts: dict[str, int] = {}
+    for entry in entries:
+        verdicts[entry["verdict"]] = verdicts.get(entry["verdict"], 0) + 1
+    return {
+        "generatedAt": datetime.now(UTC).isoformat(),
+        "profile": load_profile(),
+        "reference": str(reference[1].relative_to(ROOT)) if reference else None,
+        "summary": {
+            "results": len(entries),
+            "sectors": len(by_sector),
+            "verdicts": verdicts,
+        },
+        "notAssessed": not_assessed,
+        "results": entries,
+    }
+
+
+def digest_rows(entries: list[dict[str, Any]]) -> list[tuple[str, str, str, str]]:
+    rows = []
+    for entry in entries:
+        action = entry["nextActions"][0] if entry["nextActions"] else "-"
+        if len(action) > 60:
+            action = action[:57].rstrip() + "..."
+        rows.append((entry["sector"], entry["verdict"], str(len(entry["openQuestions"])), action))
+    return rows
+
+
+def format_table(headers: tuple[str, ...], rows: list[tuple[str, ...]]) -> list[str]:
+    widths = [
+        max([len(headers[index])] + [len(row[index]) for row in rows])
+        for index in range(len(headers))
+    ]
+
+    def render(cells: tuple[str, ...]) -> str:
+        return "  ".join(
+            cell.ljust(widths[index]) for index, cell in enumerate(cells)
+        ).rstrip()
+
+    separator = tuple("-" * width for width in widths)
+    return [render(headers), render(separator)] + [render(row) for row in rows]
+
+
+def markdown_table(rows: list[tuple[str, str, str, str]]) -> list[str]:
+    def cell(text: str) -> str:
+        return text.replace("|", "\\|")
+
+    lines = ["| Sector | Verdict | Open questions | Next action |", "|---|---|---|---|"]
+    lines.extend(f"| {cell(a)} | {cell(b)} | {cell(c)} | {cell(d)} |" for a, b, c, d in rows)
+    return lines
+
+
+def print_digest(digest: dict[str, Any]) -> None:
+    entries = digest["results"]
+    if not entries:
+        print("NO_RESULTS — production/ai-team/results/ has no *.md files")
+        return
+    summary = digest["summary"]
+    print(f"DIGEST {summary['results']} result(s) — {summary['sectors']} sector(s)")
+    profile = digest["profile"]
+    if profile:
+        print(f"PROFILE {profile.get('kind', 'project')}: {profile.get('idea', 'UNVERIFIED')}")
+    if digest["reference"]:
+        print(f"REFERENCE {digest['reference']}")
+    headers = ("Sector", "Verdict", "Open questions", "Next action")
+    for line in format_table(headers, digest_rows(entries)):
+        print(line)
+    if digest["notAssessed"]:
+        print(f"NOT ASSESSED: {', '.join(digest['notAssessed'])}")
+    flagged = [(entry["file"], flag) for entry in entries for flag in entry["flags"]]
+    if flagged:
+        print("FLAGS")
+        for file, flag in flagged:
+            print(f"- {file}: {flag}")
+    questions = [
+        (entry["sector"], question)
+        for entry in entries
+        for question in entry["openQuestions"]
+    ]
+    if questions:
+        print("OPEN QUESTIONS")
+        for sector, question in questions:
+            print(f"- {sector}: {question}")
+
+
+def write_digest(digest: dict[str, Any]) -> None:
+    entries = digest["results"]
+    lines = [
+        "# AI TEAM digest",
+        "",
+        f"Generated: {digest['generatedAt']}",
+    ]
+    profile = digest["profile"]
+    if profile:
+        lines.append(
+            f"Profile: {profile.get('kind', 'project')} — {profile.get('idea', 'UNVERIFIED')}"
+        )
+    if digest["reference"]:
+        lines.append(f"Reference: {digest['reference']}")
+    lines.extend(["", *markdown_table(digest_rows(entries)), ""])
+    if digest["notAssessed"]:
+        lines.extend(["## NOT ASSESSED", ""])
+        lines.extend(f"- {sector}" for sector in digest["notAssessed"])
+        lines.append("")
+    flagged = [(entry["file"], flag) for entry in entries for flag in entry["flags"]]
+    if flagged:
+        lines.extend(["## Flags", ""])
+        lines.extend(f"- `{file}`: {flag}" for file, flag in flagged)
+        lines.append("")
+    questions = [
+        (entry["sector"], question)
+        for entry in entries
+        for question in entry["openQuestions"]
+    ]
+    if questions:
+        lines.extend(["## Open questions", ""])
+        lines.extend(f"- **{sector}**: {question}" for sector, question in questions)
+        lines.append("")
+    DIGEST.parent.mkdir(parents=True, exist_ok=True)
+    DIGEST.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+
+
+def cmd_digest(args: argparse.Namespace) -> None:
+    digest = build_digest()
+    if args.write:
+        write_digest(digest)
+    if args.json:
+        print(json.dumps(digest, ensure_ascii=False, indent=2))
+        return
+    if args.write:
+        print(f"DIGEST_WRITTEN {DIGEST.relative_to(ROOT)}")
+    print_digest(digest)
 
 
 def select_sectors(
@@ -867,6 +1352,32 @@ def main() -> None:
 
     prototype_status = sub.add_parser("prototype-status")
     prototype_status.set_defaults(func=cmd_prototype_status)
+
+    decision = sub.add_parser("decision")
+    decision.add_argument(
+        "--add", required=True, metavar="QUESTION",
+        help="the question the user answered",
+    )
+    decision.add_argument("--choice", required=True, help="the user's chosen option")
+    decision.add_argument("--feeds", help="skill or sector that consumes this decision")
+    decision.add_argument(
+        "--supersede", metavar="D-NNN",
+        help="mark this older decision superseded by the new one",
+    )
+    decision.set_defaults(func=cmd_decision)
+
+    decisions = sub.add_parser("decisions")
+    decisions.add_argument("--json", action="store_true", help="print the decision log as JSON")
+    decisions.add_argument("--open", action="store_true", help="list only current (open) decisions")
+    decisions.set_defaults(func=cmd_decisions)
+
+    digest = sub.add_parser("digest")
+    digest.add_argument("--json", action="store_true", help="print the digest as JSON")
+    digest.add_argument(
+        "--write", action="store_true",
+        help="save production/ai-team/digest.md (only after the user approved the write)",
+    )
+    digest.set_defaults(func=cmd_digest)
 
     detect = sub.add_parser("detect")
     detect.set_defaults(func=cmd_detect)

@@ -3,7 +3,7 @@ name: project-stage-detect
 description: "Analisa o estado do projeto, detecta o estágio, identifica lacunas, recomenda próximos passos. 'Onde estamos no desenvolvimento?'"
 argument-hint: "[optional: role filter like 'programmer' or 'designer']"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Bash(bash "*/.claude/skills/project-stage-detect/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/artifact-check.sh), Bash(bash ".claude/scripts/artifact-check.sh"), Bash(bash ./.claude/scripts/artifact-check.sh), Bash(bash .claude/scripts/artifact-check.sh *), Bash(bash ".claude/scripts/artifact-check.sh" *), Bash(bash ./.claude/scripts/artifact-check.sh *)
+allowed-tools: Read, Glob, Grep, Write, Bash(bash "*/.claude/skills/project-stage-detect/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/artifact-check.sh), Bash(bash ".claude/scripts/artifact-check.sh"), Bash(bash ./.claude/scripts/artifact-check.sh), Bash(bash .claude/scripts/artifact-check.sh *), Bash(bash ".claude/scripts/artifact-check.sh" *), Bash(bash ./.claude/scripts/artifact-check.sh *), Bash(python3 .claude/scripts/stage-record.py), Bash(python3 .claude/scripts/stage-record.py *), Bash(python3 .claude/scripts/stage-path.py), Bash(python3 .claude/scripts/stage-path.py *), Bash(python3 .claude/scripts/stage-report-check.py), Bash(python3 .claude/scripts/stage-report-check.py *)
 model: haiku
 # Read-only diagnostic skill — no specialist agent delegation needed
 ---
@@ -80,6 +80,20 @@ checks can tell you.
 It reports observations only — this skill still decides what stage those
 observations imply, and the tier still governs which absences are gaps at all
 (see the workflow-tier note below).
+
+**Then record the stage deterministically:**
+
+```
+Bash: python3 .claude/scripts/stage-record.py --root .
+```
+
+It applies the stage table from step 2 to the tree (using
+`project-state.sh`/`artifact-check.sh` when the project has them) and prints
+the stage, the evidence rows, contradictions, a confidence and the gaps to the
+next stage. Present its evidence and contradictions instead of re-deriving
+them. `--write` saves the same record to
+`production/session-state/project-stage.json`; `--json` prints it as JSON. It
+never edits `project.yaml`.
 
 Then analyze what the script cannot: content quality, counts it does not
 track, and the judgement calls.
@@ -160,6 +174,13 @@ Based on scanned artifacts, determine stage. Check `project.stage` in `project.y
 | **Polish** | Explicit only (set by `/gate-check` Production → Polish gate) |
 | **Release** | Explicit only (set by `/gate-check` Polish → Release gate) |
 
+The record from step 1 already applies this table row by row: `observed_stage`
+is the artifact reading, `configured` is the explicit override (with `agrees`),
+and `stage` is the configured value when one is valid, else the observed one.
+Quote its evidence rows and contradictions in the report instead of re-scanning;
+where they fit more than one stage, that ambiguity is what Stage Confidence
+CONCERNS is for (step 4).
+
 ### 3. Collaborative Gap Identification
 
 **Surface gaps per the resolved workflow tier:**
@@ -170,6 +191,22 @@ Based on scanned artifacts, determine stage. Check `project.stage` in `project.y
 - **`minimal`** — a `design/game-brief.md` + engine present is the normal state. Do not flag
   absent GDDs, art bible, UX specs, ADRs, epics or sprint plans as gaps: the brief's build
   order is the plan, and the expected next step is code.
+
+**Build the list with the planner, not by hand:**
+
+```
+Bash: python3 .claude/scripts/stage-path.py --root .
+```
+
+It lists exactly the required artifacts missing for the next stage (or
+`--target <systems-design|technical-setup|pre-production|production|polish|release>`),
+each with the skill that produces it, in dependency order, and ends with
+`READY` or `BLOCKED by [n] artifacts` plus the shortest path as a numbered list.
+Turn its `missing` rows into the gap list below (one clarifying question per
+artifact you cannot rule out) and its numbered path into Recommended Next Steps
+(step 4). It only observes: it never creates a file or changes the stage. A
+target earlier than the current stage prints `already past [stage]` and lists
+nothing.
 
 A missing-file list says nothing of intent, so ask clarifying questions (only
 for gaps the tier above says to surface):
@@ -191,6 +228,7 @@ Use template: `.claude/docs/templates/project-stage-report.md`
 
 **Date**: [date]
 **Stage**: [Concept/Systems Design/Technical Setup/Pre-Production/Production/Polish/Release]
+**Record**: production/session-state/project-stage.json (written by `stage-record.py`)
 **Stage Confidence**: [PASS — clearly detected / CONCERNS — ambiguous signals / NOT ASSESSED — a check the stage depends on did not run / FAIL — critical gaps block progress]
 
 ## Completeness Overview
@@ -201,12 +239,33 @@ Use template: `.claude/docs/templates/project-stage-report.md`
 - Tests: [X%] ([coverage estimate])
 
 ## Gaps Identified
+[stage-path.py `missing` rows, in path order: artifact + skill + clarifying question]
 1. [Gap description + clarifying question]
 2. [Gap description + clarifying question]
 
 ## Recommended Next Steps
+[stage-path.py numbered path, then the role filter below]
 [Priority-ordered list based on stage and role]
 ```
+
+The record is the reusable half of this report: `/gate-check` (auto-detect) and
+`/start` may read `production/session-state/project-stage.json` instead of
+re-running the detection, as long as it reflects the current tree. Regenerate
+it with `python3 .claude/scripts/stage-record.py --write` when it is stale; a
+missing record is never an error, they fall back to detecting.
+
+**Check the record before presenting the report:**
+
+```
+Bash: python3 .claude/scripts/stage-report-check.py --record production/session-state/project-stage.json --root .
+```
+
+Every ERROR is a stage claim the evidence does not back: fix the record (or the
+report) before showing either. Warnings name a confidence its own rows do not
+support, or a completeness count that does not add up; say why in the report.
+`--strict` exits 1 on errors, and `--report <file>` checks the written markdown
+report instead of the record. If no record exists yet, write it first with
+`stage-record.py --write` (session state, not a deliverable).
 
 **Stage Confidence — first match wins:** **FAIL** if critical gaps block
 progress; else **CONCERNS** if the signals that were gathered are ambiguous —

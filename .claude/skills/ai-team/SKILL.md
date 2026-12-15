@@ -183,6 +183,34 @@ After the user has played it, ask with the question tool:
 Never mark PROCEED without a real play session. Without a browser on this
 device, the smoke check reports `NOT ASSESSED`; do not pretend it passed.
 
+## 2c. Decision log — record every user decision
+
+Every answer the user gives during the run is a decision. Record it in
+`production/ai-team/decisions.json` as soon as it is made: batch or sector
+choices, the prototype verdict, profile answers the user changed from the
+proposed value, and any answer that changes what a batch does.
+
+```bash
+python3 "$RUNNER" --root "$PROJECT_ROOT" decision \
+  --add "<the question asked>" --choice "<the user's answer>" \
+  [--feeds <team-skill or sector>] [--supersede D-NNN]
+```
+
+The runner assigns `D-NNN` ids: a repeated question+choice merges into the same
+entry instead of duplicating it, and a new choice for the same question marks
+the previous entry `superseded`. List the log with:
+
+```bash
+python3 "$RUNNER" --root "$PROJECT_ROOT" decisions [--open] [--json]
+```
+
+At the start of every batch read `decisions --open` and pass those decisions
+into the batch context. If a new answer contradicts an earlier open decision,
+do not apply it silently: show the earlier decision (`D-NNN: question =>
+choice`) and the new answer to the user, ask which one wins, and only then
+record the answer (with `--supersede D-NNN` when the new one wins). A skipped
+or dismissed question is not a decision and is never recorded.
+
 ## 3. Phase and work queue — before sector selection
 
 Run `python3 "$RUNNER" --root "$PROJECT_ROOT" phase`. It reads project artifacts and reports the detected
@@ -258,6 +286,11 @@ Do **not** create sector sessions and do **not** pass a `/team-*` id to
 `subagent`. The team skills are orchestrators themselves: they run inline here
 and delegate their specialist passes to subagents.
 
+Before each batch, run
+`python3 "$RUNNER" --root "$PROJECT_ROOT" decisions --open` and include the
+listed decisions in the batch context; record every user answer with the
+`decision` command (section 2c).
+
 For each batch shown by `python3 "$RUNNER" --root "$PROJECT_ROOT" status`:
 
 1. Run `python3 "$RUNNER" --root "$PROJECT_ROOT" batch [--number N]`. It prints the exact instructions
@@ -290,6 +323,24 @@ After the last batch, run:
 python3 "$RUNNER" --root "$PROJECT_ROOT" report
 ```
 
+Build the digest first and consolidate from it:
+
+```bash
+python3 "$RUNNER" --root "$PROJECT_ROOT" digest
+```
+
+The digest table lists every result as Sector | Verdict | Open questions | Next
+action, and flags a missing verdict (shown as `NOT ASSESSED`), an empty or
+placeholder-only result, a duplicate sector and a result older than the
+plan/profile. Use it as the index into the result files. Every `NOT ASSESSED`
+sector it names is carried into the final report with its reason; never
+summarize it away as if it had passed. When the digest is right, ask "May I
+write this to `production/ai-team/digest.md`?" and only after a yes run:
+
+```bash
+python3 "$RUNNER" --root "$PROJECT_ROOT" digest --write
+```
+
 Then read `.claude/agents/president.md` in full and perform its pass **inline in
 this main chat**. The president reads `plan.json`, `state.json` and every result
 file, and returns the consolidated report with Run, Sector results, Decisions
@@ -309,6 +360,19 @@ Write `production/ai-team/consolidated.md` only after "May I write this to
 `production/ai-team/consolidated.md`?" is answered yes.
 
 ## 7. Verdict
+
+Before printing the final verdict, run the checker on the real run files:
+
+```bash
+python3 .claude/scripts/ai-team-check.py --root "$PROJECT_ROOT" --strict
+```
+
+An `ERROR` row means the run is **not** `COMPLETE`: name the error (its
+`file:line` and message) in the verdict and keep the verdict at `CONCERNS` or
+`NOT ASSESSED` until it is fixed. Warnings never block the verdict, but name
+them too when they touch a sector's result. The checker validates the profile,
+the prototype gate, the sector owners, the result files and the decision log;
+it never edits anything.
 
 End with `Verdict: COMPLETE` only when every planned sector has a result and no
 decision is open. Use `CONCERNS` when results exist but need user decisions, and
