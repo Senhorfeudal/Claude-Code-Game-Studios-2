@@ -3,7 +3,7 @@ name: consistency-check
 description: "Varre GDDs contra o registro de entidades em busca de conflitos entre documentos. Abordagem grep-first mira seções conflitantes, stats diferentes."
 argument-hint: "[full | since-last-review | entity:<name> | item:<name>]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(bash "*/.claude/skills/consistency-check/../../hooks/yaml-helper.sh" resolve_config *), Bash(git log *), Bash(bash .claude/scripts/registry.sh validate*), Bash(python3 .claude/scripts/consistency-ledger.py *), Bash(python3 .claude/scripts/consistency-report-check.py *), Bash(python3 .claude/scripts/registry-reconcile.py *)
+allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(bash "*/.claude/skills/consistency-check/../../hooks/yaml-helper.sh" resolve_config *), Bash(git log *), Bash(bash .claude/scripts/registry.sh validate*), Bash(python3 .claude/scripts/consistency-ledger.py *), Bash(python3 .claude/scripts/consistency-report-check.py *), Bash(python3 .claude/scripts/registry-reconcile.py *), Bash(python3 .claude/scripts/conflict-miner.py *)
 model: sonnet
 ---
 
@@ -127,6 +127,31 @@ A scan of nothing finds no conflicts, and that is not a PASS.
 ---
 
 ## Phase 3: Grep-First Conflict Scan
+
+### 3-0: Run the Miner First
+
+Run the deterministic miner before any manual grep:
+
+```bash
+python3 .claude/scripts/conflict-miner.py --root .
+```
+
+It reads `design/registry/entities.yaml`, greps each registered name across the
+in-scope GDDs, takes the nearest number on each citing line (dates and TR ids
+are never read as values) and clusters the citations by value. Use its
+`CONFLICT` rows as the scan set: each row already carries the entity, the
+registry value, every citing `GDD:line` with the value it states, a severity
+(`blocking` when every citing GDD is accepted/approved, `warning` otherwise)
+and the suggested authoritative GDD (the registry `source`).
+
+It only compares the nearest number, so the manual checks below still cover
+what it cannot decide: categorical attributes, stack rules, formula variable
+names, the `standard`-tier section filter and mentions that state no number.
+In `since-last-review` mode, keep only rows whose citations are in the in-scope
+GDDs. A miner row is an observation, not a verdict: confirm each one with
+context in Phase 4 before reporting it. `--json` emits the same rows
+machine-readable and `--entity <name>` (repeatable) narrows the run to named
+entries.
 
 For each registered entry, grep every in-scope GDD for the entry's name.
 Do NOT do full reads — extract only the matching lines and their immediate

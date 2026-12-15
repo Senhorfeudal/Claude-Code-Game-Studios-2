@@ -3,7 +3,7 @@ name: vertical-slice
 description: "Validação de pré-produção — build ponta a ponta para confirmar que o loop completo é viável antes de comprometer com a Produção. Depois de GDDs, arquitetura, specs de UX."
 argument-hint: "[--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/vertical-slice/../../hooks/yaml-helper.sh" resolve_config *), Bash(python3 .claude/scripts/vertical-slice-ledger.py*), Bash(python3 .claude/scripts/vertical-slice-check.py*), Bash(python3 .claude/scripts/vertical-slice-evidence.py*)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/vertical-slice/../../hooks/yaml-helper.sh" resolve_config *), Bash(python3 .claude/scripts/slice-scope.py*), Bash(python3 .claude/scripts/vertical-slice-ledger.py*), Bash(python3 .claude/scripts/vertical-slice-check.py*), Bash(python3 .claude/scripts/vertical-slice-evidence.py*)
 model: sonnet
 ---
 
