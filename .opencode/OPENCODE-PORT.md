@@ -91,6 +91,11 @@ python3 .opencode/scripts/generate-opencode-layer.py
   not enforced runtime features.
 - **`@path` imports** in upstream docs are not expanded by OpenCode; read the
   referenced file with `read` when a skill asks for it.
+- **Framework scripts in a global install.** A skill that names
+  `.claude/scripts/<name>` resolves it from the project first, then from
+  `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/.claude/scripts/<name>`. When
+  neither exists the skill reports `NOT ASSESSED` naming the script; it never
+  skips a validation silently.
 
 ## Keyless lanes
 

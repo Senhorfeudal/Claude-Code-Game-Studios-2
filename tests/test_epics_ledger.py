@@ -192,5 +192,50 @@ class EpicsLedgerTests(unittest.TestCase):
             self.assertEqual(data["folders"], 1)
 
 
+    def test_scan_builds_the_ledger_from_the_epic(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write(root, "docs/architecture/adr-0003-combat.md", "# ADR-0003\n\n## Status\nAccepted\n")
+            write(root, "docs/architecture/adr-0004-ai.md", "# ADR-0004\n\n## Status\nProposed\n")
+            write(root, "production/epics/combat/story-001.md", "# story\n")
+            write(
+                root,
+                "production/epics/combat/EPIC.md",
+                "# Epic: Combat\n\n"
+                "> **Layer**: Core\n"
+                "> **GDD**: design/gdd/combat.md\n"
+                "> **Status**: Ready\n"
+                "> **Stories**: 1\n\n"
+                "## Governing ADRs\n"
+                "| ADR | Decision Summary | Engine Risk |\n"
+                "|---|---|---|\n"
+                "| ADR-0003: hitbox | one line | LOW |\n\n"
+                "## GDD Requirements\n"
+                "| TR-ID | Requirement | ADR Coverage |\n"
+                "|-------|-------------|--------------|\n"
+                "| TR-combat-001 | hitbox | ADR-0003 ✅ |\n"
+                "| TR-combat-002 | aim | ❌ No ADR (ADR-0004 Proposed) |\n",
+            )
+            result = run("scan", "--root", str(root), "--write")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            ledger = json.loads(
+                (root / "production/epics/combat/epic-ledger.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(ledger["epic"], "combat")
+            self.assertEqual(ledger["system"], "Combat")
+            self.assertEqual(ledger["stories"], 1)
+            self.assertIn("ADR-0003", ledger["adrs"])
+            statuses = {item["tr"]: item["status"] for item in ledger["requirements"]}
+            self.assertEqual(
+                statuses, {"TR-combat-001": "covered", "TR-combat-002": "untraced"}
+            )
+
+    def test_scan_without_epics_is_not_assessed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            result = run("scan", "--root", temporary)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("NOT ASSESSED", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

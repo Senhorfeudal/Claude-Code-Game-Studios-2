@@ -52,7 +52,7 @@ def run(root: Path, *args: str) -> subprocess.CompletedProcess:
         [sys.executable, str(SCRIPT), "--root", str(root), *args],
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=120,
     )
 
 

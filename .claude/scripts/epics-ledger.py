@@ -36,12 +36,15 @@ a previously untraced TR that is absent from the new ledger is listed under
 `resolved` with its `resolved_in` date.
 
 Usage:
+    python3 .claude/scripts/epics-ledger.py scan --root . --write
     python3 .claude/scripts/epics-ledger.py diff production/epics/combat/epic-ledger.json
     python3 .claude/scripts/epics-ledger.py diff NEW.json --previous OLD.json --write
     python3 .claude/scripts/epics-ledger.py status
     python3 .claude/scripts/epics-ledger.py check-index
 
-`check-index` observes and never edits `production/epics/index.md`.
+`scan` builds each ledger from its EPIC.md (never hand-written), so the JSON
+cannot be silently skipped; it exits 2 with `NOT ASSESSED` when there is no
+epic. `check-index` observes and never edits `production/epics/index.md`.
 """
 
 from __future__ import annotations
@@ -51,6 +54,7 @@ import json
 import re
 import sys
 from collections import defaultdict
+from datetime import date
 from pathlib import Path
 
 COVERED = "covered"
@@ -391,9 +395,134 @@ def check_index(root: Path, as_json: bool) -> int:
     return 0
 
 
+def adr_statuses(root: Path) -> dict[str, str]:
+    """ADR id -> Status word, for the coverage cell's named ADRs."""
+    statuses: dict[str, str] = {}
+    directory = root / "docs/architecture"
+    if not directory.is_dir():
+        return statuses
+    for path in directory.rglob("*.md"):
+        match = re.search(r"ADR[-_ ]?(\d{3,4})", path.name, re.IGNORECASE)
+        if not match:
+            continue
+        adr = f"ADR-{int(match.group(1)):04d}"
+        text = path.read_text(encoding="utf-8", errors="replace")
+        found = re.search(r"^#+\s+Status\s*(.*)$", text, re.MULTILINE | re.IGNORECASE)
+        value = found.group(1).strip().strip("`") if found else ""
+        if not value:
+            statuses[adr] = "NO STATUS"
+            continue
+        for candidate in ("Accepted", "Proposed", "Deprecated", "Superseded"):
+            if candidate.lower() in value.lower():
+                statuses[adr] = candidate
+                break
+        else:
+            statuses[adr] = value.split("|")[0].strip() or "NO STATUS"
+    return statuses
+
+
+def parse_epic(path: Path, adr_status: dict[str, str]) -> dict:
+    """Build one epic's ledger from its EPIC.md."""
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    header: dict[str, str] = {}
+    for line in lines:
+        match = re.match(
+            r"^>\s*\*\*(Layer|GDD|Architecture Module|Status|Stories)\*\*:\s*(.*)$", line
+        )
+        if match:
+            header[match.group(1)] = match.group(2).strip()
+    title = next(
+        (re.sub(r"^#\s+Epic:\s*", "", line).strip() for line in lines if line.startswith("# Epic:")),
+        path.parent.name,
+    )
+
+    adrs: list[str] = []
+    requirements: list[dict] = []
+    state = ""
+    for line in lines:
+        heading = re.match(r"^##\s+(.*)$", line)
+        if heading:
+            name = heading.group(1).strip().lower()
+            state = "adrs" if name.startswith("governing adrs") else (
+                "requirements" if name.startswith("gdd requirements") else ""
+            )
+            continue
+        if state == "adrs":
+            adrs.extend(re.findall(r"ADR-\d{3,4}", line))
+        elif state == "requirements" and line.strip().startswith("|"):
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if all(re.fullmatch(r":?-{2,}:?", cell) for cell in cells):
+                continue
+            if not cells or not re.match(r"TR-", cells[0]):
+                continue
+            if cells[0].lower() in ("tr-id", "tr", "tr id"):
+                continue
+            coverage = cells[2] if len(cells) > 2 else ""
+            named = re.findall(r"ADR-\d{3,4}", coverage)
+            accepted = [adr for adr in named if adr_status.get(adr) == "Accepted"]
+            if accepted:
+                requirements.append(
+                    {"tr": cells[0], "status": COVERED, "adr": accepted[0],
+                     "reason": "Accepted ADR covers it"}
+                )
+            else:
+                adr = named[0] if named else ""
+                reason = (
+                    f"{adr} is {adr_status.get(adr, 'MISSING')}" if adr else "No ADR named"
+                )
+                requirements.append(
+                    {"tr": cells[0], "status": UNTRACED, "adr": adr, "reason": reason}
+                )
+
+    return {
+        "epic": path.parent.name,
+        "layer": header.get("Layer", ""),
+        "system": title,
+        "gdd": header.get("GDD", ""),
+        "status": header.get("Status", ""),
+        "adrs": sorted(set(adrs)),
+        "requirements": requirements,
+        "stories": len(list(path.parent.glob("story-*.md"))),
+        "date": date.today().isoformat(),
+        "verdict": "COMPLETE",
+    }
+
+
+def scan(root: Path, write: bool, as_json: bool) -> int:
+    epics = sorted((root / "production/epics").glob("*/EPIC.md"))
+    if not epics:
+        print("NOT ASSESSED: no epics under production/epics/")
+        return 2
+    adr_status = adr_statuses(root)
+    ledgers = []
+    for path in epics:
+        ledger = parse_epic(path, adr_status)
+        ledgers.append(ledger)
+        target = path.parent / "epic-ledger.json"
+        if write:
+            target.write_text(
+                json.dumps(ledger, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
+        untraced = sum(1 for item in ledger["requirements"] if item["status"] != COVERED)
+        if not as_json:
+            print(
+                f"{ledger['epic']}: {len(ledger['requirements'])} requirement(s), "
+                f"{untraced} untraced, {ledger['stories']} story file(s)"
+                + (f" -> {target}" if write else "")
+            )
+    if as_json:
+        print(json.dumps(ledgers, indent=2, ensure_ascii=False))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Epic ledger and index check for /create-epics.")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    scan_parser = sub.add_parser("scan", help="build each epic ledger from its EPIC.md")
+    scan_parser.add_argument("--root", default=".")
+    scan_parser.add_argument("--write", action="store_true")
+    scan_parser.add_argument("--json", action="store_true")
 
     diff_parser = sub.add_parser("diff", help="classify requirements against the previous ledger")
     diff_parser.add_argument("ledger")
@@ -410,6 +539,8 @@ def main(argv: list[str] | None = None) -> int:
     index_parser.add_argument("--json", action="store_true")
 
     args = parser.parse_args(argv)
+    if args.command == "scan":
+        return scan(Path(args.root).resolve(), args.write, args.json)
     if args.command == "diff":
         return diff(
             Path(args.ledger).resolve(),

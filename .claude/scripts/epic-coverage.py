@@ -312,15 +312,28 @@ def build(root: Path) -> dict:
     states = {state: 0 for state in STATES}
     for row in rows:
         states[row["state"]] += 1
+    errors = sum(1 for issue in issues if issue["severity"] == "ERROR")
+    warnings = sum(1 for issue in issues if issue["severity"] == "WARNING")
+    if not rows:
+        verdict, reason = "NOT ASSESSED", "no TR registry entries and no epic requirements"
+    elif all(row["state"] == "no-registry" for row in rows):
+        verdict, reason = "NOT ASSESSED", "no TR registry entries (populate tr-registry.yaml first)"
+    elif errors:
+        verdict, reason = "FAIL", f"{errors} error(s)"
+    elif warnings:
+        verdict, reason = "CONCERNS", f"{warnings} warning(s)"
+    else:
+        verdict, reason = "PASS", "every requirement covered"
     return {
         "registry": relative(registry_path, root) if registry_present else None,
         "rows": rows,
         "issues": issues,
+        "verdict": {"verdict": verdict, "reason": reason},
         "summary": {
             "total": len(rows),
             "states": states,
-            "errors": sum(1 for issue in issues if issue["severity"] == "ERROR"),
-            "warnings": sum(1 for issue in issues if issue["severity"] == "WARNING"),
+            "errors": errors,
+            "warnings": warnings,
         },
     }
 
@@ -329,12 +342,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Requirement coverage matrix for /create-epics.")
     parser.add_argument("--root", default=".")
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--strict", action="store_true", help="exit 1 when an ERROR is found")
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="exit 1 on FAIL or NOT ASSESSED (never a silent empty pass)",
+    )
     args = parser.parse_args(argv)
 
     root = Path(args.root).resolve()
     data = build(root)
     summary = data["summary"]
+    verdict = data["verdict"]
 
     if args.json:
         print(json.dumps(data, indent=2))
@@ -362,7 +380,10 @@ def main(argv: list[str] | None = None) -> int:
         )
         if states["blocked (Proposed)"]:
             print("Blocked requirements: run /architecture-decision to accept or write their ADR.")
-    return 1 if args.strict and summary["errors"] else 0
+        print(f"VERDICT: {verdict['verdict']} — {verdict['reason']}")
+    if args.strict and verdict["verdict"] in ("FAIL", "NOT ASSESSED"):
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

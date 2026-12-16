@@ -41,6 +41,11 @@ or the general programmers for a Web project.
   expansions. OpenCode does not run them: execute the enclosed command with the
   `shell` tool. `${CLAUDE_SKILL_DIR}` means `.claude/skills/<id>` and
   `${CLAUDE_PROJECT_DIR}` means this workspace root.
+- **Framework scripts in a global install**: when a skill names
+  `.claude/scripts/<name>`, resolve it from the project first; if absent, use
+  `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/.claude/scripts/<name>`. If
+  neither exists, report `NOT ASSESSED` naming the script instead of skipping
+  the check: a skipped validation is never a pass.
 - **`@path` imports** in upstream docs are Claude Code syntax. In OpenCode, read
   the named file with the `read` tool when a skill asks for it.
 - `allowed-tools`, `user-invocable`, `argument-hint`, `model: opus|sonnet|haiku`

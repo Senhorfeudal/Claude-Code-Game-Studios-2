@@ -367,13 +367,18 @@ Files changed: [none | the readiness ledger and receipt in production/story-read
 
 Before ending the turn, write the reply to
 `/tmp/opencode/story-readiness-[scope].md` (`[scope]` is the Phase 1 value,
-slugged: `sprint`, `all`, or the story file stem) and run:
+slugged: `sprint`, `all`, or the story file stem) and validate it. Resolve the
+checker from the project first, then from the global install:
 
 ```
-python3 .claude/scripts/story-readiness-check.py --report /tmp/opencode/story-readiness-[scope].md --strict
+S=.claude/scripts/story-readiness-check.py
+[ -f "$S" ] || S="${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/.claude/scripts/story-readiness-check.py"
+python3 "$S" --report /tmp/opencode/story-readiness-[scope].md --strict
 ```
 
 Fix every `ERROR` row and re-run until it is clean: do not end the turn with an
-open error. The scratch file is the only write of this step; the skill stays
-otherwise read-only, and the readiness ledger and receipt remain the only
-project writes (READY verdict, user approval).
+open error. When neither path exists, report `NOT ASSESSED —
+story-readiness-check.py not found` and never call the report validated: a
+skipped check is not a pass. The scratch file is the only write of this step;
+the skill stays otherwise read-only, and the readiness ledger and receipt remain
+the only project writes (READY verdict, user approval).

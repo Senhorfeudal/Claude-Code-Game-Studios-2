@@ -139,6 +139,23 @@ class EpicCoverageTests(unittest.TestCase):
             text = run("--root", str(root)).stdout
             self.assertIn("no registry: cross-check skipped", text)
 
+    def test_empty_registry_is_not_assessed_and_strict_fails(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture(root, registry_entries=(), epic_rows=[])
+            _, data = run_json("--root", str(root))
+            self.assertEqual(data["verdict"]["verdict"], "NOT ASSESSED")
+            strict = run("--root", str(root), "--strict")
+            self.assertEqual(strict.returncode, 1)
+            self.assertIn("VERDICT: NOT ASSESSED", strict.stdout)
+
+    def test_covered_fixture_is_pass(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture(root)
+            _, data = run_json("--root", str(root))
+            self.assertEqual(data["verdict"]["verdict"], "PASS")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -309,23 +309,26 @@ Core epics are what the Pre-Production → Production gate needs. `/gate-check
 production` checks readiness." Never at `minimal`.
 
 **Epic ledger.** After the epics are written, ask: "May I write the epic ledger
-and check the epics index?" Options: Yes, write it / Skip. On yes, for each epic
-write `production/epics/[epic-slug]/epic-ledger.json` with `epic` (the slug),
-`layer`, `system`, `gdd`, `status`, `adrs` (the governing ADR ids),
-`requirements` (one `{tr, status, adr, reason}` per TR-ID: `covered` only when an
-Accepted ADR addresses it, `untraced` otherwise, with `adr` naming the ADR seen
-and `reason` saying why it is untraced), `stories` (the story files on disk),
-`date` and `verdict`. Then run
-`python3 .claude/scripts/epics-ledger.py diff production/epics/[epic-slug]/epic-ledger.json --write`
-per epic (`--previous <the earlier ledger>` on a returning run, so `first_seen`
-and `runs_open` carry across runs) and
-`python3 .claude/scripts/epics-ledger.py check-index`, and report the rows each
-command prints. `check-index` never edits the index: when it flags a row, fix
-`production/epics/index.md` only after the user approves.
+and check the epics index?" Options: Yes, write it / Skip. On yes:
+
+1. `python3 .claude/scripts/epics-ledger.py scan --root . --write` builds each
+   `production/epics/[epic-slug]/epic-ledger.json` **from its EPIC.md** (never
+   hand-written): the requirements, the ADR each names, and `covered` only when
+   that ADR is Accepted. It exits 2 with `NOT ASSESSED: no epics` when there is
+   no epic to scan — show that line, never skip it.
+2. `python3 .claude/scripts/epics-ledger.py diff production/epics/[epic-slug]/epic-ledger.json --write`
+   per epic (`--previous <the earlier ledger>` on a returning run, so
+   `first_seen` and `runs_open` carry across runs).
+3. `python3 .claude/scripts/epics-ledger.py check-index`, and report the rows
+   each command prints. `check-index` never edits the index: when it flags a
+   row, fix `production/epics/index.md` only after the user approves.
 
 **Coverage matrix.** After the epics are written, run
-`python3 .claude/scripts/epic-coverage.py` and show its matrix rows before the
-closing block. Name every ERROR it reports, and for each `blocked (Proposed)`
+`python3 .claude/scripts/epic-coverage.py --strict` and show its matrix rows
+before the closing block. The `VERDICT:` line is mandatory: `PASS` only when
+every requirement is covered; `CONCERNS`/`FAIL` name their rows; `NOT ASSESSED`
+(no registry entries, or no epics) is printed as such and never presented as a
+clean matrix. Name every ERROR it reports, and for each `blocked (Proposed)`
 requirement suggest `/architecture-decision` to accept or write the governing
 ADR. It never edits a file; an absent registry is reported as
 "no registry: cross-check skipped", never as full coverage.
