@@ -39,6 +39,8 @@ Two kinds of build, chosen by the project's engine:
 - **The engine or paper prototype:** a throwaway build that answers one question.
 
 Every route ends on PROCEED, PIVOT or KILL, or NOT ASSESSED when nobody has played the build.
+Every route also keeps a run ledger at `production/prototypes/<prototype-slug>.json` (see
+The run ledger below).
 
 For the browser one-shot or any Web/Android target, name `web-android-specialist`
 as the runtime consultant in the build brief. It owns capability detection,
@@ -69,6 +71,39 @@ Write no files." The orchestrator asks that question and writes or updates
 `design/external-scan.md`?"; applying a proposal to a brief or code needs its
 own approval. If it returns `NOT ASSESSED — NO DATA`, pick the route from the
 user's words and the engine.
+
+## The run ledger
+
+Every run keeps one ledger per prototype at `production/prototypes/<prototype-slug>.json`,
+written with `.claude/scripts/prototype-ledger.py`. Record as the run goes, not at the end:
+
+- **Each question, as it is asked and answered:** `record --slug <slug> --idea "<the idea, in
+  the person's words>" --answer "<question>=<answer>"`. The question text is the key: asking it
+  again with a new answer updates the entry.
+- **When the prototype is captured:** the built files and the screenshot,
+  `record --slug <slug> --file prototypes/<name>/index.html --file ... --evidence
+  prototypes/<name>/evidence/<shot>.png`. An evidence path's kind follows its suffix (images
+  are `screenshot`, `.log`/`.txt` are `run`, anything else `build`); `--drop-file` removes a file
+  that is no longer there.
+- **When the verdict is decided:** `record --slug <slug> --verdict PROCEED|PIVOT|KILL|NOT
+  ASSESSED --reason "<why, in one or two sentences>"`.
+
+`show --slug <slug>` prints the ledger and `diff --slug <slug>` prints what the last record call
+changed (questions, files, evidence, verdict move). In the closing summary (after the one-shot
+card, or Phase 9's summary) name the ledger next to the verdict:
+`Ledger: production/prototypes/<slug>.json`.
+
+**The smoke.** After the build, run `python3 .claude/scripts/prototype-smoke.py --slug <slug>`
+(or `--dir prototypes/<name>`): it checks `index.html` and every local asset it references,
+boots the page when a browser tool is available, and writes its screenshot and `stamp.txt`
+under `production/qa/evidence/prototype-<slug>/`, recording the evidence in the ledger. A boot
+it could not check is `NOT ASSESSED`, never a pass: report it as such in the card and say why.
+
+**Before the final card.** Write the card (or the closing summary) to
+`/tmp/opencode/prototype-<slug>.md` and run
+`python3 .claude/scripts/prototype-check.py --report /tmp/opencode/prototype-<slug>.md --slug <slug> --strict`;
+fix every ERROR before presenting it. A claim that the prototype is playable, PASS or works
+needs the screenshot and `stamp.txt` under `production/qa/evidence/prototype-<slug>/`.
 
 ## Choose the route
 

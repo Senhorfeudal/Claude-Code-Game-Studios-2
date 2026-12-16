@@ -3,7 +3,7 @@ name: project-settings
 description: "Mostra ou altera uma configuração do projeto e de onde vem seu valor. Use para verificar ou definir uma."
 argument-hint: "[key | key=value | --local key=value]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(bash "*/.claude/skills/project-settings/../../hooks/yaml-helper.sh" resolve_setting *), Bash(bash "*/.claude/skills/project-settings/../../hooks/yaml-helper.sh" get_yaml_key *), Bash(bash "*/.claude/skills/project-settings/../../hooks/yaml-helper.sh" validate_yaml_enum *), Bash(bash "*/.claude/skills/project-settings/../../hooks/yaml-helper.sh" validate_enum_value *), Bash(bash "*/.claude/skills/project-settings/../../hooks/yaml-helper.sh" is_locally_overridable *), Bash(bash .claude/scripts/config-set.sh *), Bash(grep -B14 '^> ### RESERVED' .claude/docs/effects-map.md), Bash(grep -E '^## ')
+allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(bash "*/.claude/skills/project-settings/../../hooks/yaml-helper.sh" resolve_setting *), Bash(bash "*/.claude/skills/project-settings/../../hooks/yaml-helper.sh" get_yaml_key *), Bash(bash "*/.claude/skills/project-settings/../../hooks/yaml-helper.sh" validate_yaml_enum *), Bash(bash "*/.claude/skills/project-settings/../../hooks/yaml-helper.sh" validate_enum_value *), Bash(bash "*/.claude/skills/project-settings/../../hooks/yaml-helper.sh" is_locally_overridable *), Bash(bash .claude/scripts/config-set.sh *), Bash(python3 .claude/scripts/settings-show.py *), Bash(python3 .claude/scripts/settings-set.py *), Bash(python3 .claude/scripts/settings-check.py *), Bash(grep -B14 '^> ### RESERVED' .claude/docs/effects-map.md), Bash(grep -E '^## ')
 model: sonnet
 ---
 
@@ -129,6 +129,22 @@ legitimate; storing it *silently* is the defect.
    And exit.
 
 2. Check if `project.local.yaml` exists.
+
+2b. **Explorer (read-only, when Python is available).** Run
+   `python3 .claude/scripts/settings-show.py --all --root .`. It lists every
+   key in both YAML files plus the documented defaults, grouped by section,
+   each with its winning value, the `file:line` that supplied it and the value
+   a local override shadows. Use its rows for the effective value, provenance,
+   shadowed value and default in steps 4–6; keep the helper reads for
+   `is_locally_overridable` and the reserved marking, which it does not report.
+   If it is missing or fails, the helper-based steps below give the same
+   answer. It never writes a file.
+
+2c. **Schema check.** Run `python3 .claude/scripts/settings-check.py --root .`.
+   Show every row with its `file:line`: an ERROR is an inconsistent config that
+   must be fixed, not merely displayed; WARNING and INFO are shown as-is (a
+   shadowed local override is INFO, never an error). Add `--strict` when the
+   errors should stop the workflow.
 
 3. Run `validate_yaml_enum project.yaml` and capture any errors.
    If `project.local.yaml` exists, also run `validate_yaml_enum project.local.yaml`.
@@ -271,6 +287,15 @@ not below. A caveat under a value reads as a footnote on a working setting:
 
 Let `<key>` be the argument. Perform four reads:
 
+0. **Explorer first (when Python is available).** Run
+   `python3 .claude/scripts/settings-show.py --key <key> --root .`. It resolves
+   the key through the full chain and prints the winning value with its
+   `file:line`, every shadowed candidate and the documented default. When
+   `project.local.yaml` wins, present the shadowed `project.yaml` value too
+   (the two extra lines below): a local override the user forgot about is the
+   usual reason a setting "doesn't work". If it is missing or fails, the four
+   reads below give the same answer.
+
 1. `resolve_setting <key>` → `<value>`, TAB, `<source>` (effective value + provenance)
 2. `get_yaml_key project.yaml <key>` → yaml-only value
 3. `get_yaml_key project.local.yaml <key>` → local-only value (skip if file absent)
@@ -350,6 +375,15 @@ When the effective value is empty (key not set anywhere), print just:
    it returns a non-empty value, print BEFORE the approval prompt:
    > "Note: this setting is currently locally overridden in `project.local.yaml` (value: `<localvalue>`). Writing to `project.yaml` will not change your effective value."
 
+3b. **Preview with the writer (when Python is available).** Run
+   `python3 .claude/scripts/settings-set.py --key <key> --value <value> --root .`.
+   It validates the key, value and target, prints `<key>: <before> -> <after>`,
+   the target `file:line` and a unified diff, and writes nothing. Show that
+   before the approval gate. If it refuses, show its reason and stop: a
+   refused key explains why (unknown key, invalid value, or one of the six
+   knobs `modes.rigor` fronts, which must not be seeded in `project.yaml`).
+   Do not ask for a write that cannot land.
+
 4. **Approval gate**: ask with the question tool:
    - Prompt: ``Set `<key>=<value>` in `project.yaml`?``
    - Options: `[A] Yes, write` / `[B] No, cancel`
@@ -361,7 +395,9 @@ When the effective value is empty (key not set anywhere), print just:
    reference: name `CLAUDE.md` in the prompt too. The rest of an engine (its
    version, folders and Technology Stack) is `/setup-engine`'s: say so in one line.
 
-5. **Write**: edit `project.yaml` in place. The edit strategy depends on what
+5. **Write**: when step 3b ran, the write is the same command with `--yes`
+   (only after an explicit yes at step 4); skip Cases A–D below. Otherwise
+   edit `project.yaml` in place. The edit strategy depends on what
    already exists in `project.yaml`:
 
    **Case A — key exists**: Read `project.yaml`. Locate the line
@@ -394,6 +430,11 @@ When the effective value is empty (key not set anywhere), print just:
    same name, ambiguous nesting, malformed YAML): STOP and ask with the
    question tool:
    > "Couldn't find a clean insertion point for `<key>` in `project.yaml`. Show me what to do."
+
+5b. **Check after the write.** Run
+   `python3 .claude/scripts/settings-check.py --root . --strict`. If it reports
+   an ERROR, do not report the setting as applied: show the rows and fix the
+   file (or ask) first. A WARNING or INFO is shown but does not block.
 
 6. Confirm: ``Set `<key>=<value>` in `project.yaml`.``
 
@@ -442,11 +483,20 @@ When the effective value is empty (key not set anywhere), print just:
    > "Cannot create `project.local.yaml` — `project.yaml` is missing. Run `/start` to create one first."
    Exit. (Local overrides require a base, per spec.)
 
+3b. **Preview with the writer (when Python is available).** Run
+   `python3 .claude/scripts/settings-set.py --local --key <key> --value <value> --root .`.
+   Same preview as Phase 4 step 3b: before → after, `file:line`, unified diff,
+   nothing written. Show it before the approval gate; if it refuses (unknown
+   key, invalid value, or a key outside the local whitelist), show the reason
+   and stop.
+
 4. **Approval gate**: ask with the question tool:
    - Prompt: ``Set `<key>=<value>` in `project.local.yaml` (your personal override, gitignored)?``
    - Options: `[A] Yes, write` / `[B] No, cancel`
 
-5. **Write**:
+5. **Write**: when step 3b ran, the write is the same command with `--yes`
+   (only after an explicit yes at step 4); it creates `project.local.yaml`
+   when needed. Otherwise:
    - If `project.local.yaml` doesn't exist, create it
      with the new setting wrapped in its parent block(s). Minimal
      example for `--local modes.automation=autonomous`:
@@ -457,6 +507,10 @@ When the effective value is empty (key not set anywhere), print just:
      ```
    - If it exists, edit it with the same Case A/B/C strategy as
      Phase 4 step 5.
+
+5b. **Check after the write.** Run
+   `python3 .claude/scripts/settings-check.py --root . --strict`, exactly as in
+   Phase 4 step 5b: fix an ERROR before reporting the override as applied.
 
 6. Confirm: ``Set `<key>=<value>` in `project.local.yaml` (your override).``
 

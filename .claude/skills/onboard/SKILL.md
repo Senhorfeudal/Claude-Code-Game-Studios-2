@@ -3,7 +3,7 @@ name: onboard
 description: "Documento de onboarding para um novo contribuidor ou agente — estado do projeto, convenções, prioridades relevantes para o papel especificado."
 argument-hint: "[role|area]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Bash(bash "*/.claude/skills/onboard/../../hooks/yaml-helper.sh" resolve_config *)
+allowed-tools: Read, Glob, Grep, Write, Bash(bash "*/.claude/skills/onboard/../../hooks/yaml-helper.sh" resolve_config *), Bash(python3 .claude/scripts/onboard-context.py *), Bash(python3 .claude/scripts/onboard-checklist.py *), Bash(python3 .claude/scripts/onboard-check.py *)
 model: haiku
 ---
 
@@ -89,6 +89,36 @@ Read recent changes (git log if available) to understand current momentum.
 
 ## Phase 3: Generate Onboarding Document
 
+Start from the collector's draft, not from the blank template below:
+
+```bash
+python3 .claude/scripts/onboard-context.py --role "<role|area>"
+```
+
+It fills every section it can prove from the project (stage, engine and stack,
+key docs, directory map, role-relevant agents/skills, commands, recent commits)
+and writes an explicit `NOT FOUND` row where something is absent. Enrich that
+draft for the role with Phase 2's findings, the agent definition and the
+conventions you read: keep the `NOT FOUND` rows you cannot answer, and only then
+check the result against the template's section list. In a global install where
+the script is not in the project, resolve it from
+`${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/.claude/scripts/onboard-context.py`.
+
+Then generate the role checklist:
+
+```bash
+python3 .claude/scripts/onboard-checklist.py --role "<role|area>"
+```
+
+Include its Read / Run / Know checklist in the document's `## Your Role` section
+(or immediately after it), and carry every item under its `## NOT FOUND` heading
+into `## Questions to Ask` by name: a missing document, skill or agent is named,
+never dropped. In a global install where the script is not in the project,
+resolve it from
+`${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/.claude/scripts/onboard-checklist.py`.
+
+Template (the collector already fills what it can):
+
 ```markdown
 # Onboarding: [Role/Area]
 
@@ -141,7 +171,22 @@ say it found none]
 
 ## Phase 4: Save Document
 
-Present the onboarding document to the user.
+Write the drafted document to `/tmp/opencode/onboard-[role].md` (`[role]` is the
+actual role slug) with a `Date: YYYY-MM-DD` line under its title, then validate
+it before presenting:
+
+```bash
+python3 .claude/scripts/onboard-check.py --doc /tmp/opencode/onboard-[role].md --strict
+```
+
+Fix every `ERROR` it reports (missing section, path that does not exist,
+uninstalled skill, `NOT FOUND` item dropped from Questions to Ask, leftover
+placeholder) and re-run until none remain. `WARNING` rows (such as a stale date)
+stay visible in the report but do not block. In a global install where the
+script is not in the project, resolve it from
+`${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/.claude/scripts/onboard-check.py`.
+
+Present the validated onboarding document to the user.
 
 Ask: "May I write this to `production/onboarding/onboard-[role]-[date].md`?"
 

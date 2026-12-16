@@ -12,6 +12,13 @@ existing project on the older config files.
 
 **Added**
 
+- **Utility tooling (batch 4).** `prototype` gains a run ledger
+  (`prototype-ledger.py`), a build smoke pipeline (`prototype-smoke.py`) and a
+  card checker (`prototype-check.py`). `onboard` gains a context collector
+  (`onboard-context.py`), a role checklist (`onboard-checklist.py`) and a
+  document checker (`onboard-check.py`). `project-settings` gains a settings
+  explorer (`settings-show.py`), a guarded writer (`settings-set.py`) and a
+  configuration checker (`settings-check.py`).
 - **Utility tooling (batch 3).** `ai-team` gains a president decision log
   (`ai-team.py decision/decisions`), a result digest (`ai-team.py digest`) and a
   run-state checker (`ai-team-check.py`). `project-stage-detect` gains a
