@@ -262,7 +262,14 @@ Return **only** these four parts:
    one marked, and the trade-off in each option's description, so the
    orchestrator can call its question widget directly. Every option traces to a
    proposal, or to the "research another target" / "decide without external
-   research" pair. Add one line naming the next most valuable research target.
+   research" pair. Options are not all endorsements: include the ones the
+   evidence says are worse for this project (defer, reject, or a trend not worth
+   following) when they are real alternatives, each with its trade-off. Add one
+   line naming the next most valuable research target.
+
+   This part is mandatory. Research returned without a question (or with fewer
+   than two options) is **INCOMPLETE**, not a shorter answer: say what is missing
+   instead of returning the brief alone.
 
 If the web returned nothing usable, say so and return the question anyway:
 `NOT ASSESSED — NO DATA` for the research brief, with the options "search with

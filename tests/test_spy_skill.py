@@ -51,6 +51,8 @@ class SpySkillTests(unittest.TestCase):
             'Never accept a raw research dump as the final answer',
             'NOT ASSESSED — NO AGENT TOOL',
             'NOT ASSESSED — NO DATA',
+            're-run it once asking for the missing part',
+            'The research never ends without a decision widget',
         ):
             self.assertIn(phrase, self.flat, f'missing rule: {phrase}')
 

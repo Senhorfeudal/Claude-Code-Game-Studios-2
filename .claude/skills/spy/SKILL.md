@@ -138,6 +138,14 @@ options allowed, and only when absent, are "research another target" and
 "decide without external research". After the answer, do not re-open the
 decision or offer an alternative set the scan did not contain.
 
+If the agent returns no **Question for the orchestrator**, or fewer than two
+options, do not present the research as final: re-run it once asking for the
+missing part. If it still returns none, build the question yourself from the
+proposals: the recommendation line first, then the highest-scored proposal as
+`[A]`, the next as `[B]`, and "decide without external research" / "research
+another target" as the remaining options, each with its trade-off. The research
+never ends without a decision widget.
+
 After the answer, offer the scan for writing through the same widget: "May I
 write this to `design/external-scan.md` and `design/external-scan.json`?" Write
 both files in the format from `.claude/docs/external-scan.md` only on explicit
