@@ -177,12 +177,15 @@ class SectorProfileTests(unittest.TestCase):
             "updated": TODAY,
             "sources": [
                 {"id": "S1", "url": "https://example.com/post", "title": "Pacing",
-                 "date": iso(5), "evidence_strength": "High", "status": "active"},
+                 "date": iso(5), "evidence_strength": "High", "status": "active",
+                 "reviews": {}, "reliability": "Unknown"},
             ],
             "recurring_findings": [
                 {"type": "IMPROVEMENT", "text": "Add a shop", "count": 2,
                  "first_seen": TODAY, "last_seen": TODAY},
             ],
+            "learned_queries": [],
+            "lessons": [],
             "scans": 3,
         }
         write(self.root, PROFILE, profile)
@@ -193,6 +196,54 @@ class SectorProfileTests(unittest.TestCase):
         self.assertIn("roguelike deckbuilders", text)
         self.assertIn("https://example.com/post", text)
 
+
+    def learn_scan(self, reviews: list[dict]) -> dict:
+        source = {
+            "id": "S1", "url": "https://docs.example.com/a", "title": "A",
+            "recency": iso(30), "status": "ok", "evidence_strength": "High",
+        }
+        write(self.root, "design/external-scan.json", scan([source]))
+        self.assertEqual(
+            run(self.root, "update", "--sector", "roguelike deckbuilders",
+                "--scan", "design/external-scan.json").returncode, 0
+        )
+        data = scan(
+            [source],
+            [{"id": "SCAN-2026-12-14-001-P1", "type": "IMPROVEMENT",
+              "proposal": "Use a cap", "evidence": ["S1"], "confidence": "High"}],
+        )
+        data["queries"] = ["deckbuilder pacing"]
+        data["reviews"] = reviews
+        write(self.root, "design/external-scan.json", data)
+        result = run(self.root, "learn", "--sector", "roguelike deckbuilders",
+                     "--scan", "design/external-scan.json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return read(self.root, PROFILE)
+
+    def test_learn_updates_reliability_queries_and_lessons(self):
+        profile = self.learn_scan([
+            {"artifact": "design/game-brief.md", "verdict": "APPROVED", "outcome": "approved",
+             "proposal": "SCAN-2026-12-14-001-P1", "reason": "matches S1", "date": TODAY},
+            {"artifact": "design/gdd/combat.md", "verdict": "NOT APPROVED", "outcome": "corrected",
+             "proposal": "SCAN-2026-12-14-001-P1", "reason": "cap was 30", "date": TODAY},
+        ])
+        entry = next(item for item in profile["sources"] if item["url"] == "https://docs.example.com/a")
+        self.assertEqual(entry["reviews"], {"approved": 1, "corrected": 1})
+        self.assertEqual(entry["reliability"], "Medium")
+        self.assertEqual(len(profile["lessons"]), 2)
+        self.assertEqual(profile["learned_queries"][0]["useful"], 1)
+        seed = run(self.root, "seed", "--sector", "roguelike deckbuilders")
+        self.assertIn("Reliability learned from reviews", seed.stdout)
+        self.assertIn("Queries that worked before", seed.stdout)
+        self.assertIn("Lessons from earlier reviews", seed.stdout)
+
+    def test_cancelled_review_lowers_reliability(self):
+        profile = self.learn_scan([
+            {"artifact": "design/gdd/combat.md", "verdict": "NOT APPROVED", "outcome": "cancelled",
+             "proposal": "SCAN-2026-12-14-001-P1", "reason": "the source was wrong", "date": TODAY},
+        ])
+        entry = next(item for item in profile["sources"] if item["url"] == "https://docs.example.com/a")
+        self.assertEqual(entry["reliability"], "Low")
 
 if __name__ == "__main__":
     unittest.main()

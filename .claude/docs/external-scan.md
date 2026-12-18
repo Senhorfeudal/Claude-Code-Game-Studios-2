@@ -69,6 +69,13 @@ together:
       "owner": "[skill/agent]", "local_targets": ["path/to/file"],
       "status": "proposed | applied | declined", "applied_to": "[path]",
       "reason": "[why declined]" }
+  ],
+  "reviews": [
+    { "artifact": "design/game-brief.md", "date": "YYYY-MM-DD",
+      "verdict": "APPROVED | NOT APPROVED | NOT ASSESSED",
+      "reason": "[...]", "findings": ["[...]"],
+      "outcome": "approved | corrected | kept | cancelled | open",
+      "round": 1 }
   ]
 }
 ```
@@ -160,6 +167,25 @@ days. Otherwise reuse it and spawn `@spy` only for the specific gap.
   labelled as an alternative with the reason.
 - It adds an option only when no proposal covers the decision (for example
   "research another target" or "decide without external research").
+
+## Reviewing what was created
+
+Everything created from the scan — the applied proposal, the brief, a GDD
+section, code — goes back to `@spy` before it is called done, **even when the
+user chose it**. The spy compares it with the scan and returns a verdict, a
+reason and one question with Correct / Keep / Cancel.
+
+- **APPROVED**: record it (`spy-review.py record ... --outcome approved`) and
+  go on.
+- **NOT APPROVED**: show the reason and findings, ask the question, then:
+  **Correct** — apply the corrections (with the artifact's own write approval)
+  and review again (max 2 rounds, then report); **Keep** — record `kept` with
+  the user's reason; **Cancel** — discard or revert the artifact and record
+  `cancelled`.
+- **NOT ASSESSED**: name what could not be read; it is not an approval.
+
+`python3 .claude/scripts/spy-review.py loop-check --scan design/external-scan.json
+--strict` must pass before the skill's final verdict: an open review is not done.
 
 ## Approval boundary
 

@@ -27,6 +27,7 @@ class SpyAgentTests(unittest.TestCase):
         frontmatter = text.split('---', 2)[1]
         self.assertIn('WebSearch', frontmatter)
         self.assertIn('WebFetch', frontmatter)
+        self.assertIn('Agent', frontmatter)
         self.assertIn('model: inherit', frontmatter)
         self.assertNotIn('Write', frontmatter)
         self.assertNotIn('Edit', frontmatter)
@@ -50,6 +51,11 @@ class SpyAgentTests(unittest.TestCase):
         self.assertIn('Recommendation: ADOPT', text)
         self.assertIn('This part is mandatory', text)
         self.assertIn('**INCOMPLETE**', text)
+        self.assertIn('## Question for the orchestrator', text)
+        self.assertIn('## Recommendation', text)
+        self.assertIn('## Review verdict', text)
+        self.assertIn('Correct it', text)
+        self.assertIn('At most **3 run at once**', text)
 
     def test_four_skills_trigger_spy(self):
         for name in SKILLS:

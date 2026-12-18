@@ -4,7 +4,8 @@
 Every source is scored from three documented factors:
 
 - recency (0-2): within 12 months = 2, within 3 years = 1, older or no
-  parseable date = 0. Measured against today.
+  parseable date = 0. Measured against the scan's own `Scanned:` date when it
+  has one, else today, so re-scoring an old scan does not change the weights.
 - source type (0-2): official docs, repository or engine reference = 2,
   developer write-up = 1, forum / Q&A / listicle = 0. Read from the URL host;
   an unclassified host counts as a developer write-up.
@@ -195,6 +196,17 @@ def parse_date(text: object, today: date) -> date | None:
     return None
 
 
+def scan_date(scan: dict) -> date | None:
+    """The scan's own `Scanned:` date, so re-scoring an old scan is stable."""
+    match = re.search(r"(20\d{2})-(\d{2})-(\d{2})", str(scan.get("scanned") or ""))
+    if not match:
+        return None
+    try:
+        return date(int(match.group(1)), int(match.group(2)), int(match.group(3)))
+    except ValueError:
+        return None
+
+
 def key_terms(text: str) -> set[str]:
     terms = set()
     for word in re.findall(r"[a-z0-9]+", text.lower()):
@@ -293,7 +305,12 @@ def load_md(path: Path) -> dict:
     sources, proposals = parse_md_tables(text)
     if not sources:
         raise SystemExit(f"source-score: no Sources table in {path}")
-    return {"sources": sources, "proposals": proposals}
+    scanned = re.search(r"Scanned:\s*(20\d{2}-\d{2}-\d{2})", text)
+    return {
+        "sources": sources,
+        "proposals": proposals,
+        "scanned": scanned.group(1) if scanned else "",
+    }
 
 
 def score_sources(sources: list[dict], today: date) -> list[dict]:
@@ -464,7 +481,8 @@ def main(argv: list[str] | None = None) -> int:
     scan = load_md(scan_path) if args.md else load_scan(scan_path)
     sources = [source for source in scan["sources"] if isinstance(source, dict)]
     proposals = [item for item in scan.get("proposals") or [] if isinstance(item, dict)]
-    today = date.today()
+    scan_day = scan_date(scan)
+    today = scan_day or date.today()
     source_results = score_sources(sources, today)
     proposal_results = score_proposals(proposals, source_results)
 
@@ -481,6 +499,7 @@ def main(argv: list[str] | None = None) -> int:
         "scan": display(scan_path, root),
         "mode": "md" if args.md else "json",
         "scored": today.isoformat(),
+        "date_source": "scan" if scan_day else "today",
         "sources": source_results,
         "proposals": proposal_results,
         "written": written,

@@ -53,6 +53,14 @@ class SpySkillTests(unittest.TestCase):
             'NOT ASSESSED — NO DATA',
             're-run it once asking for the missing part',
             'The research never ends without a decision widget',
+            'multiple: true',
+            'write their own',
+            'Phase 4 — Review loop',
+            'Correct it',
+            'Keep it',
+            'Cancel it',
+            '--recheck',
+            'COMPLETE — reviewed',
         ):
             self.assertIn(phrase, self.flat, f'missing rule: {phrase}')
 

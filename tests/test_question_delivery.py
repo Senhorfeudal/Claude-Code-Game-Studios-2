@@ -87,8 +87,13 @@ class QuestionWidgetAgentTests(unittest.TestCase):
 
 class SubagentQuestionBoundaryTests(unittest.TestCase):
     CANON_HEADING = '### Question Delivery (all runtimes)'
-    CANON_MARKERS = (
+    # Every agent is a subagent: either opener is valid, the first when the
+    # runtime hands it a question tool and the second when it has none.
+    CANON_OPENERS = (
         'Use the native `question` tool as the default way to ask the user',
+        'You have no question tool',
+    )
+    CANON_MARKERS = (
         'never ask it',
         'in your own window',
         '2-4',
@@ -109,6 +114,8 @@ class SubagentQuestionBoundaryTests(unittest.TestCase):
             if self.CANON_HEADING not in text:
                 offenders.append(f'{path.name}: missing canonical heading')
                 continue
+            if not any(opener in text for opener in self.CANON_OPENERS):
+                offenders.append(f'{path.name}: missing a question-delivery opener')
             for marker in self.CANON_MARKERS:
                 if marker not in text:
                     offenders.append(f'{path.name}: missing {marker!r}')

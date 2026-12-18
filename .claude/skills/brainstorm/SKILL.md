@@ -214,6 +214,10 @@ any proposal to the brief or GDD needs that document's own approval.
 mandatory and run `/spy`; on a stale WARNING, offer a re-scan. Never go on to the brief
 with a missing scan.
 
+Then read the shared learning:
+`python3 .claude/scripts/knowledge-base.py brief --for brainstorm --topic "<concept or sector>"`
+and use it as a reference, citing the KB ids. Empty base: go on without it.
+
 ## Lean Brief flow (`workflow: minimal`, game branch)
 
 A few exchanges, not fifteen: capture the thinking that carries the game on one page, then get to

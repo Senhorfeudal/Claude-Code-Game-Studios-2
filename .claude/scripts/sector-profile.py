@@ -22,6 +22,14 @@ Profile schema:
         {"type": "IMPROVEMENT", "text": "[...]", "count": 2,
          "first_seen": "2026-12-14", "last_seen": "2026-12-14"}
       ],
+      "learned_queries": [
+        {"query": "[...]", "scans": 3, "useful": 2}
+      ],
+      "lessons": [
+        {"date": "2026-12-14", "artifact": "design/game-brief.md",
+         "verdict": "NOT APPROVED", "outcome": "corrected",
+         "reason": "[...]", "proposal": "SCAN-...-P1", "sources": ["S1"]}
+      ],
       "scans": 2
     }
 
@@ -94,6 +102,8 @@ def new_profile(sector: str) -> dict:
         "updated": "",
         "sources": [],
         "recurring_findings": [],
+        "learned_queries": [],
+        "lessons": [],
         "scans": 0,
     }
 
@@ -111,7 +121,13 @@ def load(path: Path) -> dict:
     data.setdefault("updated", "")
     data.setdefault("sources", [])
     data.setdefault("recurring_findings", [])
+    data.setdefault("learned_queries", [])
+    data.setdefault("lessons", [])
     data.setdefault("scans", 0)
+    for source in data["sources"]:
+        if isinstance(source, dict):
+            source.setdefault("reviews", {})
+            source.setdefault("reliability", "Unknown")
     return data
 
 
@@ -278,6 +294,132 @@ def update(root: Path, sector: str, scan_arg: str) -> int:
     return 0
 
 
+RELIABILITY_WEIGHTS = {"approved": 2, "kept": 1, "corrected": 0, "cancelled": -2}
+
+
+def reliability(reviews: dict) -> str:
+    """High/Medium/Low/Unknown from the review outcomes of a source."""
+    counts = {key: int(reviews.get(key, 0) or 0) for key in RELIABILITY_WEIGHTS}
+    total = sum(counts.values())
+    if total == 0:
+        return "Unknown"
+    points = sum(weight * counts[key] for key, weight in RELIABILITY_WEIGHTS.items())
+    ratio = points / (2 * total)
+    return "High" if ratio > 0.5 else "Medium" if ratio >= 0 else "Low"
+
+
+def load_scan(root: Path, scan_arg: str) -> tuple[Path, dict]:
+    scan_path = Path(scan_arg)
+    if not scan_path.is_absolute():
+        scan_path = root / scan_path
+    try:
+        scan = json.loads(scan_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise SystemExit(f"sector-profile: cannot read scan {scan_path}: {error}") from error
+    if not isinstance(scan, dict):
+        raise SystemExit(f"sector-profile: {scan_path} is not a JSON object")
+    return scan_path, scan
+
+
+def learn(root: Path, sector: str, scan_arg: str) -> int:
+    """Fold review outcomes into source reliability, queries and lessons."""
+    _, scan = load_scan(root, scan_arg)
+    path = profile_path(root, sector)
+    data = load(path) if path.is_file() else new_profile(sector)
+    today = date.today().isoformat()
+
+    by_url = {
+        normalize_url(str(source.get("url", ""))): source
+        for source in data["sources"]
+        if source.get("url")
+    }
+    scan_sources = {
+        str(source.get("id")): by_url.get(normalize_url(str(source.get("url", ""))))
+        for source in scan.get("sources") or []
+        if isinstance(source, dict)
+    }
+    proposals = {
+        str(item.get("id")): item
+        for item in scan.get("proposals") or []
+        if isinstance(item, dict)
+    }
+    outcomes = [
+        str(review.get("outcome") or "open").lower()
+        for review in scan.get("reviews") or []
+        if isinstance(review, dict)
+    ]
+    effective = any(outcome in ("approved", "kept") for outcome in outcomes)
+
+    reviewed = lessons = 0
+    known_lessons = {(item.get("artifact"), item.get("outcome"), normalize_text(item.get("reason", ""))) for item in data["lessons"]}
+    for review in scan.get("reviews") or []:
+        if not isinstance(review, dict):
+            continue
+        outcome = str(review.get("outcome") or "open").lower()
+        if outcome == "open":
+            continue
+        proposal = proposals.get(str(review.get("proposal") or ""))
+        source_ids = [str(item) for item in (proposal or {}).get("evidence") or []]
+        for source_id in source_ids:
+            source = scan_sources.get(source_id)
+            if not source:
+                continue
+            stats = source.setdefault("reviews", {})
+            if outcome in RELIABILITY_WEIGHTS:
+                stats[outcome] = int(stats.get(outcome, 0)) + 1
+                reviewed += 1
+            source["reliability"] = reliability(stats)
+        key = (review.get("artifact"), outcome, normalize_text(review.get("reason", "")))
+        if key in known_lessons:
+            continue
+        known_lessons.add(key)
+        data["lessons"].append(
+            {
+                "date": review.get("date") or today,
+                "artifact": review.get("artifact", ""),
+                "verdict": review.get("verdict", ""),
+                "outcome": outcome,
+                "reason": review.get("reason", ""),
+                "proposal": review.get("proposal", ""),
+                "sources": source_ids,
+            }
+        )
+        lessons += 1
+    data["lessons"] = data["lessons"][-50:]
+
+    queries = {
+        normalize_text(item.get("query", "")): item for item in data["learned_queries"]
+    }
+    for query in scan.get("queries") or []:
+        text = str(query).strip()
+        if not text:
+            continue
+        entry = queries.get(normalize_text(text))
+        if entry is None:
+            entry = {"query": text, "scans": 0, "useful": 0}
+            data["learned_queries"].append(entry)
+            queries[normalize_text(text)] = entry
+        entry["scans"] = int(entry.get("scans", 0)) + 1
+        if effective:
+            entry["useful"] = int(entry.get("useful", 0)) + 1
+
+    data["updated"] = today
+    save(path, data)
+    ranked = sorted(data["sources"], key=lambda item: item.get("reliability") != "High")
+    print(f"learn: {display(path, root)}")
+    print(f"- source reviews applied: {reviewed}")
+    for source in ranked:
+        stats = source.get("reviews") or {}
+        if sum(int(value or 0) for value in stats.values()):
+            print(
+                f"  {source.get('id')} {source.get('reliability')}: "
+                + ", ".join(f"{key}={value}" for key, value in stats.items() if value)
+            )
+    print(f"- lessons: {lessons} new ({len(data['lessons'])} kept, last 50)")
+    print(f"- queries: {len(data['learned_queries'])} learned")
+    return 0
+
+
 def show(root: Path, sector: str, as_json: bool) -> int:
     path = profile_path(root, sector)
     data = load(path)
@@ -350,6 +492,23 @@ def seed(root: Path, sector: str) -> int:
             f"  [{finding.get('type') or '?'}] {finding.get('text', '')} "
             f"({finding.get('count')} scans)"
         )
+    ranked = sorted(
+        (source for source in data["sources"] if source.get("reliability") not in (None, "", "Unknown")),
+        key=lambda item: {"High": 0, "Medium": 1, "Low": 2}.get(item.get("reliability"), 3),
+    )
+    if ranked:
+        print("Reliability learned from reviews (prefer High, re-check Low):")
+        for source in ranked:
+            print(f"  {source.get('id')} {source.get('reliability')}: {source.get('url') or ''}")
+    queries = sorted(data["learned_queries"], key=lambda item: (-int(item.get("useful", 0)), -int(item.get("scans", 0))))
+    if queries:
+        print("Queries that worked before:")
+        for query in queries[:5]:
+            print(f"  - {query.get('query')} (useful {query.get('useful', 0)}/{query.get('scans', 0)})")
+    if data["lessons"]:
+        print("Lessons from earlier reviews:")
+        for lesson in data["lessons"][-5:]:
+            print(f"  - [{lesson.get('date')}] {lesson.get('artifact')}: {lesson.get('outcome')} - {lesson.get('reason')}")
     print("Every source above is a lead, not evidence: open it again before citing it.")
     return 0
 
@@ -410,6 +569,11 @@ def main(argv: list[str] | None = None) -> int:
     seed_parser.add_argument("--sector", required=True)
     seed_parser.add_argument("--root", default=".")
 
+    learn_parser = sub.add_parser("learn", help="fold review outcomes into the profile")
+    learn_parser.add_argument("--sector", required=True)
+    learn_parser.add_argument("--scan", required=True, help="design/external-scan.json")
+    learn_parser.add_argument("--root", default=".")
+
     age_parser = sub.add_parser("age", help="mark sources older than --days as stale")
     age_parser.add_argument("--days", type=int, default=180)
     age_parser.add_argument("--root", default=".")
@@ -422,6 +586,8 @@ def main(argv: list[str] | None = None) -> int:
         return show(root, args.sector, args.json)
     if args.command == "seed":
         return seed(root, args.sector)
+    if args.command == "learn":
+        return learn(root, args.sector, args.scan)
     return age(root, args.days)
 
 

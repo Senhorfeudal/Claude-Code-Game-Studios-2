@@ -90,7 +90,7 @@ inside these limits:
 
 - **One question per call.** Ask the next question only after the answer.
 - **2 to 4 options**, never more. If a decision needs more, split it.
-- **No `multiple: true`.** Ask the choices one by one instead.
+- **`multiple: true` only for combinable decisions.** By default ask the choices one by one; when a decision genuinely has parts the user may combine (a scan's optional post-steps, a multi-part fix), set it and say so in the question.
 - **Plain text only**: no markdown tables, code blocks or JSON inside the
   question text, header or option labels.
 - Header up to 30 characters, question up to two short sentences, labels 1-5

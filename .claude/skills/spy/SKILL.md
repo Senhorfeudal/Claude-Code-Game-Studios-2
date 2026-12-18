@@ -1,9 +1,9 @@
 ---
 name: spy
 description: "Batedor externo de setor — varre web, fóruns, lojas de apps e GitHub em busca do que há de novo e diferente em um setor de jogos ou software, e retorna aprendizados com fonte reaplicáveis a este projeto. Use quando pesquisa fora do repo mudaria uma decisão."
-argument-hint: "[research brief: engine, platform, feature and decision] [--status | --apply <id> | --decline <id> [reason] | --full | --budget sources=N,calls=N]"
+argument-hint: "[research brief: engine, platform, feature and decision] [--status | --apply <id> | --decline <id> [reason] | --full | --budget sources=N,calls=N | --recheck <path>]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Agent, AskUserQuestion, Bash(python3 .claude/scripts/sector-profile.py*), Bash(python3 .claude/scripts/source-score.py*)
+allowed-tools: Read, Glob, Grep, Agent, AskUserQuestion, Bash(python3 .claude/scripts/sector-profile.py*), Bash(python3 .claude/scripts/source-score.py*), Bash(python3 .claude/scripts/spy-review.py*)
 model: sonnet
 ---
 
@@ -48,6 +48,8 @@ view), updated together.
 - `--full` — ignore the existing scan and research from scratch (source ids
   restart at `S1`).
 - `--budget sources=N,calls=N` — override the default budget.
+- `--recheck <path>` — send one created artifact back to the spy for review now
+  (Phase 4), without a new scan.
 
 Unknown ids end with `NOT ASSESSED — UNKNOWN PROPOSAL <id>`. A lifecycle flag
 never starts a scan and never writes without the widget approval.
@@ -126,9 +128,16 @@ a raw research dump as the final answer. If the agent reports
 ## Phase 3 — Deliver the decision
 
 Use the agent's **Question for the orchestrator** verbatim in a single question
-tool call. Keep the agent's 2-4 short options, recommendation and trade-offs;
-do not rewrite them into a longer essay or put the research table before the
-call. The user's answer is the decision; report only the chosen option and the
+tool call. Deliver it as a checkable option list: set `multiple: true` when the
+runtime supports it (the widget renders each option with a checkbox), keep each
+option's label and trade-off description, and rely on the runtime's free-text
+field at the end (`custom`) so the user can mark an option **or write their own**.
+One question per call. With no widget, print the options as a short numbered
+list ending with "or write your own answer". Mark one option unless the user
+means to combine them: a combination is read as "do both", and a contradictory
+pair (adopt + reject) is re-asked once. Keep the agent's 2-4 short options,
+recommendation and trade-offs; do not rewrite them into a longer essay or put
+the research table before the call. The user's answer is the decision; report only the chosen option and the
 sources needed to justify it. The agent orders its options by the scorecard
 `Impact × Confidence ÷ Effort` (High=3, Medium=2, Low=1); keep that order.
 
@@ -138,9 +147,9 @@ options allowed, and only when absent, are "research another target" and
 "decide without external research". After the answer, do not re-open the
 decision or offer an alternative set the scan did not contain.
 
-If the agent returns no **Question for the orchestrator**, or fewer than two
-options, do not present the research as final: re-run it once asking for the
-missing part. If it still returns none, build the question yourself from the
+Locate the `## Question for the orchestrator` block (the fixed marker from the
+agent contract). If it is absent, or has fewer than two options, do not present
+the research as final: re-run it once asking for the missing part. If it still returns none, build the question yourself from the
 proposals: the recommendation line first, then the highest-scored proposal as
 `[A]`, the next as `[B]`, and "decide without external research" / "research
 another target" as the remaining options, each with its trade-off. The research
@@ -151,31 +160,85 @@ write this to `design/external-scan.md` and `design/external-scan.json`?" Write
 both files in the format from `.claude/docs/external-scan.md` only on explicit
 approval, with stable ids, the scorecard and proposals marked `proposed`.
 
-After the scan is written, offer one more question through the same widget:
-"May I score the sources and write the evidence strengths back to
-`design/external-scan.json`?" On approval run
-`python3 .claude/scripts/source-score.py --scan design/external-scan.json --write`;
-without approval run it without `--write` (or with `--md`) so it only prints the
-factor breakdown. The score comes from documented factors - recency, source type
-from the URL and corroboration between sources - never from the proposal text.
-A proposal is never upgraded above its weakest source: its confidence is capped
-at the minimum strength of its evidence sources and only lowered, never raised.
+**Budget check.** Before presenting the scan, count its Sources rows against the
+budget (`sources`, default 8). Above it, do not write silently: ask whether to
+raise the budget or drop the weakest sources (lowest evidence strength first),
+and record the final count in the scan.
 
-When the sector has a profile at `design/external-scan-profiles/<sector-slug>.json`,
-offer one more question through the same widget after the write: "May I update
-the sector profile from this scan?" On approval run
-`python3 .claude/scripts/sector-profile.py update --sector "<sector>" --scan design/external-scan.json`.
-The script only writes the profile; it never edits the scan or a GDD. Then
-offer one follow-up through the same widget: `prototype`, `map-systems`,
+The same widget offers the two optional post-write steps as a multi-select, and
+each runs only when marked:
+
+- **Score the sources** (write the evidence strengths back): run
+  `python3 .claude/scripts/source-score.py --scan design/external-scan.json --write`.
+  Unmarked, do not run it; if the user asked for the breakdown only, run it
+  without `--write` (or with `--md`). The score comes from documented factors -
+  recency measured from the scan's own date, source type from the URL and
+  corroboration between sources - never from the proposal text. A proposal is
+  never upgraded above its weakest source: its confidence is capped at the
+  minimum strength of its evidence sources and only lowered, never raised.
+- **Update the sector profile**, when `design/external-scan-profiles/<sector-slug>.json`
+  exists: run
+  `python3 .claude/scripts/sector-profile.py update --sector "<sector>" --scan design/external-scan.json`.
+  The script only writes the profile; it never edits the scan or a GDD.
+
+Then offer one follow-up through the same widget: `prototype`, `map-systems`,
 `design-system`, `create-architecture`, `code-review`, or "research another
 target". Do not start that work or apply a proposal without a separate
 confirmation; a later application goes through `--apply <id>`.
 
+## Phase 4 — Review loop
+
+Every artifact created from this scan goes back to the spy before it is called
+done, **even when the user chose it**: an applied proposal, the brief or GDD
+section it fed, code written from it, or a path given by `--recheck <path>`.
+
+Send it with the scan as context and require the review contract: verdict
+(`APPROVED` / `NOT APPROVED` / `NOT ASSESSED`), a reason citing source ids,
+findings, and one question with Correct / Keep / Cancel. The spy may use up to
+3 helper subagents for the review when the artifact is large or spans domains.
+
+- **APPROVED** — record it and go on:
+  `python3 .claude/scripts/spy-review.py record --scan design/external-scan.json --artifact <path> --verdict APPROVED --reason "<the spy's reason>"`.
+- **NOT APPROVED** — show the reason and findings, then ask through the widget:
+  "The spy did not approve [artifact]: [reason]. What do you want to do?"
+  Options: `Correct it` (the spy's smallest change), `Keep it` (accept the
+  deviation), `Cancel it` (discard it).
+  - **Correct:** apply the corrections (each write needs its own approval),
+    record `--outcome corrected`, and send it back (round 2). After 2 rounds,
+    report the remaining findings and stop: never a third silent round.
+  - **Keep:** record `--outcome kept` with the user's reason; the deviation is
+    noted in the scan.
+  - **Cancel:** discard or revert the artifact (with approval) and record
+    `--outcome cancelled`.
+- **NOT ASSESSED** — name what could not be read; it is not an approval. Ask
+  whether to supply the missing input or keep the artifact with the risk noted.
+
+Before the final verdict, run
+`python3 .claude/scripts/spy-review.py loop-check --scan design/external-scan.json --strict`.
+An open review means the run is not `COMPLETE`: print
+`NOT ASSESSED — open review: [artifact]` and repeat the Correct / Keep / Cancel
+question.
+
+When the loop closes and a sector profile exists, offer one more question
+through the widget: "May I record what these reviews taught in the sector
+profile?" On yes run
+`python3 .claude/scripts/sector-profile.py learn --sector "<sector>" --scan design/external-scan.json`.
+It turns the outcomes into each source's reliability, the queries that worked
+and the lessons the next scan seeds from; it never edits the scan or a GDD.
+
+Finally, offer to feed the shared learning base through the widget: "May I add
+this scan's proposals to the knowledge base?" On yes run
+`python3 .claude/scripts/knowledge-base.py ingest --scan design/external-scan.json`.
+The base (`design/knowledge-base.json`) is what every other skill reads
+afterwards; the scan stays the evidence behind each entry.
+
 **Verdict:** `COMPLETE — research delivered` after the user answers,
+`COMPLETE — reviewed` when every created artifact has a closed review,
 `COMPLETE — research declined` when they skip external research,
 `COMPLETE — status reported`, `COMPLETE — proposal applied`,
 `COMPLETE — proposal declined` for the lifecycle flags, or
-`NOT ASSESSED — <reason>` when the agent or widget could not run.
+`NOT ASSESSED — <reason>` when the agent, the widget or an open review could not
+be resolved.
 
 ---
 

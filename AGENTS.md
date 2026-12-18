@@ -46,6 +46,11 @@ or the general programmers for a Web project.
   `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/.claude/scripts/<name>`. If
   neither exists, report `NOT ASSESSED` naming the script instead of skipping
   the check: a skipped validation is never a pass.
+- **Shared learning base**: `design/knowledge-base.json` holds the reusable
+  learning from external research. A skill making a design decision starts with
+  `python3 .claude/scripts/knowledge-base.py brief --for <skill-id>`, cites the
+  KB ids it uses and records them with `use`; a revised entry lists stale
+  consumers that must re-check. See `.claude/docs/knowledge-base.md`.
 - **`@path` imports** in upstream docs are Claude Code syntax. In OpenCode, read
   the named file with the `read` tool when a skill asks for it.
 - `allowed-tools`, `user-invocable`, `argument-hint`, `model: opus|sonnet|haiku`

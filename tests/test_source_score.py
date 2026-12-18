@@ -100,6 +100,16 @@ class SourceScoreTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
+    def test_recency_is_measured_from_the_scan_date(self):
+        data = scan(
+            [source("S1", "https://docs.example.com/pacing", "Pacing guide", "2019")]
+        )
+        data["scanned"] = "2021-01-01"
+        report = self.score(data)
+        # 2019 is within 3 years of the 2021 scan, but 7 years from today.
+        self.assertEqual(report["sources"][0]["factors"]["recency"], 1)
+        self.assertEqual(report["date_source"], "scan")
+
     def test_fresh_official_source_scores_high(self):
         report = self.score(
             scan(
