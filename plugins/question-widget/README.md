@@ -28,7 +28,8 @@ app's custom card renderer.
 3. Creates the form in the calling session, then polls it every second until it
    is `answered` or `cancelled`, returning the selected option **labels** to the
    model as readable text.
-4. Cancels the form on interrupt or after `timeoutMs` (default 10 minutes).
+4. Waits for the answer with **no deadline** by default: the form is cancelled
+   only on an error (or an interrupt). Set `timeoutMs` to opt into a limit.
 5. Removes the native `question` tool while loaded and injects the rule: use
    only `ask`, never print tool-call JSON or markup as text (plain numbered
    text is the fallback if the widget cannot be used).
@@ -52,7 +53,7 @@ Optional object form:
   "plugins": [
     {
       "package": "../plugins/question-widget",
-      "options": { "timeoutMs": 600000, "baseUrl": "http://127.0.0.1:4097" }
+      "options": { "baseUrl": "http://127.0.0.1:4097" }  // add "timeoutMs" only to cap the wait
     }
   ]
 }
@@ -80,6 +81,7 @@ curl -s -u opencode:$PW -X DELETE $B/api/session/$SID
   app build; if it is not, the tool returns the cancel/timeout text.
 - One form can be pending per session at a time; a conflict returns a message
   telling the model to restate the question as text.
-- Polling runs in the server process; it is bounded by `timeoutMs`.
+- Polling runs in the server process with no deadline by default; it is bounded
+  only when `timeoutMs` is set (0 or absent = wait indefinitely).
 - `baseUrl` defaults to `http://127.0.0.1:4097`; set it when the app server uses
   another port.

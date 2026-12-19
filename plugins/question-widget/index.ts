@@ -7,8 +7,14 @@
 // the server's own HTTP API with the credentials present in its process
 // environment (OPENCODE_SERVER_USERNAME / OPENCODE_SERVER_PASSWORD).
 
-const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000
+// 0 = no deadline: the widget waits for the answer and is cancelled only on
+// an error (or an interrupt). Set `timeoutMs` to opt into a limit.
+const DEFAULT_TIMEOUT_MS = 0
 const POLL_MS = 1000
+
+// A deadline exists only for a positive finite timeout; otherwise Infinity.
+export const deadlineFor = (timeoutMs: number, now: number = Date.now()): number =>
+  Number.isFinite(timeoutMs) && timeoutMs > 0 ? now + timeoutMs : Number.POSITIVE_INFINITY
 const DEFAULT_BASE_URL = 'http://127.0.0.1:4097'
 
 type Option = { label: string; description?: string }
@@ -176,13 +182,23 @@ export default {
             }
           }
 
-          const deadline = Date.now() + timeoutMs
+          const deadline = deadlineFor(timeoutMs)
           while (true) {
             if (context?.signal?.aborted) {
               await api('DELETE', `${base}/${formID}?message=interrupted`).catch(() => {})
               return { content: 'ask: the question was interrupted; nothing was answered.' }
             }
-            const detail = await api('GET', `${base}/${formID}`).then((payload) => payload?.data ?? payload)
+            let detail: any
+            try {
+              detail = await api('GET', `${base}/${formID}`).then((payload) => payload?.data ?? payload)
+            } catch (error: any) {
+              // An error is the one case that cancels the widget.
+              const message = String(error?.message ?? error)
+              await api('DELETE', `${base}/${formID}?message=${encodeURIComponent(`error: ${message}`)}`).catch(() => {})
+              return {
+                content: `ask: the question failed (${message}). Restate it as plain numbered text.`,
+              }
+            }
             const state = detail?.state ?? {}
             if (state.status === 'answered') {
               return { content: formatAnswers(questions, fields, state.answer ?? {}) }

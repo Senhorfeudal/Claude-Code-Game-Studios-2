@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { formFields, formTitle, formatAnswers, WIDGET_MARK } from './index.ts'
+import { deadlineFor, formFields, formTitle, formatAnswers, WIDGET_MARK } from './index.ts'
 
 const questions = [
   {
@@ -59,4 +59,11 @@ test('formatAnswers joins multiple selections and marks empty answers', () => {
   const fields = formFields(multi)
   assert.match(formatAnswers(multi, fields, { q1: ['opt1', 'opt2'] }), /Alvos: A, B/)
   assert.match(formatAnswers(multi, fields, { q1: [] }), /\(sem resposta\)/)
+})
+
+test('deadlineFor has no deadline unless a positive timeout is set', () => {
+  assert.equal(deadlineFor(0, 1000), Number.POSITIVE_INFINITY)
+  assert.equal(deadlineFor(-5, 1000), Number.POSITIVE_INFINITY)
+  assert.equal(deadlineFor(Number.NaN, 1000), Number.POSITIVE_INFINITY)
+  assert.equal(deadlineFor(60000, 1000), 61000)
 })
