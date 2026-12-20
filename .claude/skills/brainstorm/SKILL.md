@@ -3,7 +3,7 @@ name: brainstorm
 description: "Decide primeiro jogo vs app/ferramenta, depois guia o usuário até um conceito escrito e os agentes/skills certos. Use para ideias de jogo, ideias de app/ferramenta, conceitos novos ou para explorar outras direções."
 argument-hint: "[idea, 'open', or 'app/tool'] [--review full|lean|solo]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, WebSearch, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/brainstorm/../../hooks/yaml-helper.sh" resolve_config *), Bash(python3 .claude/scripts/brainstorm-ledger.py *), Bash(python3 .claude/scripts/brief-check.py *), Bash(python3 .claude/scripts/scan-check.py *)
+allowed-tools: Read, Glob, Grep, Write, Agent, AskUserQuestion, Bash(bash "*/.claude/skills/brainstorm/../../hooks/yaml-helper.sh" resolve_config *), Bash(python3 .claude/scripts/brainstorm-ledger.py *), Bash(python3 .claude/scripts/brief-check.py *), Bash(python3 .claude/scripts/scan-check.py *), Bash(python3 .claude/scripts/knowledge-base.py *)
 model: sonnet
 ---
 
@@ -99,8 +99,8 @@ dismissed question is not an answer.
 - **Start a separate project:** continue to the project-kind gate below, treat
   this as a new project and never write into the existing design documents.
 
-Pass the discovered paths, engine/platform and stage into the external scan
-below; never ask the spy to invent a new sector when an existing one is recorded.
+If an existing scan is read, pass the discovered paths, engine/platform and
+stage to it; never ask for a new sector when one is already recorded.
 
 ## 1. Project-kind gate — new projects only
 
@@ -114,7 +114,7 @@ The question is the last thing in the reply; wait for the answer. A skipped or
 dismissed question is not an answer.
 
 - **Jogo:** continue with the game flow below. Never read the software reference.
-  Run the mandatory external scan below before any concept question. If
+  If
   `project.yaml` names Web or a browser/mobile target, name `web-android-specialist`
   as the runtime consultant in the brief and in the crew shown to the user; it
   owns browser/Android capability and packaging, not game rules.
@@ -124,7 +124,7 @@ dismissed question is not an answer.
   game director gates or the game brief template in this branch. Say the chosen
   agent and skills in the reply so the user can override them. For a web/mobile
   app, include `web-android-specialist` as the runtime consultant alongside the
-  `sw-*` owner. Run the mandatory external scan below before the shape question.
+  `sw-*` owner.
 
 The 38 `sw-*` agents and the routing table live in `docs/software-agents.md`.
 
@@ -144,8 +144,9 @@ concept slug (kebab-case working title, 2 to 4 words) for `<slug>`.
   project, `default` for a config or template default. One call per source group; keys
   are short, stable ids (`genre`, `platform`, `shape`, `primary-role`, `engine`), so a
   later answer updates the same key instead of duplicating it.
-- **When the brief or the scan is written,** record both paths in the same call:
-  `--brief design/game-brief.md --scan design/external-scan.md --status brief-written`.
+- **When the brief is written,** record its path:
+  `--brief design/game-brief.md --status brief-written`; add
+  `--scan design/external-scan.md` only when a scan already exists (brainstorm never writes it).
 - `--phase <name>` marks a phase done; `show --slug <slug>` prints the record and
   `diff --slug <slug>` what the last call changed. At the end of the run, show the record
   path so the user can resume the concept later.
@@ -183,40 +184,15 @@ Ask with the question tool. Without one, list the options numbered and end your 
 question is the last thing in the reply: no advice or lean after it. A skipped or dismissed
 question is not an answer: ask again in plain text.
 
-### External scan (`@spy`) — mandatory, both branches
+### External research (optional, manual)
 
-After the state gate and, for new projects, the project-kind gate — and **before
-any concept question** — run one sector scan. Follow `.claude/docs/external-scan.md`. Spawn `spy` once with a narrow
-brief: project kind, engine/platform/stage from `project.yaml`, the sector (game
-genre/theme or app category and shape), and the decision this scan must inform.
-Skip the scan only for the state gate's "Document what is built" option: that
-path hands off to `/reverse-document` and asks no concept or idea question.
-The game branch never reads the software reference; the app/tool branch never
-reads game director gates. Reuse `design/external-scan.md` from this session
-when its sector still matches — never spawn a second spy for the same sector.
-
-Return contract: "Return only (1) the sourced research brief, (2) 3-6 bullets of
-local comparison, (3) typed suggestions with owner skills/agents and a concrete
-reapplication proposal, and (4) one question with 2-4 options and a
-recommendation for the user. Write no files." Use its question as the next
-question to the user, widget-first, with the trade-offs in the option
-descriptions. Feed the proposals into the concept questions as evidence; never
-paste the whole research table before the question. If it returns
-`NOT ASSESSED — NO DATA`, continue from the user's words without inventing
-references and record that verdict in the scan.
-
-Offer the scan for writing with the brief's write approval: name both paths in
-that question and write `design/external-scan.md` only on explicit yes. Applying
-any proposal to the brief or GDD needs that document's own approval.
-
-**Scan self-check.** Before the concept questions, run
-`python3 .claude/scripts/scan-check.py --strict`. On an ERROR (no scan), say the scan is
-mandatory and run `/spy`; on a stale WARNING, offer a re-scan. Never go on to the brief
-with a missing scan.
+Research is the user's call, not a step of this skill: run `/spy` yourself when you want sector evidence, then come back. When `design/external-scan.md` exists from an earlier scan, read it before the concept questions and reuse it if its sector still matches: never re-research the same sector. Feed its proposals into the concept questions as evidence, citing the scan; never paste the whole research table before a question. Applying a proposal to the brief or GDD needs that document's own approval. No scan: proceed from the user's words and do not invent references. When a scan exists, run `python3 .claude/scripts/scan-check.py` (no `--strict`): a stale WARNING is said once and the user decides whether to run `/spy`; an ERROR means the scan is not reused.
 
 Then read the shared learning:
 `python3 .claude/scripts/knowledge-base.py brief --for brainstorm --topic "<concept or sector>"`
-and use it as a reference, citing the KB ids. Empty base: go on without it.
+and use it as a reference, citing the KB ids. After using an entry, record it:
+`python3 .claude/scripts/knowledge-base.py use --id <KB-id> --skill brainstorm --artifact <the brief or concept path>`.
+Empty base: go on without it.
 
 ## Lean Brief flow (`workflow: minimal`, game branch)
 
@@ -233,7 +209,7 @@ of starting over; its In your words section is never rewritten, only added to.
      strong reference), do **not** propose 3 concepts. Extract one clean concept line from the
      user's own words, draft the brief from what they gave, mark inferred fields as
      `*(inferred)*` or `*(guessed)*`, and go straight to step 2 showing what is missing or
-     needs confirmation. Keep the external scan mandatory.
+     needs confirmation.
    - **Rough/empty idea:** propose **2 or 3 one-line concepts** (verb-first or a mashup of
      genre and theme), not full concept cards. Ask the user to pick or combine them. This is
      the one creative question every run asks.
@@ -278,13 +254,13 @@ of starting over; its In your words section is never rewritten, only added to.
    Mark each field the user did not give *(guessed)*, or *(provisional)* when they said "you
    pick". **Keep** stays empty: it fills after they play.
 3. **Show the filled brief in full.** Then ask, as its own question: "Brief is ready. May I write it
-   to `design/game-brief.md`? The external scan goes to `design/external-scan.md` in the same
-   approval." `Yes — write both` / `Revise a field first`. Write only on an explicit
+   to `design/game-brief.md`?" `Yes — write it` / `Revise a field first`. Write only on an explicit
    yes to this question; agreeing to a cut or saying "go on" is not a yes to the write. On a
    revision, change the named field, show it before and after, and ask again. Then write
-   `design/game-brief.md` and the approved `design/external-scan.md`, creating folders as
-   needed. Never write `design/gdd/game-concept.md` at this tier. Record the write:
-   `python3 .claude/scripts/brainstorm-ledger.py record --slug <slug> --brief design/game-brief.md --scan design/external-scan.md --status brief-written`.
+   `design/game-brief.md`, creating folders as needed. Never write
+   `design/gdd/game-concept.md` at this tier. Record the write:
+   `python3 .claude/scripts/brainstorm-ledger.py record --slug <slug> --brief design/game-brief.md --status brief-written`
+   (add `--scan design/external-scan.md` only when a scan exists).
    Then run
    `python3 .claude/scripts/brief-check.py --brief design/game-brief.md --kind game --strict`
    and fix every ERROR (re-run it) before the closing.

@@ -57,8 +57,12 @@ class SpyAgentTests(unittest.TestCase):
         self.assertIn('Correct it', text)
         self.assertIn('At most **3 run at once**', text)
 
-    def test_four_skills_trigger_spy(self):
-        for name in SKILLS:
+    def test_scan_consumers_keep_the_read_only_contract(self):
+        # /brainstorm no longer spawns the spy: external research is the user's
+        # manual call there.
+        brainstorm = (ROOT / '.claude/skills/brainstorm/SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('run `/spy` yourself', brainstorm)
+        for name in ('prototype', 'start', 'next-step'):
             text = (ROOT / '.claude/skills' / name / 'SKILL.md').read_text(encoding='utf-8')
             self.assertIn('spy', text, f'{name} does not mention spy')
             self.assertIn('Write no files', text, f'{name} lacks the read-only return contract')
@@ -121,13 +125,14 @@ class SpyAgentTests(unittest.TestCase):
                        'NOT ASSESSED — NO DATA'):
             self.assertIn(phrase, text, f'external-scan.md lacks {phrase}')
 
-    def test_brainstorm_scans_both_branches(self):
+    def test_brainstorm_research_is_manual(self):
         text = (ROOT / '.claude/skills/brainstorm/SKILL.md').read_text(encoding='utf-8')
-        self.assertIn('mandatory, both branches', text)
-        self.assertIn('before any concept question', text)
+        self.assertIn('External research (optional, manual)', text)
+        self.assertIn('run `/spy` yourself', text)
         self.assertIn('design/external-scan.md', text)
+        self.assertNotIn('mandatory, both branches', text)
         software = SOFTWARE_REF.read_text(encoding='utf-8')
-        self.assertIn('External scan (mandatory)', software)
+        self.assertIn('External research (optional, manual)', software)
         self.assertIn('design/external-scan.md', software)
 
     def test_downstream_skills_consume_the_scan(self):

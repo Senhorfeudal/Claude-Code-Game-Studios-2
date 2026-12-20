@@ -121,11 +121,11 @@ that would change if it were applied, or `none found`.
 
 ## When to scan
 
-- **`/brainstorm`** — mandatory, both branches, after the project-kind gate and
-  before any concept question. Brief: engine/platform/stage, sector, and the
-  decision to inform. The game branch reads no software reference; the app/tool
-  branch reads no game director gate.
-- **`/spy`** — direct invocation uses the same protocol and writes nothing.
+- **`/spy`** (manual) — external research is the user's call, not a step that
+  `/brainstorm` or `/start` runs for them. They read `design/external-scan.md`
+  when it exists and reuse it; they never spawn a scan themselves. Run `/spy`
+  when you want sector evidence. It uses the same protocol and writes nothing
+  until the scan is approved.
 - **Downstream skills** (`/prototype`, `/start`, `/next-step`, `/map-systems`,
   `/design-system`, `/create-architecture`, `/quick-design`) — read
   `design/external-scan.md` before deciding; use `proposed` rows as inputs. A

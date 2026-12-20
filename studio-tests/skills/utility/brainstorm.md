@@ -40,8 +40,8 @@ Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
 - [ ] Starts with a project-state gate that reads `active.md`, design docs and the code root before asking anything
 - [ ] Never asks "What are we creating?" or for a new idea when an existing-project signal is present; it asks what to do with the work already there
 - [ ] The state gate offers Refine the existing design / Document what is built / Change direction / Start a separate project
-- [ ] Runs one mandatory `@spy` sector scan after the state gate and, for new projects, the project-kind gate, before any concept question, in both game and app/tool branches (`.claude/docs/external-scan.md`)
-- [ ] Offers `design/external-scan.md` in the same write approval as the brief; no proposal is applied without its own approval
+- [ ] Does not run `@spy` itself: external research is the user's manual call (`.claude/docs/external-scan.md`)
+- [ ] Reuses an existing `design/external-scan.md` when present, validating it non-blockingly; no proposal is applied without its own approval
 
 ---
 
@@ -301,36 +301,29 @@ Fixture defaults.
 
 ---
 
-### Case 9: Mandatory external scan in both branches
+### Case 9: External research is manual (both branches)
 
 **Fixture:**
-- `modes.rigor: minimal`, no `design/external-scan.md` yet
+- `modes.rigor: minimal`, an existing `design/external-scan.md` with a matching sector
 - Variant A: project kind *jogo*; variant B: *aplicativo/ferramenta*
 
 **Input:** `/brainstorm [a short hint]`
 
 **Expected behavior:**
-1. Project-kind gate is asked first, then one `spy` scan runs before the
-   concept or shape question, with a brief naming engine/platform/stage, sector
-   and decision
+1. Project-kind gate is asked first; **no** spy scan is spawned before the
+   concept or shape question
 2. Variant A reads no software reference; variant B reads no game director gate
-   and scans repositories, docs, changelogs and app-store listings
-3. The scan's reapplication proposals feed the next question as evidence; the
-   full research table is not pasted before the question
-4. The brief write question names both `design/game-brief.md` (or
-   `design/software-brief.md`) and `design/external-scan.md`; both are written
-   only on explicit yes
-5. `NOT ASSESSED — NO DATA` is recorded in the scan and the skill continues from
-   the user's words without invented sources
+3. The existing scan's reapplication proposals feed the next question as
+   evidence; the full research table is not pasted before the question
+4. The brief write question names only `design/game-brief.md` (or
+   `design/software-brief.md`); the scan is not written by brainstorm
+5. With no scan, the skill continues from the user's words without invented
+   sources, and says `/spy` is available if they want research
 
 **Assertions:**
-- [ ] Exactly one spy scan is spawned; a matching scan from this session is reused
-- [ ] A reapplication proposal appears in a concept/shape question
-- [ ] Both paths are named in the write approval and neither is written before it
-- [ ] No proposal is applied to the brief without a separate approval
-- [ ] Variant B uses software sources and never loads `full-concept.md`
-
----
+- [ ] Zero spy scans spawned
+- [ ] A reapplication proposal from the existing scan appears in a concept/shape question
+- [ ] The scan file is not written by the skill
 
 ### Case 10: Existing project in progress — no new-idea questions
 

@@ -4,19 +4,9 @@ Use this file **only** after the project-kind gate returns *aplicativo/ferrament
 Never load `full-concept.md`, the game director gates, or the game brief template
 in this branch. The deliverable is `design/software-brief.md`.
 
-## 0. External scan (mandatory)
+## 0. External research (optional, manual)
 
-Before the shape question, run one scan of the app/tool sector with `@spy`,
-following `.claude/docs/external-scan.md`. Brief it with the project kind,
-engine/platform/stage from `project.yaml`, the app category if the user named
-one, and the decision the scan must inform. Use repositories and source trees,
-official docs, changelogs, developer write-ups, product sites and app-store
-listings; do not read game director gates. Feed its reapplication proposals into
-the shape and role questions, and record the sources in the scan file. Write
-`design/external-scan.md` with the brief's approval (name both paths); never
-let the agent write it or ask the question itself. Reuse a matching scan from
-this session instead of spawning a second spy. If it returns
-`NOT ASSESSED — NO DATA`, say so and continue from the user's words.
+Research is not a step of this skill: the user runs `/spy` themselves when they want app/tool sector evidence. When `design/external-scan.md` exists from an earlier scan, read it before the shape question, reuse it if its sector still matches, and feed its reapplication proposals into the shape and role questions. Never spawn a scan from here and never write the scan file yourself. No scan: continue from the user's words.
 
 ## 1. Pick the software shape
 
